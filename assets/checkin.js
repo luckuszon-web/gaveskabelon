@@ -71,7 +71,7 @@ function view() {
             <div class="pl"><span>${t.icon}</span></div>
             <div style="text-align:right"><div class="c q">???</div><div class="ct">${esc(t.afterCheckin)}</div></div></div>
           ${flightGrid([t.codes ? [t.number, g.flightNo] : ["Sammen med", g.giver.toUpperCase()], [t.outTime, `${shortDate(g.outDate)} ${g.outTime}`], [t.home, `${shortDate(g.homeDate)} ${g.homeTime}`],
-            [t.holder, g.recipient.toUpperCase()], [t.early, boardingTime(g.outTime)], t.klasse])}
+            [t.holder, g.recipient.toUpperCase()], [t.early, boardingTime(g.outTime)], [t.klasse[0], g.tc && t.classes ? t.classes[g.tc - 1] : t.klasse[1]]])}
         </div>
         <button class="ci-btn" id="ok">Ja, det er min ${t.booking}</button>
       </div>`;
@@ -132,10 +132,10 @@ function view() {
       const r = reveal;
       const gallery = (list, alt) => list.length ? `<div class="gallery">${list.map((u, i) => `<img src="${esc(imageSrc(u, CONFIG.imageBase))}" alt="${esc(alt)} ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>` : "";
       return `
-      <div class="reveal-hero"><div class="eyebrow">${esc(t.revealEyebrow)}</div><h1>${esc(r.dy)}!</h1>
+      <div class="reveal-hero"><div class="eyebrow">${esc(eyebrow())}</div><h1>${esc(r.dy)}!</h1>
         <p style="color:#5d6678">${g.outDate === g.homeDate ? `${longDate(g.outDate)} kl. ${esc(g.outTime)}` : `${longDate(g.outDate)} til ${longDate(g.homeDate)}`}</p></div>
       <div class="bcard">
-        <div class="bcard-h"><span>${esc(g.airline)}</span><span>${esc(t.ticketEn)}</span></div>
+        <div class="bcard-h"><span>${esc(g.airline)}</span><span>${esc(g.tc && t.classes ? t.classes[g.tc - 1].toUpperCase() : t.ticketEn)}</span></div>
         <div class="bcard-b">
           <div>${t.codes ? `<div class="bcard-r"><span class="c">${esc(g.fromCode)}</span><span style="color:var(--t-gold)">${t.icon}</span><span class="c d">${esc(r.dc)}</span></div>` : `<div class="bcard-r"><span class="c d txt">${esc(r.dy)}</span></div>`}
             <div style="font-size:.82rem;color:#5d6678">${t.codes ? `${esc(g.fromCity)} → ${esc(r.dy)}` : esc(r.hn)}</div></div>
@@ -163,6 +163,10 @@ function view() {
 
 function render() {
   const idx = ORDER.indexOf(st.stage);
+  if (st.stage === "reveal" && !st.fxDone && !new URLSearchParams(location.search).has("preview")) {
+    st.fxDone = true;
+    setTimeout(() => celebrate(reveal?.fx), 300);
+  }
   $("#stepper").innerHTML = stepper().map(([label, stages], i) => {
     const first = ORDER.indexOf(stages[0]), last = ORDER.indexOf(stages[stages.length - 1]);
     const cls = idx > last || st.stage === "reveal" ? "done" : idx >= first ? "on" : "";
@@ -259,7 +263,7 @@ async function shareCard() {
     x.fillStyle = t.colors.gold; x.font = "60px sans-serif"; x.textAlign = "center"; x.fillText(t.icon, W / 2, cy + 320); x.textAlign = "left";
   } else {
     x.textAlign = "center";
-    x.fillStyle = "#5d6678"; x.font = "bold 26px 'Space Mono', monospace"; x.fillText(t.revealEyebrow, W / 2, cy + 270);
+    x.fillStyle = "#5d6678"; x.font = "bold 26px 'Space Mono', monospace"; x.fillText(eyebrow(), W / 2, cy + 270);
     x.fillStyle = t.colors.accent; let size = 84; x.font = `${size}px ${t.font.display}`;
     while (x.measureText(r.dy).width > cw - 100 && size > 40) { size -= 4; x.font = `${size}px ${t.font.display}`; }
     x.fillText(r.dy, W / 2, cy + 370);
@@ -295,6 +299,7 @@ async function shareCard() {
 }
 
 // Live-preview i formularen: siden får data fra formularen og viser afsløringen.
+let lastFx = 0;
 function previewMode() {
   document.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, true);
   addEventListener("message", (e) => {
@@ -307,6 +312,7 @@ function previewMode() {
     Object.assign(st, { stage: "reveal", photo: d.photo || "", seat: g.seat });
     shell(); render();
     scrollTo(0, y);
+    if (d.reveal.fx !== lastFx) { lastFx = d.reveal.fx; if (lastFx) celebrate(lastFx); }
     parent.postMessage({ type: "preview-rendered" }, location.origin);
   });
   parent.postMessage({ type: "preview-ready" }, location.origin);
@@ -324,11 +330,11 @@ function previewMode() {
     }
     const { pub: p, sealed: s } = await unpackGift(data);
     sealed = s;
-    const [recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints, task, salt, hb, hp, hw, tpl, design] = p;
+    const [recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints, task, salt, hb, hp, hw, tpl, design, ex] = p;
     t = designed(theme(tpl), design);
     applyColors(t);
     g = { recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints,
-      photoTask: task || DEFAULT_PHOTO_TASK, salt, hb, hp, hw };
+      photoTask: task || DEFAULT_PHOTO_TASK, salt, hb, hp, hw, tc: ex?.[0] || 0, tn: ex?.[1] || "", pb: ex?.[2] || "" };
     shell();
     render();
   } catch {
@@ -350,4 +356,30 @@ async function registered(url) {
     await new Promise((res) => setTimeout(res, 800 * (i + 1)));
   }
   return true;
+}
+
+// Den valgte overskrift over afsløringen (0 = skabelonens standard)
+function eyebrow() { return (reveal?.e && t.eyebrows?.[reveal.e]) || t.revealEyebrow; }
+
+// Effekt ved afsløringen: konfetti, hjerter eller guldstjerner, der falder over skærmen.
+function celebrate(kind) {
+  if (!kind || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelector(".fx")?.remove();
+  const c = t.colors, box = document.createElement("div");
+  box.className = "fx"; box.setAttribute("aria-hidden", "true");
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement("i");
+    el.className = kind === 1 ? "fx-c" : "fx-s";
+    if (kind === 1) el.style.background = pick([c.main, c.accent, c.gold, c.foil, "#ffffff"]);
+    else { el.textContent = kind === 2 ? "♥" : "★"; el.style.color = kind === 2 ? pick([c.accent, "#e0607e", c.gold]) : pick([c.gold, c.foil, "#f5d77a"]); el.style.fontSize = `${10 + Math.random() * 14}px`; }
+    el.style.left = `${Math.random() * 100}%`;
+    el.style.animationDelay = `${Math.random() * 1.2}s`;
+    el.style.animationDuration = `${2.4 + Math.random() * 1.8}s`;
+    el.style.setProperty("--x", `${(Math.random() - 0.5) * 120}px`);
+    el.style.setProperty("--r", `${(Math.random() - 0.5) * 720}deg`);
+    box.appendChild(el);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 5000);
 }

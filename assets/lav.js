@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, imageRef, imageSrc, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
-import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, PATTERNS } from "./themes.js";
+import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, PATTERNS, EFFECTS } from "./themes.js";
 import { sheets, guilloche } from "./sheets.js";
 import { withExamples, previewModel, SILHOUETTE } from "./examples.js";
 
@@ -16,6 +16,7 @@ function initial() {
     hotelImages: ["", "", ""], cityImages: ["", "", ""],
     photoTask: DEFAULT_PHOTO_TASK,
     design: [0, 0, 0, 0, 0],
+    ticketClass: 0, ticketNote: "", passBack: "", revealHead: 0, revealFx: 0,
   };
 }
 
@@ -85,6 +86,7 @@ function spoilers() {
     [`${T().g.providerGen} navn`, f.airline], ["Foto-opgaven", f.photoTask], ["Modtagerens navn", f.recipient],
     ["Giverens navn", f.giver], [T().from, `${f.fromCode} ${f.fromCity}`],
     ...f.hints.map((h, i) => [`Hint ${i + 1}`, h]),
+    ["Hilsenen på billetten", f.ticketNote || ""], ["Teksten på passets bagside", f.passBack || ""],
   ];
   const found = new Set();
   for (const [label, text] of visible) {
@@ -186,7 +188,7 @@ function stepHtml() {
   switch (step) {
     case 0: return `
       <h2>Vælg skabelon</h2>
-      <p class="muted">Alle skabeloner har samme forløb: en printet billet og et pas, og en online check-in, hvor overraskelsen først afsløres til sidst.</p>
+      <p class="muted">Alle skabeloner har samme forløb: en printet gavebillet og et pas til indpakningen, og en online check-in med quiz, hvor overraskelsen først afsløres til sidst.</p>
       <div class="templates">${Object.values(THEMES).map((x) => `
         <button type="button" class="tpl ${x.id === f.template ? "on" : ""}" data-tpl="${x.id}" style="--c:${x.colors.main};--a:${x.colors.accent}">
           <span class="tpl-ic">${x.icon}</span><b>${x.name}</b><span>${x.pitch}</span>
@@ -571,33 +573,74 @@ addEventListener("message", (e) => {
   if (e.origin === location.origin && e.data?.type === "preview-rendered" && pvTab === "checkin") fillCheckinThumbs();
 });
 
+// Editoren skifter efter trinnet: design på første side, personlige tilvalg på resten.
+const ED_TAB = { 1: "billet", 2: "billet", 3: "checkin", 4: "checkin", 5: "pas" };
 function renderEditor(t) {
+  const ed = $("#pvEditor");
+  // Skriver kunden i et felt i editoren, må den ikke tegnes om (så mister feltet fokus).
+  if (ed.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   const d = f.design;
   const base = theme(f.template);
   const tab = pvTab;
   const { g, reveal } = previewData();
   const opt = (i, v, inner, label, cls = "") => `<button type="button" class="pv-opt ${cls}${d[i] === v ? " on" : ""}" data-d="${i}" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${d[i] === v}">${inner}</button>`;
-  const what = { billet: t.ticket.toLowerCase(), pas: t.pass.toLowerCase(), checkin: "check-in-siden" }[tab];
-  const sample = tab === "pas" ? g.recipient : tab === "checkin" ? `${reveal.dy || reveal.hn}!` : g.airline;
-  const fonts = FONTS.map((fo, i) => opt(1, i, `<span class="fs" style="font-family:${fo.display.replace(/"/g, "'")}">${esc(sample)}</span><span class="nm">${esc(fo.name)}</span>`, fo.name, "pv-font")).join("");
-  const pals = PALETTES.map((p, i) => opt(0, i, `${miniThumb(designed(base, [i, d[1], 0, 0, d[4]]), tab, g)}<span class="nm">${esc(p.name)}</span>`, p.name, "pv-pal")).join("");
-  const pats = tab === "pas" ? `<div class="pv-row"><label>Mønster på indersiden</label><div class="pv-opts pv-grid pv-grid5">${PATTERNS.map((pn, i) => opt(4, i, `<span class="mt mt-pat">${guilloche(i, t.colors.foil)}</span><span class="nm">${esc(pn)}</span>`, pn, "pv-pal")).join("")}</div></div>` : "";
-  $("#pvEditor").innerHTML = `
-    <h3>Tilpas ${esc(what)}</h3>
-    <p class="pv-hint">Farver og skrift gælder hele gaven. Skift fane ovenfor for at se resten.</p>
-    <div class="pv-row"><label>Farver</label><div class="pv-opts ${tab === "billet" ? "pv-grid2" : "pv-grid"}">${pals}</div></div>
-    <div class="pv-row"><label>Skrifttype</label><div class="pv-opts pv-grid2">${fonts}</div></div>
-    ${pats}`;
+  const pick = (k, v, inner, label, cls = "") => `<button type="button" class="pv-opt ${cls}${Number(f[k]) === v ? " on" : ""}" data-k="${k}" data-v="${v}" aria-pressed="${Number(f[k]) === v}" title="${esc(label)}">${inner}</button>`;
+  const row = (label, inner, help = "") => `<div class="pv-row"><label>${label}</label>${inner}${help ? `<small>${help}</small>` : ""}</div>`;
+  let html = "";
+
+  if (step === 0) {
+    const sample = tab === "pas" ? g.recipient : tab === "checkin" ? `${reveal.dy || reveal.hn}!` : g.airline;
+    const fonts = FONTS.map((fo, i) => opt(1, i, `<span class="fs" style="font-family:${fo.display.replace(/"/g, "'")}">${esc(sample)}</span><span class="nm">${esc(fo.name)}</span>`, fo.name, "pv-font")).join("");
+    const pals = PALETTES.map((p, i) => opt(0, i, `${miniThumb(designed(base, [i, d[1], 0, 0, d[4]]), tab, g)}<span class="nm">${esc(p.name)}</span>`, p.name, "pv-pal")).join("");
+    html = `<h3>Vælg farver og skrift</h3>
+      <p class="pv-hint">Gælder hele gaven. Skift fane ovenfor for at se billet, pas og check-in.</p>
+      ${row("Farver", `<div class="pv-opts ${tab === "billet" ? "pv-grid2" : "pv-grid"}">${pals}</div>`)}
+      ${row("Skrifttype", `<div class="pv-opts pv-grid2">${fonts}</div>`)}`;
+  } else if (step === 1 || step === 2) {
+    html = `<h3>Gør ${esc(t.g.ticketDef)} personlig</h3>
+      ${row(`Klasse på ${esc(t.g.ticketDef)}`, `<div class="pv-opts">${pick("ticketClass", 0, `<span class="nm">Ingen</span>`, "Ingen")}${t.classes.map((c, i) => pick("ticketClass", i + 1, `<span class="nm">${esc(c)}</span>`, c)).join("")}</div>`, "Står øverst på billetten og på check-in-siden.")}
+      ${row("Hilsen på billetten", `<input class="pv-in" data-text="ticketNote" maxlength="40" value="${esc(f.ticketNote)}" placeholder="Fx God tur, skat!">`, "Står i bunden af billetten. Højst 40 tegn, og den må ikke afsløre noget.")}`;
+  } else if (step === 3 || step === 4) {
+    html = `<h3>Gør afsløringen personlig</h3>
+      ${row("Overskrift", `<div class="pv-list">${t.eyebrows.map((e, i) => pick("revealHead", i, `<span class="pv-eb">${esc(e)}</span><span class="pv-dest">${esc(reveal.dy || "…")}!</span>`, e, "pv-line")).join("")}</div>`)}
+      ${row("Effekt, når hemmeligheden afsløres", `<div class="pv-opts">${EFFECTS.map((e, i) => pick("revealFx", i, `<span class="nm">${["", "🎉 ", "♥ ", "★ "][i]}${esc(e)}</span>`, e)).join("")}</div>`, "Vælg en effekt for at se den i telefonen.")}`;
+  } else if (step === 5) {
+    html = `<h3>Gør ${esc(t.g.passDef)} personligt</h3>
+      ${row("Mønster på indersiden", `<div class="pv-opts pv-grid pv-grid5">${PATTERNS.map((pn, i) => opt(4, i, `<span class="mt mt-pat">${guilloche(i, t.colors.foil)}</span><span class="nm">${esc(pn)}</span>`, pn, "pv-pal")).join("")}</div>`)}
+      ${row("Tekst på bagsiden", `<textarea class="pv-in" data-text="passBack" maxlength="160" rows="3" placeholder="${esc(t.passText)}">${esc(f.passBack)}</textarea>`, "Skriv en personlig tekst, eller lad standardteksten stå. Højst 160 tegn.")}`;
+  } else {
+    const fx = Number(f.revealFx) || 0, cls = Number(f.ticketClass) || 0;
+    const recap = [
+      ["Farver", PALETTES[d[0]].name, 0], ["Skrift", FONTS[d[1]].name, 0],
+      ["Klasse", cls ? t.classes[cls - 1] : "Ingen", 1], ["Hilsen", f.ticketNote.trim() || "Ingen", 1],
+      ["Overskrift", t.eyebrows[Number(f.revealHead) || 0], 3], ["Effekt", EFFECTS[fx], 3],
+      ["Mønster", PATTERNS[d[4]], 5], ["Bagside", f.passBack.trim() ? "Egen tekst" : "Standard", 5],
+    ];
+    html = `<h3>Dit design</h3>
+      <table class="pv-recap">${recap.map(([a, v, s]) => `<tr><td>${a}</td><td>${esc(v)}</td><td><button type="button" class="pv-link" data-goto="${s}">Ret</button></td></tr>`).join("")}</table>`;
+  }
+
+  ed.innerHTML = html;
   sizeThumbs();
-  if (tab === "checkin") fillCheckinThumbs();
-  $("#pvEditor").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
+  if (step === 0 && tab === "checkin") fillCheckinThumbs();
+  const show = (want, side) => { if (want && pvTab !== want) pvTab = want; if (side) pvSide = side; };
+  ed.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
     const i = Number(b.dataset.d);
     f.design[i] = Number(b.dataset.v);
-    if (i === 4) pvSide = "inde"; // mønsteret ses kun på indersiden
-    save();
-    applyColors(T());
-    renderPreview();
+    if (i === 4) show("pas", "inde"); // mønsteret ses kun på indersiden
+    save(); applyColors(T()); renderPreview();
   }));
+  ed.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => {
+    f[b.dataset.k] = Number(b.dataset.v);
+    show(ED_TAB[step]);
+    save(); renderPreview();
+  }));
+  ed.querySelectorAll("[data-text]").forEach((el) => (el.oninput = () => {
+    f[el.dataset.text] = el.value;
+    show(ED_TAB[step], el.dataset.text === "passBack" ? "ude" : "");
+    save(); schedulePreview();
+  }));
+  ed.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => { step = Number(b.dataset.goto); render(); scrollTo(0, 0); }));
 }
 
 FONTS.forEach((fo) => { if (fo.load) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.font = fo.sample; l.href = `https://fonts.googleapis.com/css2?family=${fo.load}&display=swap`; document.head.appendChild(l); } });

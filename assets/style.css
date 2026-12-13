@@ -51,7 +51,7 @@ p { margin: 0 0 1em; }
 /* Hero */
 .hero { padding: 64px 0 88px; overflow: hidden; }
 .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
-.hero p.lead { font-size: 1.18rem; color: var(--muted); max-width: 33em; }
+.hero p.lead { font-size: 1.18rem; color: var(--muted); max-width: 33em; text-wrap: pretty; }
 .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; align-items: center; }
 .hero-note { font-size: .9rem; color: var(--muted); margin-top: 16px; }
 @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 40px; } }
@@ -326,3 +326,18 @@ body.lb-open { overflow: hidden; }
   .builder .summary td { padding: 6px 0; }
 }
 .pv-grid5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+
+/* Personlige tilvalg i editoren */
+.pv-in { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; font: .95rem var(--sans); background: var(--cream); color: var(--ink); resize: vertical; }
+.pv-in:focus { outline: none; border-color: var(--navy); background: #fff; }
+.pv-list { display: grid; gap: 6px; }
+.pv-opt.pv-line { height: auto; justify-content: space-between; padding: 10px 14px; text-align: left; }
+.pv-eb { font: 700 .7rem/1.3 "Space Mono", monospace; letter-spacing: .12em; color: var(--terra); }
+.pv-dest { font-family: var(--t-display, var(--serif)); font-size: 1.05rem; color: var(--navy); white-space: nowrap; }
+.pv-recap { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.pv-recap td { padding: 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.pv-recap td:first-child { color: var(--muted); width: 34%; }
+.pv-recap td:last-child { text-align: right; width: 40px; }
+.pv-link { border: 0; background: none; color: var(--terra); font: 600 .82rem var(--sans); cursor: pointer; padding: 0; }
+.pv-link:hover { text-decoration: underline; }
+.hv-note { text-align: center; font-size: .78rem; color: var(--muted); margin: 10px auto 0; max-width: 34em; }

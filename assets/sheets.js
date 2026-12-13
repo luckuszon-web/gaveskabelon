@@ -65,7 +65,7 @@ export function sheets(g, photo, qrSvg, t) {
   return `
   <div class="sheet">
     <div class="pp pp-cover"><div class="frame"></div><div class="frame2"></div>
-      <p class="back-text">${esc(t.passText)}</p>
+      <p class="back-text">${esc(g.pb || t.passText)}</p>
       <div class="back-small">UDSTEDT ${esc(issued.toUpperCase())}</div>
     </div>
     <div class="pp pp-cover"><div class="frame"></div><div class="frame2"></div>
@@ -104,7 +104,7 @@ export function sheets(g, photo, qrSvg, t) {
   <div class="sheet single">
     <div class="bpp">
       <div class="bpp-main">
-        <div class="bpp-head"><span class="a">${esc(g.airline)}</span><span class="t">${esc(t.ticketEn)}</span></div>
+        <div class="bpp-head"><span class="a">${esc(g.airline)}</span><span class="t">${g.tc && t.classes ? `${esc(t.classes[g.tc - 1].toUpperCase())} · ` : ""}${esc(t.ticketEn)}</span></div>
         <div class="bpp-route">
           <div>${route(g.fromCode, g.fromCity)}</div>
           <div class="bpp-line"><span>${t.icon}</span></div>
@@ -116,7 +116,7 @@ export function sheets(g, photo, qrSvg, t) {
           : `${bf(t.holder, g.recipient.toUpperCase())}${bf("Sammen med", g.giver.toUpperCase())}${bf("Dato", shortDate(g.outDate))}${bf(t.outTime, g.outTime)}
           ${bf(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf(t.early, boardingTime(g.outTime))}`}
         </div>
-        <div class="bpp-foot"><span>${esc(t.checkin.toUpperCase())} PÅKRÆVET · SCAN QR-KODEN</span><span>${esc(t.codes ? g.bookingNumber : shortDate(g.outDate))}</span></div>
+        <div class="bpp-foot"><span>${g.tn ? `<b class="bpp-note">${esc(g.tn)}</b>` : `${esc(t.checkin.toUpperCase())} PÅKRÆVET · SCAN QR-KODEN`}</span><span>${esc(t.codes ? g.bookingNumber : shortDate(g.outDate))}</span></div>
       </div>
       <div class="bpp-stub">
         <div><label>${esc(t.checkin)}</label><b>Scan mig</b></div>

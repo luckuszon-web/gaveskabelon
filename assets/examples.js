@@ -1,5 +1,5 @@
 // Eksempeldata: fylder tomme felter, så forsiden og live-previewet altid viser en hel gave.
-import { derivedNumbers, DEFAULT_PHOTO_TASK, imageRef } from "./core.js";
+import { derivedNumbers, DEFAULT_PHOTO_TASK, imageRef, extrasOf } from "./core.js";
 
 export const SILHOUETTE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8ee"/><stop offset="1" stop-color="#c9d5df"/></linearGradient></defs><rect width="120" height="150" fill="url(#g)"/><circle cx="60" cy="58" r="25" fill="#8a9aa8"/><ellipse cx="60" cy="146" rx="46" ry="44" fill="#8a9aa8"/></svg>');
 
@@ -32,13 +32,14 @@ export function previewModel(e) {
     recipientAge: e.recipientAge, passportNumber: n.passportNumber, bookingNumber: n.bookingNumber,
     fromCode: e.fromCode.toUpperCase(), fromCity: e.fromCity.trim(), outDate: e.outDate, outTime: e.outTime,
     homeDate: e.homeDate, homeTime: e.homeTime, seat: n.seat, giverSeat: n.giverSeat, issued: new Date().toISOString().slice(0, 10),
-    template: e.template, hints: e.hints, photoTask: e.photoTask || DEFAULT_PHOTO_TASK,
+    template: e.template, hints: e.hints, photoTask: e.photoTask || DEFAULT_PHOTO_TASK, ...extrasOf(e),
   };
   const reveal = {
     dc: e.destCode.toUpperCase(), dy: e.destCity.trim(), hn: e.hotelName.trim(), hd: e.hotelDesc.trim(), l: e.letter.trim(),
     p: e.packing.split("\n").map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean),
     s: e.sights.map((x) => x.trim()),
     hi: e.hotelImages.map(imageRef).filter(Boolean), ci: e.cityImages.map(imageRef).filter(Boolean),
+    e: Number(e.revealHead) || 0, fx: Number(e.revealFx) || 0,
   };
   return { g, reveal };
 }
@@ -50,5 +51,6 @@ export function blankDraft(template = "fly") {
     destCode: "", destCity: "", passwords: [], hints: ["", "", ""],
     hotelName: "", hotelDesc: "", letter: "", packing: "", sights: ["", "", "", ""],
     hotelImages: ["", "", ""], cityImages: ["", "", ""], photoTask: DEFAULT_PHOTO_TASK, design: [0, 0, 0, 0, 0],
+    ticketClass: 0, ticketNote: "", passBack: "", revealHead: 0, revealFx: 0,
   };
 }

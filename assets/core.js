@@ -139,6 +139,10 @@ export function safeUrl(u) {
 }
 
 // Billeder i gaven er enten et id fra upload (nyt) eller et link (gamle gaver).
+// Personlige tilvalg (valgfrie): billetklasse, hilsen på billetten, tekst på passets bagside
+export function extrasOf(e) {
+  return { tc: Number(e.ticketClass) || 0, tn: String(e.ticketNote || "").trim(), pb: String(e.passBack || "").trim() };
+}
 export const IMAGE_ID_RE = /^[a-z0-9]{16}$/;
 export const imageRef = (x) => (IMAGE_ID_RE.test(String(x).trim()) ? String(x).trim() : safeUrl(String(x).trim()));
 export const imageSrc = (x, base) => (IMAGE_ID_RE.test(x) ? `${base}/${x}.jpg` : safeUrl(x));

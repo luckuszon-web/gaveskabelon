@@ -22,6 +22,8 @@ export const THEMES = {
     guessLabel: "Destination (by)", guessPh: "Skriv byen", guessWrong: "Det er desværre ikke destinationen.",
     unlock: "Lås destinationen op", issuing: "Udsteder boardingkort…",
     revealEyebrow: "DU SKAL TIL",
+    eyebrows: ["DU SKAL TIL", "PAK KUFFERTEN, DU SKAL TIL", "TILLYKKE, VI SKAL TIL", "KURSEN ER SAT MOD"],
+    classes: ["Economy", "Business", "First Class", "Drømmeklasse"],
     stay: "Hotel", stayPh: ["Casa do Rio", "Boutiquehotel i Alfama"],
     highlights: "Fire seværdigheder", highlightsPh: ["Belém-tårnet", "Sporvogn 28", "Alfama", "São Jorge-borgen"],
     stampTitle: "VISA", stampWord: "ANKOMST", stampSub: "ANKOMST / ARRIVAL", stampGuide: "Stemplerne i dit pas",
@@ -54,6 +56,8 @@ export const THEMES = {
     guessLabel: "Oplevelsen", guessPh: "Skriv dit gæt", guessWrong: "Det er desværre ikke det, I skal.",
     unlock: "Lås oplevelsen op", issuing: "Udsteder billet…",
     revealEyebrow: "I SKAL OPLEVE",
+    eyebrows: ["I SKAL OPLEVE", "TILLYKKE, I SKAL OPLEVE", "GØR JER KLAR TIL", "ENDELIG! I SKAL OPLEVE"],
+    classes: ["VIP", "Backstage", "Æresgæst", "Forreste række"],
     stay: "Sted", stayPh: ["Den Blå Sal", "Koncertsal i centrum"],
     highlights: "Fire højdepunkter", highlightsPh: ["Middag", "Koncert", "Drinks i baren", "Overnatning"],
     stampTitle: "ADGANG", stampWord: "ADGANG", stampSub: "ADGANG / ENTRY", stampGuide: "Stemplerne i dit VIP-pas",
@@ -86,6 +90,8 @@ export const THEMES = {
     guessLabel: "Stedet", guessPh: "Skriv dit gæt", guessWrong: "Det er desværre ikke stedet.",
     unlock: "Lås stedet op", issuing: "Udsteder wellness-billet…",
     revealEyebrow: "I SKAL TIL",
+    eyebrows: ["I SKAL TIL", "TID TIL AT SLAPPE AF PÅ", "TILLYKKE, I SKAL TIL", "FORKÆLELSEN VENTER PÅ"],
+    classes: ["Deluxe", "Royal", "Forkælelse", "Suite"],
     stay: "Overnatning", stayPh: ["Havudsigt-suiten", "Dobbeltværelse med terrasse"],
     highlights: "Fire behandlinger", highlightsPh: ["Massage", "Sauna", "Ansigtsbehandling", "Tre-retters middag"],
     stampTitle: "BEHANDLINGER", stampWord: "WELLNESS", stampSub: "BEHANDLINGER / TREATMENTS", stampGuide: "Stemplerne i dit wellness-pas",
@@ -125,6 +131,9 @@ export const STAMP_SETS = [
   { name: "Musik", syms: ["♫", "♪", "★"] },
 ];
 export const PATTERNS = ["Bølger", "Prikker", "Striber", "Rosetter", "Ingen"];
+
+// Effekt ved afsløringen (0 = ingen, som gamle gaver)
+export const EFFECTS = ["Ingen", "Konfetti", "Hjerter", "Guldstjerner"];
 
 export const defaultDesign = () => [0, 0, 0, 0, 0];
 

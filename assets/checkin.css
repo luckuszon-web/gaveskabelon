@@ -93,3 +93,13 @@
 .packing li::before { content: "☐"; position: absolute; left: 2px; color: var(--t-accent); }
 .flight .c.txt { font: 700 1.15rem "Space Mono", monospace; max-width: 9em; }
 .bcard-r .c.txt { font: 1.6rem var(--t-display); }
+
+/* Effekt ved afsløringen */
+.fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
+.fx i { position: absolute; top: -30px; display: block; font-style: normal; line-height: 1; animation: fx-fall linear forwards; opacity: 0; }
+.fx .fx-c { width: 8px; height: 12px; border-radius: 2px; }
+@keyframes fx-fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: 0; }
+}

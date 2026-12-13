@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 import { theme, applyColors, designed, cleanDesign } from "./themes.js";
 import { sheets } from "./sheets.js";
-import { imageRef, IMAGE_ID_RE, giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
+import { imageRef, extrasOf, IMAGE_ID_RE, giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -26,6 +26,9 @@ async function build(f) {
     f.template || "fly",
     cleanDesign(f.design),
   ];
+  // Indeks 20 (valgfri): [klasse, hilsen, bagsidetekst]. Udelades, når intet er valgt, så QR-koden ikke vokser.
+  const ex = extrasOf(f);
+  if (ex.tc || ex.tn || ex.pb) pub.push([ex.tc, ex.tn, ex.pb]);
   const reveal = {
     dc: f.destCode.toUpperCase(), dy: f.destCity.trim(), hn: f.hotelName.trim(), hd: f.hotelDesc.trim(),
     l: f.letter.trim(),
@@ -34,6 +37,8 @@ async function build(f) {
     hi: f.hotelImages.map(imageRef).filter(Boolean),
     ci: f.cityImages.map(imageRef).filter(Boolean),
   };
+  if (f.revealHead) reveal.e = Number(f.revealHead);
+  if (f.revealFx) reveal.fx = Number(f.revealFx);
   const payload = await packGift(pub, reveal, [f.destCity, ...f.passwords]);
   const url = (CONFIG.checkinUrl || new URL("checkin.html", location.href).href) + "#" + payload;
   return { url, flightNo, issued: new Date().toISOString().slice(0, 10) };
@@ -81,7 +86,7 @@ async function main() {
     recipientAge: f.recipientAge, passportNumber: n.passportNumber, bookingNumber: n.bookingNumber,
     fromCode: f.fromCode.toUpperCase(), fromCity: f.fromCity.trim(), outDate: f.outDate, outTime: f.outTime,
     homeDate: f.homeDate, homeTime: f.homeTime, seat: n.seat, issued: result.issued,
-    template: f.template || "fly",
+    template: f.template || "fly", ...extrasOf(f),
   };
   const t = designed(theme(g.template), f.design);
   applyColors(t);

@@ -94,3 +94,4 @@
 
 .print-root.capturing { zoom: 1 !important; }
 .print-root.capturing .sheet { box-shadow: none; }
+.bpp-note { font-family: var(--t-display); font-weight: 400; font-size: 10pt; letter-spacing: 0; text-transform: none; color: var(--t-main); }
