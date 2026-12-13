@@ -164,3 +164,16 @@ section.dark .eyebrow { color: var(--gold); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: .85rem; display: inline-flex; gap: 6px; align-items: center; }
 .chip button { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 0; }
+
+/* Skabelonvalg */
+.templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.tpl { text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 18px; cursor: pointer; font: inherit; color: var(--ink); display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .12s; }
+.tpl:hover { transform: translateY(-2px); }
+.tpl.on { border-color: var(--a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 18%, transparent); }
+.tpl b { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; color: var(--c); }
+.tpl span:last-child { font-size: .85rem; color: var(--muted); }
+.tpl-ic { width: 42px; height: 42px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-size: 1.1rem; margin-bottom: 4px; }
+@media (max-width: 640px) { .templates { grid-template-columns: 1fr; } }
+.cards3 .card.tpl-card { display: flex; flex-direction: column; }
+.tpl-card .ic { color: #fff; }
+.tpl-card .btn { margin-top: 18px; align-self: flex-start; }

@@ -139,3 +139,23 @@ export function safeUrl(u) {
 export const DRAFT_KEY = "gave-kladde-v2";
 export const PHOTO_KEY = "gave-pasfoto-v2";
 export const RESULT_KEY = "gave-resultat-v2";
+
+// Numre dannes automatisk ud fra navne og dato, så kunden ikke skal tænke på dem.
+// Fx Sofie og Emil, 14. marts 2027: booking SE1403, pas SO2714, nummer EA 1403.
+function letters(s) {
+  return String(s).toUpperCase().replace(/Æ/g, "AE").replace(/Ø/g, "OE").replace(/Å/g, "AA")
+    .normalize("NFD").replace(/[^A-Z]/g, "");
+}
+export function derivedNumbers(f) {
+  const r = letters(f.recipient).padEnd(2, "X");
+  const g = letters(f.giver).padEnd(1, "X");
+  const [y = "2000", m = "01", d = "01"] = String(f.outDate || "").split("-");
+  const prov = (String(f.airline).match(/\b\p{L}/gu) || []).map(letters).join("").padEnd(2, "X").slice(0, 2);
+  return {
+    bookingNumber: `${r[0]}${g[0]}${d}${m}`,
+    passportNumber: `${r.slice(0, 2)}${y.slice(2)}${d}`,
+    flightNo: `${prov} ${d}${m}`,
+    seat: "2A",
+    giverSeat: "2B",
+  };
+}

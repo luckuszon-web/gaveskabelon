@@ -1,5 +1,6 @@
 import { CONFIG } from "./config.js";
-import { packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
+import { theme, applyColors } from "./themes.js";
+import { derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -28,19 +29,19 @@ function guilloche() {
 function emblem(g) {
   let leaves = "";
   for (let i = 0; i < 5; i++) {
-    leaves += `<ellipse cx="${26 + i * 0.6}" cy="${60 - i * 7}" rx="2.2" ry="4" fill="#d6b25e" transform="rotate(-30 ${26 + i * 0.6} ${60 - i * 7})"/>`;
-    leaves += `<ellipse cx="${74 - i * 0.6}" cy="${60 - i * 7}" rx="2.2" ry="4" fill="#d6b25e" transform="rotate(30 ${74 - i * 0.6} ${60 - i * 7})"/>`;
+    leaves += `<ellipse cx="${26 + i * 0.6}" cy="${60 - i * 7}" rx="2.2" ry="4" fill="currentColor" transform="rotate(-30 ${26 + i * 0.6} ${60 - i * 7})"/>`;
+    leaves += `<ellipse cx="${74 - i * 0.6}" cy="${60 - i * 7}" rx="2.2" ry="4" fill="currentColor" transform="rotate(30 ${74 - i * 0.6} ${60 - i * 7})"/>`;
   }
   const ring = `${g.airline.toUpperCase()} · ${g.flightNo} · `.repeat(2);
   return `<svg width="40mm" height="40mm" viewBox="0 0 100 100" aria-hidden="true">
-    <circle cx="50" cy="50" r="46" fill="none" stroke="#d6b25e" stroke-width="1.6"/>
-    <circle cx="50" cy="50" r="40" fill="none" stroke="#d6b25e" stroke-width="0.8"/>
+    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="0.8"/>
     <defs><path id="ring" d="M50 50 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0"/></defs>
-    <text font-size="4.2" fill="#d6b25e" letter-spacing="1.4" font-family="Space Mono, monospace"><textPath href="#ring">${esc(ring)}</textPath></text>
-    <path d="M28 66 C 22 52, 24 40, 32 30 M72 66 C 78 52, 76 40, 68 30" fill="none" stroke="#d6b25e" stroke-width="1.4"/>
+    <text font-size="4.2" fill="currentColor" letter-spacing="1.4" font-family="Space Mono, monospace"><textPath href="#ring">${esc(ring)}</textPath></text>
+    <path d="M28 66 C 22 52, 24 40, 32 30 M72 66 C 78 52, 76 40, 68 30" fill="none" stroke="currentColor" stroke-width="1.4"/>
     ${leaves}
-    <path d="M50 66 C 38 57, 36 47, 43 44 C 47 42, 50 46, 50 48 C 50 46, 53 42, 57 44 C 64 47, 62 57, 50 66 Z" fill="#d6b25e"/>
-    <path d="M44 38 L56 34 L54 36 L60 36 L58 38 L54 38 Z" fill="#d6b25e"/>
+    <path d="M50 66 C 38 57, 36 47, 43 44 C 47 42, 50 46, 50 48 C 50 46, 53 42, 57 44 C 64 47, 62 57, 50 66 Z" fill="currentColor"/>
+    <path d="M44 38 L56 34 L54 36 L60 36 L58 38 L54 38 Z" fill="currentColor"/>
   </svg>`;
 }
 
@@ -52,29 +53,31 @@ const STAMPS = [
 ];
 
 function sheets(g, photo, qrSvg) {
+  const t = theme(g.template);
+  const route = (code, city) => t.codes ? `<div class="bpp-code">${esc(code)}</div><div class="bpp-city">${esc(city)}</div>` : `<div class="bpp-code txt">${esc(city)}</div><div class="bpp-city">${esc(t.from)}</div>`;
   const issued = longDate(g.issued);
   const mrz1 = pad(`P<${mrzClean(g.flightNo.replace(/\s/g, "").slice(0, 2))}A${mrzClean(g.recipient)}<<${mrzClean(g.giver)}`, 44);
-  const mrz2 = pad(`${mrzClean(g.passportNumber)}<${g.outDate.replace(/-/g, "").slice(2)}<${mrzClean(g.fromCode)}<<<${g.homeDate.replace(/-/g, "").slice(2)}`, 44);
+  const mrz2 = pad(`${mrzClean(g.passportNumber)}<${g.outDate.replace(/-/g, "").slice(2)}<${mrzClean(g.fromCode || g.fromCity).slice(0, 3)}<<<${g.homeDate.replace(/-/g, "").slice(2)}`, 44);
   const img = photo ? `<img src="${photo}" alt="">` : "";
   const pf = (l, v, mono) => `<div class="pf"><label>${l}</label><b${mono ? ' class="mono"' : ""}>${esc(v)}</b></div>`;
   const bf = (l, v) => `<div><label>${l}</label><b>${esc(v)}</b></div>`;
   return `
   <div class="sheet">
     <div class="pp pp-cover"><div class="frame"></div><div class="frame2"></div>
-      <p class="back-text">Dette pas er udstedt til én bestemt rejse og er gyldigt fra afgang til hjemkomst. Indehaveren bedes have det ved hånden ved check-in.</p>
+      <p class="back-text">${esc(t.passText)}</p>
       <div class="back-small">UDSTEDT ${esc(issued.toUpperCase())}</div>
     </div>
     <div class="pp pp-cover"><div class="frame"></div><div class="frame2"></div>
       <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
       <div class="airline">${esc(g.airline)}</div>${emblem(g)}
-      <div class="title">PAS</div><div class="sub">PASSAGER</div><div class="name">${esc(g.recipient)}</div>
+      <div class="title">${esc(t.coverTitle)}</div><div class="sub">${esc(t.coverSub)}</div><div class="name">${esc(g.recipient)}</div>
     </div>
     <div class="sheet-label">ARK 1 · FORSIDE</div>
   </div>
   <div class="sheet">
     <div class="pp pp-inner">${guilloche()}
       <div class="content">
-        <div class="pp-head"><b>PAS</b><span>${esc(g.airline.toUpperCase())}</span></div>
+        <div class="pp-head"><b>${esc(t.coverTitle)}</b><span>${esc(g.airline.toUpperCase())}</span></div>
         <div class="person"><div class="photo">${img}</div><div>
           ${pf("Navn / Name", g.recipient)}${pf("Rejsemakker / Companion", g.giver)}
           ${g.recipientAge ? pf("Alder / Age", `${g.recipientAge} år`) : ""}
@@ -87,10 +90,10 @@ function sheets(g, photo, qrSvg) {
     </div>
     <div class="pp pp-inner">${guilloche()}
       <div class="content stamp-page">
-        <div class="pp-head"><b>VISA</b><span>ANKOMST / ARRIVAL</span></div>
+        <div class="pp-head"><b>${esc(t.stampTitle)}</b><span>${esc(t.stampSub)}</span></div>
         <div class="stamps">${STAMPS.map((s, i) => `
-          <div class="stamp${s.rect ? " rect" : ""}" style="color:${s.color};left:${s.x}mm;top:${s.y}mm;transform:rotate(${s.rot}deg)">
-            <div class="t">ANKOMST</div><div class="num">${s.num}</div><div class="sym">${s.sym}</div>
+          <div class="stamp${s.rect ? " rect" : ""}" style="color:${i === 0 ? t.colors.main : i === 1 ? t.colors.accent : i === 2 ? t.colors.cover : s.color};left:${s.x}mm;top:${s.y}mm;transform:rotate(${s.rot}deg)">
+            <div class="t">${esc(t.stampWord)}</div><div class="num">${s.num}</div><div class="sym">${i === 0 ? t.icon : s.sym}</div>
             <div class="d">${i === 0 ? shortDate(g.outDate) : esc(g.flightNo)}</div>
           </div>`).join("")}</div>
       </div>
@@ -100,20 +103,20 @@ function sheets(g, photo, qrSvg) {
   <div class="sheet single">
     <div class="bpp">
       <div class="bpp-main">
-        <div class="bpp-head"><span class="a">${esc(g.airline)}</span><span class="t">BOARDING PASS</span></div>
+        <div class="bpp-head"><span class="a">${esc(g.airline)}</span><span class="t">${esc(t.ticketEn)}</span></div>
         <div class="bpp-route">
-          <div><div class="bpp-code">${esc(g.fromCode)}</div><div class="bpp-city">${esc(g.fromCity)}</div></div>
-          <div class="bpp-line"><span>✈</span></div>
-          <div style="text-align:right"><div class="bpp-code q">???</div><div class="bpp-city">Hemmelig destination</div></div>
+          <div>${route(g.fromCode, g.fromCity)}</div>
+          <div class="bpp-line"><span>${t.icon}</span></div>
+          <div style="text-align:right"><div class="bpp-code q">???</div><div class="bpp-city">${esc(t.secret)}</div></div>
         </div>
         <div class="bpp-grid">
-          ${bf("Passager", g.recipient.toUpperCase())}${bf("Fly", g.flightNo)}${bf("Dato", shortDate(g.outDate))}${bf("Afgang", g.outTime)}
-          ${bf("Hjemrejse", `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf("Sæde", g.seat)}${bf("Boarding", boardingTime(g.outTime))}${bf("Booking", g.bookingNumber)}
+          ${bf(t.holder, g.recipient.toUpperCase())}${bf(t.number, g.flightNo)}${bf("Dato", shortDate(g.outDate))}${bf(t.outTime, g.outTime)}
+          ${bf(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf(t.seat, g.seat)}${bf(t.early, boardingTime(g.outTime))}${bf("Booking", g.bookingNumber)}
         </div>
-        <div class="bpp-foot"><span>CHECK-IN PÅKRÆVET · SCAN QR-KODEN</span><span>${esc(g.bookingNumber)}</span></div>
+        <div class="bpp-foot"><span>${esc(t.checkin.toUpperCase())} PÅKRÆVET · SCAN QR-KODEN</span><span>${esc(g.bookingNumber)}</span></div>
       </div>
       <div class="bpp-stub">
-        <div><label>Online check-in</label><b>Scan mig</b></div>
+        <div><label>${esc(t.checkin)}</label><b>Scan mig</b></div>
         <div class="qr">${qrSvg}</div>
         <div><label>Booking</label><b>${esc(g.bookingNumber)}</b></div>
       </div>
@@ -124,18 +127,19 @@ function sheets(g, photo, qrSvg) {
 }
 
 async function build(f) {
-  const initials = (f.airline.match(/\b\p{L}/gu) || ["X", "X"]).join("").slice(0, 2).toUpperCase().padEnd(2, "X");
-  const flightNo = `${initials} ${f.flightDigits || randomCode(4, "0123456789")}`;
+  const n = derivedNumbers(f);
+  const flightNo = n.flightNo;
   const salt = randomCode(10);
   // Offentlig del som array for at spare plads i QR-koden
   const task = f.photoTask.trim();
   const pub = [
     f.recipient.trim(), f.giver.trim(), f.airline.trim(), flightNo,
     f.fromCode.toUpperCase(), f.fromCity.trim(), f.outDate, f.outTime, f.homeDate, f.homeTime,
-    f.seat.toUpperCase(), f.giverSeat.toUpperCase(), f.hints.map((x) => x.trim()),
+    n.seat, n.giverSeat, f.hints.map((x) => x.trim()),
     task === DEFAULT_PHOTO_TASK ? 0 : task, salt,
-    await hashAnswer(salt, f.bookingNumber), await hashAnswer(salt, f.passportNumber),
+    await hashAnswer(salt, n.bookingNumber), await hashAnswer(salt, n.passportNumber),
     await Promise.all(f.travelWith.map((a) => hashAnswer(salt, a))),
+    f.template || "fly",
   ];
   const reveal = {
     dc: f.destCode.toUpperCase(), dy: f.destCity.trim(), hn: f.hotelName.trim(), hd: f.hotelDesc.trim(),
@@ -178,27 +182,31 @@ async function main() {
   }
   if (!f) return fail("Ingen gave fundet", "Formularens data mangler i denne browser.");
 
+  const n = derivedNumbers(f);
   const g = {
     recipient: f.recipient.trim(), giver: f.giver.trim(), airline: f.airline.trim(), flightNo: result.flightNo,
-    recipientAge: f.recipientAge, passportNumber: f.passportNumber, bookingNumber: f.bookingNumber,
+    recipientAge: f.recipientAge, passportNumber: n.passportNumber, bookingNumber: n.bookingNumber,
     fromCode: f.fromCode.toUpperCase(), fromCity: f.fromCity.trim(), outDate: f.outDate, outTime: f.outTime,
-    homeDate: f.homeDate, homeTime: f.homeTime, seat: f.seat.toUpperCase(), issued: result.issued,
+    homeDate: f.homeDate, homeTime: f.homeTime, seat: n.seat, issued: result.issued,
+    template: f.template || "fly",
   };
+  const t = theme(g.template);
+  applyColors(t);
   const qr = await qrFor(result.url);
 
   $("#app").innerHTML = `
     ${CONFIG.paymentLink && !CONFIG.skipPayment ? "" : `<div class="notice warn">Testtilstand: betaling er slået fra, så gaven er genereret uden betaling.</div>`}
     <div class="eyebrow">Tak for din bestilling</div>
     <h1 style="font-size:2.6rem">Gaven til ${esc(g.recipient)} er klar</h1>
-    <p class="muted">Afgang ${longDate(g.outDate)} kl. ${esc(g.outTime)} fra ${esc(g.fromCity)}. Gaven er gemt i denne browser. Print den nu, eller gem den som PDF.</p>
+    <p class="muted">${esc(t.out)} ${longDate(g.outDate)} kl. ${esc(g.outTime)}. Gaven er gemt i denne browser. Print den nu, eller gem den som PDF.</p>
     <div class="panel" style="margin-top:24px">
-      <h3>1. Print boardingpas og pas</h3>
+      <h3>1. Print ${esc(t.ticket.toLowerCase())} og ${esc(t.pass.toLowerCase())}</h3>
       <p class="muted">Tre A4-sider i liggende format. Print 100 % (faktisk størrelse), dobbeltsidet med “vend på kort kant”. Tag en prøveudskrift på almindeligt papir, og brug derefter tykt papir (160–200 g).</p>
       <button class="btn btn-primary" id="print">Print / gem som PDF</button>
     </div>
     <div class="panel" style="margin-top:18px">
       <h3>2. Check-in-siden</h3>
-      <p class="muted">QR-koden på boardingpasset fører hertil. Hele gaven ligger krypteret i linket, så del det kun med modtageren.</p>
+      <p class="muted">QR-koden på ${esc(t.g.ticketDef)} fører hertil. Hele gaven ligger krypteret i linket, så del det kun med modtageren.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="btn btn-ghost" href="${esc(result.url)}" target="_blank" rel="noopener">Prøv check-in</a>
         <button class="btn btn-ghost" id="copy">Kopiér link</button>
@@ -208,9 +216,9 @@ async function main() {
     <div class="panel" style="margin-top:18px">
       <h3>3. Giv gaven</h3>
       <ul class="checklist" style="margin:8px 0 0">
-        <li>Klip boardingpasset ud langs den stiplede linje.</li>
-        <li>Fold passet på midten, så personsiden med pasfotoet er første side.</li>
-        <li>Giv boardingpas og pas samtidig: pasnummeret er et af sikkerhedsspørgsmålene.</li>
+        <li>Klip ${esc(t.g.ticketDef)} ud langs den stiplede linje.</li>
+        <li>Fold ${esc(t.g.passDef)} på midten, så personsiden med pasfotoet er første side.</li>
+        <li>Giv begge dele samtidig: pasnummeret er et af sikkerhedsspørgsmålene.</li>
       </ul>
     </div>
     <div class="panel" style="margin-top:18px">
