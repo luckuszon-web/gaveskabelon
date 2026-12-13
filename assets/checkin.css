@@ -110,3 +110,12 @@
 .stampguide b { min-width: 0; text-align: left; }
 .stampguide .sg-ic, .stampguide .sg-img { justify-self: start; }
 .stampguide span { grid-column: 1 / -1; overflow-wrap: break-word; hyphens: auto; font-size: .92rem; line-height: 1.35; }
+/* Overgang mellem trin: grøn bekræftelse, derefter spinner i kortet */
+.ci-done { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #1f6a40; animation: ci-pop .3s ease-out; }
+.ci-done span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2f7d4f; color: #fff; font-size: .8rem; flex: none; }
+.ci-card.ci-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; color: #5d6678; font-weight: 600; animation: ci-fade .25s ease-out; }
+@keyframes ci-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes ci-fade { from { opacity: .4; } to { opacity: 1; } }
+.shake { animation: ci-shake .4s; }
+@keyframes ci-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .shake, .ci-done, .ci-card.ci-loading { animation: none; } }

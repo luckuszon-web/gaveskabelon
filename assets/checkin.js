@@ -36,17 +36,33 @@ function shell() {
   };
 }
 
-function wait(msg, next, ms = 1400) {
-  const w = document.createElement("div");
-  w.className = "ci-wait";
-  w.innerHTML = `<div class="ci-spin"></div>${esc(msg)}`;
-  document.body.appendChild(w);
-  setTimeout(() => {
-    w.remove();
+// Overgang mellem trinene som på en rigtig flyselskabsside: først en grøn bekræftelse i kortet
+// (fx "Booking fundet"), derefter en spinner i selve kortet, mens resten af siden bliver stående.
+function wait(msg, next, ms = 1100, okText = "") {
+  const card = document.querySelector("#main .ci-card");
+  const go = () => {
     Object.assign(st, { tries: 0, err: "", manual: false, stage: next });
     render();
     scrollTo({ top: 0, behavior: "smooth" });
-  }, ms);
+  };
+  if (!card) {
+    const w = document.createElement("div");
+    w.className = "ci-wait";
+    w.innerHTML = `<div class="ci-spin"></div>${esc(msg)}`;
+    document.body.appendChild(w);
+    return setTimeout(() => { w.remove(); go(); }, ms);
+  }
+  card.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+  card.querySelector(".ci-err")?.remove();
+  const load = () => {
+    card.style.minHeight = `${Math.min(card.offsetHeight, 320)}px`;
+    card.classList.add("ci-loading");
+    card.innerHTML = `<div class="ci-spin"></div><div>${esc(msg)}</div>`;
+    setTimeout(go, ms);
+  };
+  if (!okText) return load();
+  card.insertAdjacentHTML("beforeend", `<div class="ci-ok ci-done"><span aria-hidden="true">✓</span> ${esc(okText)}</div>`);
+  setTimeout(load, 700);
 }
 
 const flightGrid = (items) => `<div class="g">${items.map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
@@ -173,8 +189,10 @@ function render() {
     const cls = idx > last || st.stage === "reveal" ? "done" : idx >= first ? "on" : "";
     return `<div class="ci-step ${cls}"><div class="dot">${cls === "done" ? "✓" : i + 1}</div>${label}</div>`;
   }).join("");
+  const shake = st.shake; st.shake = false;
   $("#main").innerHTML = view() + (st.stage !== "reveal"
     ? `<div class="ci-boxes">${t.infoBoxes.map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join("")}</div>` : "");
+  if (shake) $("#in")?.classList.add("shake");
   bind();
 }
 
@@ -184,10 +202,10 @@ function bind() {
   document.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => $("#file").click()));
   document.querySelectorAll("[data-seat]").forEach((b) => (b.onclick = () => { st.seat = b.dataset.seat; render(); }));
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-  on("#ok", () => wait(st.stage === "trip" ? t.waits[1] : t.waits[4], st.stage === "trip" ? (t.codes ? "security" : "photo") : "dest"));
+  on("#ok", () => st.stage === "trip" ? wait(t.waits[1], t.codes ? "security" : "photo") : wait(t.waits[4], "dest", 1100, `${t.seat} ${st.seat || g.seat} er reserveret`));
   on("#cont", afterManual);
   const afterPhoto = t.codes ? "seat" : "dest";
-  on("#use", () => wait("Gemmer foto…", afterPhoto));
+  on("#use", () => wait("Gemmer foto…", afterPhoto, 900, "Fotoet er godkendt"));
   on("#skip", () => wait(t.codes ? t.waits[3] : "Gør klar til det sidste trin…", afterPhoto, 900));
   on("#hint", () => { st.hints++; render(); });
   on("#testskip", () => st.stage === "login" ? wait(t.waits[0], "trip", 300) : afterManual());
@@ -200,23 +218,23 @@ async function submit(val) {
   if (!val.trim()) return;
   if (st.stage === "login") {
     const ok = t.codes ? await matches(val, [g.hb]) : normalize(val) === normalize(g.recipient);
-    if (ok) return wait(t.waits[0], "trip");
+    if (ok) return wait(t.waits[0], "trip", 1100, `${t.booking[0].toUpperCase() + t.booking.slice(1)} fundet`);
     st.tries++;
     if (!t.codes && st.tries >= 3) return wait(t.waits[0], "trip");
-    st.err = t.codes ? "Vi kan ikke finde en booking med det nummer." : "Vi kan ikke finde en billet i det navn. Tjek stavemåden."; return render();
+    st.shake = true; st.err = t.codes ? "Vi kan ikke finde en booking med det nummer." : "Vi kan ikke finde en billet i det navn. Tjek stavemåden."; return render();
   }
   if (st.stage === "security") {
-    if (await matches(val, [g.hp])) return wait(t.waits[2], "photo");
+    if (await matches(val, [g.hp])) return wait(t.waits[2], "photo", 1100, "Identitet bekræftet");
     st.tries++;
-    if (st.tries >= 3) { st.manual = true; st.err = ""; } else st.err = "Svaret stemmer ikke med vores oplysninger. Prøv igen.";
+    if (st.tries >= 3) { st.manual = true; st.err = ""; } else { st.shake = true; st.err = "Svaret stemmer ikke med vores oplysninger. Prøv igen."; }
     return render();
   }
   if (st.stage === "dest") {
     st.busy = true; render();
     const r = await openReveal(sealed, val);
     st.busy = false;
-    if (r) { reveal = r; return wait(t.issuing, "reveal", 2200); }
-    st.tries++; st.err = t.guessWrong;
+    if (r) { reveal = r; return wait(t.issuing, "reveal", 1800, "Rigtigt gættet!"); }
+    st.tries++; st.shake = true; st.err = t.guessWrong;
     if (st.tries >= 3) st.hints = Math.max(st.hints, Math.min(g.hints.length, st.tries - 2));
     render();
     $("#in").value = val;
