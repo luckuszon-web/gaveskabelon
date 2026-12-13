@@ -1,0 +1,10 @@
+# Supabase-konfiguration for gaveskabelonen.
+# Funktionerne kaldes direkte fra den statiske side uden login, så JWT-tjek er slået fra.
+# De beskytter sig selv: verify-payment spørger Stripe, check-gift afslører kun ja/nej.
+project_id = "gaveskabelon"
+
+[functions.verify-payment]
+verify_jwt = false
+
+[functions.check-gift]
+verify_jwt = false
