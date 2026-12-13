@@ -12,4 +12,7 @@ export const CONFIG = {
   // true = testtilstand: alle felter i formularen kan springes over (tomme felter fyldes med eksempler),
   // og check-in får en "Spring over"-knap ved login og sikkerhedsspørgsmål. Sæt til false, når du sælger.
   testMode: true,
+  // Supabase Edge Functions: verify-payment (efter betaling) og check-gift (ved check-in).
+  // Bruges kun, når skipPayment er false.
+  supabaseFunctions: "https://kybinczdnogiixenihkk.supabase.co/functions/v1",
 };

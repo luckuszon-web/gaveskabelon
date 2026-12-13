@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { theme, applyColors } from "./themes.js";
-import { derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
+import { giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -179,6 +179,14 @@ async function main() {
     if (CONFIG.paymentLink && !CONFIG.skipPayment && !params.get("betalt")) return fail("Afventer betaling", "Gaven bliver genereret, når betalingen er gennemført.");
     if (!paidNow) return fail("Afventer betaling", "Gaven bliver genereret, når betalingen er gennemført.");
     result = await build(f);
+    if (!CONFIG.skipPayment) {
+      // Spørg Supabase, som spørger Stripe, om betalingen er gennemført, og registrér gaven.
+      $("#app").innerHTML = `<div class="panel"><p class="muted">Bekræfter betalingen…</p></div>`;
+      let r;
+      try { r = await callFunction(CONFIG.supabaseFunctions, "verify-payment", { session_id: params.get("betalt"), gift_hash: await giftHash(result.url) }); }
+      catch { return fail("Ingen forbindelse", "Vi kunne ikke bekræfte betalingen. Tjek internetforbindelsen, og genindlæs siden. Du bliver ikke trukket igen."); }
+      if (!r.ok) return fail(...verifyError(r.reason));
+    }
     localStorage.setItem(RESULT_KEY, JSON.stringify(result));
     history.replaceState(null, "", "gave.html");
   }
@@ -283,5 +291,14 @@ async function downloadPdf(g, t) {
   } finally {
     root.classList.remove("capturing");
     btn.disabled = false;
+  }
+}
+
+function verifyError(reason) {
+  switch (reason) {
+    case "not_paid": return ["Betalingen er ikke gennemført", "Stripe har ikke bekræftet betalingen endnu. Vent et øjeblik, og genindlæs siden."];
+    case "limit_reached": return ["Gaven er allerede lavet", "Der er allerede lavet det maksimale antal gaver for denne betaling. Kontakt os, hvis det er en fejl."];
+    case "unknown_session": case "wrong_product": case "bad_input": return ["Betalingen blev ikke fundet", "Vi kan ikke finde en betaling, der passer til dette link. Kontakt os, hvis du har betalt."];
+    default: return ["Noget gik galt", "Vi kunne ikke bekræfte betalingen lige nu. Genindlæs siden om lidt. Du bliver ikke trukket igen."];
   }
 }

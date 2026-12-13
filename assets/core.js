@@ -17,7 +17,7 @@ export function randomCode(len, alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") {
   return Array.from(b, (x) => alphabet[x % alphabet.length]).join("");
 }
 
-async function sha256Hex(text) {
+export async function sha256Hex(text) {
   const d = await crypto.subtle.digest("SHA-256", enc.encode(text));
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -165,4 +165,13 @@ export function derivedNumbers(f) {
     seat: `${row}${a}`,
     giverSeat: `${row}${b}`,
   };
+}
+
+// Supabase: registrér en betalt gave og tjek ved check-in, at den er registreret.
+export const giftHash = (url) => sha256Hex(String(url).slice(String(url).indexOf("#") + 1));
+export async function callFunction(base, name, body) {
+  const r = await fetch(`${base}/${name}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  return { status: r.status, ...data };
 }

@@ -1,6 +1,6 @@
 import { theme, applyColors } from "./themes.js";
 import { CONFIG } from "./config.js";
-import { DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
+import { giftHash, callFunction, DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const ORDER = ["login", "trip", "security", "photo", "seat", "dest", "reveal"];
@@ -299,6 +299,11 @@ async function shareCard() {
   try {
     const data = location.hash.slice(1);
     if (!data) throw new Error("tom");
+    if (!CONFIG.skipPayment && !(await registered(location.href))) {
+      $("#ci").innerHTML = `<div style="padding:80px 24px;text-align:center"><h2 style="font-family:'DM Serif Display',serif">Gaven er ikke aktiveret</h2>
+        <p style="color:#5d6678">Denne check-in er ikke registreret som betalt. Kontakt den, der gav dig gaven.</p></div>`;
+      return;
+    }
     const { pub: p, sealed: s } = await unpackGift(data);
     sealed = s;
     const [recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints, task, salt, hb, hp, hw, tpl] = p;
@@ -313,3 +318,18 @@ async function shareCard() {
       <p style="color:#5d6678">Linket er ufuldstændigt. Scan QR-koden igen.</p></div>`;
   }
 })();
+
+// Tjek at gaven er registreret efter betaling. Svarer serveren ikke efter tre forsøg,
+// lukkes modtageren ind alligevel, så en driftsforstyrrelse aldrig ødelægger selve afsløringen.
+async function registered(url) {
+  const gift_hash = await giftHash(url);
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await callFunction(CONFIG.supabaseFunctions, "check-gift", { gift_hash });
+      if (r.valid === true) return true;
+      if (r.valid === false) return false;
+    } catch {}
+    await new Promise((res) => setTimeout(res, 800 * (i + 1)));
+  }
+  return true;
+}
