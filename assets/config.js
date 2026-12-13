@@ -9,4 +9,7 @@ export const CONFIG = {
   paymentLink: "",
   // true = betaling springes over, mens siden bygges færdig. Sæt til false, når du sælger.
   skipPayment: true,
+  // true = testtilstand: alle felter i formularen kan springes over (tomme felter fyldes med eksempler),
+  // og check-in får en "Spring over"-knap ved login og sikkerhedsspørgsmål. Sæt til false, når du sælger.
+  testMode: true,
 };

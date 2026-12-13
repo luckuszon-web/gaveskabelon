@@ -91,6 +91,7 @@ function spoilers() {
 }
 
 function validate(s) {
+  if (CONFIG.testMode) return "";
   const t = T();
   const need = (c, m) => (c ? "" : m);
   switch (s) {
@@ -204,7 +205,7 @@ function render() {
   $("#progress").innerHTML = s.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
   $("#cancelNote").hidden = !(cancelled && step === 0);
   const last = step === s.length - 1;
-  $("#panel").innerHTML = stepHtml() + `
+  $("#panel").innerHTML = (CONFIG.testMode ? `<div class="notice warn" style="margin-bottom:18px">Testtilstand: du kan springe alle felter over. Tomme felter fyldes med eksempler, når gaven laves.</div>` : "") + stepHtml() + `
     <div class="err" id="err">${esc(error)}</div>
     <div class="wiz-nav">
       ${step > 0 ? `<button type="button" class="btn btn-ghost" id="back">Tilbage</button>` : "<span></span>"}
@@ -263,7 +264,7 @@ function next() {
   });
   error = validate(step);
   if (error) { render(); return; }
-  if (step === 1 && !f.airline) {
+  if (step === 1 && !f.airline && f.giver.trim()) {
     const first = f.giver.trim().split(" ")[0];
     f.airline = `${first}${/[sxz]$/i.test(first) ? "'" : "s"} ${T().providerSuffix}`;
   }
@@ -283,6 +284,7 @@ function pay() {
     const e = validate(s);
     if (e) { step = s; error = e; render(); return; }
   }
+  if (CONFIG.testMode) fillExamples();
   save();
   localStorage.removeItem(RESULT_KEY);
   if (CONFIG.paymentLink && !CONFIG.skipPayment) location.href = CONFIG.paymentLink;
@@ -303,3 +305,22 @@ async function downscale(file, max, quality) {
 
 $("#price").textContent = `${CONFIG.priceKr} kr.`;
 render();
+
+// Kun i testtilstand: fyld tomme felter med eksempler, så gaven stadig kan laves og afprøves.
+function fillExamples() {
+  const t = T();
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const set = (k, v) => { if (!String(f[k] || "").trim()) f[k] = v; };
+  set("recipient", "Sofie"); set("giver", "Emil");
+  if (!f.travelWith.length) f.travelWith = [f.giver];
+  const first = f.giver.trim().split(" ")[0];
+  set("airline", `${first}${/[sxz]$/i.test(first) ? "'" : "s"} ${t.providerSuffix}`);
+  set("fromCode", t.fromPh[0] || "CPH"); set("fromCity", t.fromPh[1] || "Hjemme");
+  set("outDate", day(30)); set("outTime", "09:40"); set("homeDate", day(32)); set("homeTime", "18:00");
+  set("destCode", t.toPh[0] || ""); set("destCity", t.toPh[1]);
+  f.hints = f.hints.map((h, i) => h.trim() || t.hintsPh[i]);
+  set("hotelName", t.stayPh[0]); set("hotelDesc", t.stayPh[1]);
+  set("letter", `Kære ${f.recipient},\n\nGlæd dig. Det her bliver godt.\n\nKærlig hilsen ${f.giver}`);
+  set("packing", t.packingPh);
+  f.sights = f.sights.map((x, i) => x.trim() || t.highlightsPh[i]);
+}

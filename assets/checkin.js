@@ -1,4 +1,5 @@
 import { theme, applyColors } from "./themes.js";
+import { CONFIG } from "./config.js";
 import { DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -51,6 +52,7 @@ function wait(msg, next, ms = 1400) {
 const flightGrid = (items) => `<div class="g">${items.map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
 
 function view() {
+  const testSkip = CONFIG.testMode ? `<button type="button" class="ci-btn sec" id="testskip">Spring over (testtilstand)</button>` : "";
   switch (st.stage) {
     case "login": return `
       <form class="ci-card" id="form">
@@ -58,7 +60,7 @@ function view() {
         <div class="ci-field"><label>Bookingnummer</label><input class="code" id="in" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></div>`
         : `<p>Skriv dit fornavn, som det står på ${esc(t.g.ticketDef)}.</p>
         <div class="ci-field"><label>Fornavn</label><input id="in" autocomplete="off" placeholder="Dit fornavn"></div>`}
-        <button class="ci-btn">Find min ${t.booking}</button>
+        <button class="ci-btn">Find min ${t.booking}</button>${testSkip}
         ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
         ${st.tries >= 3 && t.codes ? `<div class="ci-help"><b>Hjælp:</b> Bookingnummeret står på ${esc(t.g.ticketDef)}, under QR-koden og nederst til højre. Det består af bogstaver og tal.</div>` : ""}
       </form>`;
@@ -80,7 +82,7 @@ function view() {
         ${!st.manual ? `
           <div class="ci-field"><label>${st.secQ === 0 ? "Hvem skal du afsted med?" : "Hvad er dit pasnummer?"}</label>
             <input id="in" ${st.secQ === 1 ? 'class="code"' : ""} autocomplete="off" placeholder="${st.secQ === 0 ? "Fornavn" : "Står i dit pas"}"></div>
-          <button class="ci-btn">Bekræft</button>
+          <button class="ci-btn">Bekræft</button>${testSkip}
           ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
           ${st.secQ === 1 && st.tries >= 1 ? `<div class="ci-help">Tip: Pasnummeret står på personsiden i dit pas.</div>` : ""}`
         : `<div class="ci-ok"><b>En medarbejder har godkendt dig manuelt.</b> Du kan fortsætte din check-in.</div>
@@ -122,6 +124,7 @@ function view() {
         <p>${esc(t.guessText)}</p>
         <div class="ci-field"><label>${esc(t.guessLabel)}</label><input id="in" autocomplete="off" placeholder="${esc(t.guessPh)}"></div>
         <button class="ci-btn" ${st.busy ? "disabled" : ""}>${st.busy ? "Tjekker…" : esc(t.unlock)}</button>
+        ${CONFIG.testMode ? `<div class="ci-help">Testtilstand: svaret er krypteret og kan ikke springes over. Brug svaret fra formularen. Lod du feltet stå tomt, er svaret eksemplet “${esc(t.toPh[1])}”.</div>` : ""}
         ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
         ${g.hints.slice(0, st.hints).map((h, i) => `<div class="hint"><b>HINT ${i + 1}</b>${esc(h)}</div>`).join("")}
         ${st.hints < g.hints.length ? `<button type="button" class="ci-btn sec" id="hint">${st.hints === 0 ? "Giv mig et hint" : "Giv mig et hint mere"}</button>` : ""}
@@ -183,6 +186,7 @@ function bind() {
   on("#use", () => wait("Gemmer foto…", afterPhoto));
   on("#skip", () => wait(t.codes ? t.waits[3] : "Gør klar til det sidste trin…", afterPhoto, 900));
   on("#hint", () => { st.hints++; render(); });
+  on("#testskip", () => st.stage === "login" ? wait(t.waits[0], "trip", 300) : afterManual());
   on("#share", shareCard);
 }
 
