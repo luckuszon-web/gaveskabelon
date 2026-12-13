@@ -1,0 +1,5 @@
+Skrifttyperne i denne mappe er hentet fra Google Fonts og må bruges, kopieres og
+distribueres frit under SIL Open Font License 1.1: https://openfontlicense.org
+
+Cormorant Garamond, DM Serif Display, Inter, Space Mono, Playfair Display, Outfit, Caveat.
+Ophavsret tilhører de respektive designere, som angivet på fonts.google.com.

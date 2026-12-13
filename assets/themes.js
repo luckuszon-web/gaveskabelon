@@ -119,9 +119,9 @@ export const PALETTES = [
 ];
 export const FONTS = [
   { name: "Klassisk", display: "'DM Serif Display', Georgia, serif", serif: "'Cormorant Garamond', Georgia, serif", sample: "DM Serif Display" },
-  { name: "Elegant", display: "'Playfair Display', Georgia, serif", serif: "'Playfair Display', Georgia, serif", sample: "Playfair Display", load: "Playfair+Display:ital,wght@0,500;0,600;0,700;1,500" },
-  { name: "Moderne", display: "'Outfit', system-ui, sans-serif", serif: "'Outfit', system-ui, sans-serif", sample: "Outfit", load: "Outfit:wght@400;500;600;700" },
-  { name: "Håndskrevet", display: "'Caveat', cursive", serif: "'Caveat', cursive", sample: "Caveat", load: "Caveat:wght@500;600;700" },
+  { name: "Elegant", display: "'Playfair Display', Georgia, serif", serif: "'Playfair Display', Georgia, serif", sample: "Playfair Display", load: "playfair" },
+  { name: "Moderne", display: "'Outfit', system-ui, sans-serif", serif: "'Outfit', system-ui, sans-serif", sample: "Outfit", load: "outfit" },
+  { name: "Håndskrevet", display: "'Caveat', cursive", serif: "'Caveat', cursive", sample: "Caveat", load: "caveat" },
 ];
 export const ICONS = ["✈", "★", "❀", "♥", "✦", "☾", "♫"];
 export const STAMP_SETS = [
@@ -162,7 +162,7 @@ export function loadFont(font) {
   if (!font?.load || document.querySelector(`link[data-font="${font.sample}"]`)) return;
   const l = document.createElement("link");
   l.rel = "stylesheet"; l.dataset.font = font.sample;
-  l.href = `https://fonts.googleapis.com/css2?family=${font.load}&display=swap`;
+  l.href = `assets/fonts/${font.load}.css`;
   document.head.appendChild(l);
 }
 

@@ -741,7 +741,7 @@ function renderEditor(t) {
   ed.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => { step = Number(b.dataset.goto); render(); scrollTo(0, 0); }));
 }
 
-FONTS.forEach((fo) => { if (fo.load) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.font = fo.sample; l.href = `https://fonts.googleapis.com/css2?family=${fo.load}&display=swap`; document.head.appendChild(l); } });
+FONTS.forEach((fo) => { if (fo.load) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.font = fo.sample; l.href = `assets/fonts/${fo.load}.css`; document.head.appendChild(l); } });
 document.fonts?.ready.then(() => renderPreview());
 let pvWidth = 0;
 addEventListener("resize", () => {
