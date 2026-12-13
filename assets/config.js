@@ -1,6 +1,14 @@
 // Ret her. Alt andet virker af sig selv.
 export const CONFIG = {
   brand: "Hemmelig Afgang",
+  // Sælgeren. Vises i handelsbetingelser, privatlivspolitik og sidefoden. Skal udfyldes, før der sælges.
+  company: {
+    name: "",      // fx "Nexter ApS"
+    cvr: "",       // fx "12345678"
+    address: "",   // fx "Eksempelvej 1, 8000 Aarhus C"
+    email: "",     // fx "hej@nexter.dk"
+    phone: "",     // valgfri
+  },
   priceKr: 149,
   // Stripe Payment Link, fx "https://buy.stripe.com/xxxx".
   // Sæt "After payment" i Stripe til at sende kunden videre til:

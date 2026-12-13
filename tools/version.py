@@ -11,7 +11,7 @@ Tjek (bruges i CI):      python3 tools/version.py --check
 import hashlib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "lav.html", "gave.html", "checkin.html"]
+PAGES = ["index.html", "lav.html", "gave.html", "checkin.html", "handelsbetingelser.html", "privatliv.html"]
 assets = sorted(p for p in (ROOT / "assets").iterdir() if p.suffix in (".js", ".css"))
 h = hashlib.sha1()
 for p in assets:

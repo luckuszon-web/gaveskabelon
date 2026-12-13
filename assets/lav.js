@@ -26,7 +26,7 @@ let photo = "";
 let step = 0;
 let stampImgs = [], openStamp = -1; // runde stempelfotos (data-URL) og hvilket stempel, der vælges motiv til
 let error = "";
-const confirmed = { photo: false, hints: false };
+const confirmed = { photo: false, hints: false, terms: false };
 
 try {
   const d = localStorage.getItem(DRAFT_KEY);
@@ -331,7 +331,8 @@ function stepHtml() {
         ${row("Billeder", String(imgs))}
         ${photoInfo ? row(t.photoTitle, photoInfo.dpi >= 200 ? "God kvalitet til print" : `<span style="color:#a3401f">${esc(photoWarn())}</span>`) : ""}
       </tbody></table>
-      <p class="muted" style="margin-top:18px;font-size:.9rem">Bagefter får du printfilen og linket til check-in med det samme. Brug samme browser hele vejen.</p>`;
+      <p class="muted" style="margin-top:18px;font-size:.9rem">Bagefter får du printfilen og linket til check-in med det samme. Brug samme browser hele vejen.</p>
+      <label class="terms-check"><input type="checkbox" data-confirm="terms" ${confirmed.terms ? "checked" : ""}> <span>Jeg accepterer <a href="handelsbetingelser.html" target="_blank" rel="noopener">handelsbetingelserne</a> og har læst <a href="privatliv.html" target="_blank" rel="noopener">privatlivspolitikken</a>. Jeg ønsker, at gaven leveres straks, og er indforstået med, at fortrydelsesretten dermed bortfalder, når gaven er leveret.</span></label>`;
     }
   }
 }
@@ -437,6 +438,11 @@ function next() {
 function pay() {
   if (!CONFIG.skipPayment && !(confirmed.photo && confirmed.hints)) {
     error = "Kryds de to punkter om spoilere af ovenfor, før du går videre.";
+    render();
+    return;
+  }
+  if (!CONFIG.skipPayment && !confirmed.terms) {
+    error = "Accepter handelsbetingelserne, før du betaler.";
     render();
     return;
   }

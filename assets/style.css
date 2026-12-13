@@ -287,7 +287,7 @@ body.lb-open { overflow: hidden; }
 }
 .card .ic-line { background: color-mix(in srgb, var(--terra) 10%, #fff); color: var(--terra); }
 .ic-line svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.footer-links { display: flex; gap: 20px; }
+.footer-links { display: flex; gap: 8px 20px; flex-wrap: wrap; }
 .footer-links a { color: #fff; text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; }
 .nav-wide { max-width: 1340px; padding: 0 20px; }
@@ -463,4 +463,32 @@ section.block .eyebrow { margin-bottom: 8px; font-size: .72rem; }
   .hb-dots { left: 22px; right: 22px; bottom: 18px; flex-wrap: wrap; }
   .hb-dots span { display: none; }
   .hb-dots button { padding: 0 9px; }
+}
+
+/* Juridiske sider */
+.legal { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+.legal h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: .2em; }
+.legal h2 { font-size: 1.4rem; margin: 2em 0 .5em; }
+.legal p, .legal li { line-height: 1.65; }
+.legal ul { padding-left: 22px; }
+.legal .updated { color: var(--muted); font-size: .9rem; margin-bottom: 2em; }
+.legal .co-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; }
+.legal .co-box dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
+.legal .co-box dt { color: var(--muted); }
+.legal .co-box dd { margin: 0; }
+.legal table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+.co-missing { background: #fde7e1; color: #a3401f; padding: 0 4px; border-radius: 4px; font-weight: 600; }
+.terms-check { font-weight: 400; display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: .92rem; }
+.terms-check input { width: auto; margin-top: 4px; }
+.legal .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 700px) {
+  .legal table, .legal tbody, .legal tr, .legal td { display: block; }
+  .legal thead { display: none; }
+  .legal tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .legal td { border: 0; padding: 2px 0; }
+  .legal td:first-child { font-weight: 600; }
+  .legal td:nth-child(2)::before { content: "Formål: "; color: var(--muted); }
+  .legal td:nth-child(3)::before { content: "Grundlag: "; color: var(--muted); }
+  .legal td:nth-child(4)::before { content: "Opbevaring: "; color: var(--muted); }
 }
