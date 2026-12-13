@@ -8,7 +8,11 @@ const stage = document.getElementById("heroStage");
 const hb = document.getElementById("hb");
 const demo = hb?.querySelector(".hb-demo");
 const W = 640, H = 500;
-const SLIDES = ["photo", "fly", "oplevelse", "spa"];
+const SLIDES = ["photo", "video", "fly", "oplevelse", "spa"];
+// Videoen vises kun på computer. På mobil hentes den aldrig.
+const DESKTOP = matchMedia("(min-width: 901px)");
+const video = hb?.querySelector(".hb-video video");
+const VIDEO_MS = 41000;
 const COPY = {
   fly: ["Flyrejse", "Et boardingpas til en hemmelig destination", "Pas og billet fra dit eget, fiktive flyselskab. Modtageren ved, at de skal ud at rejse, men destinationen afsløres først ved check-in.", "Vælg flyrejse"],
   oplevelse: ["Oplevelse", "En VIP-billet til noget helt særligt", "Til koncert, middag eller event. Modtageren gætter sig frem, og først til sidst afsløres, hvad I skal opleve.", "Vælg oplevelse"],
@@ -64,14 +68,30 @@ async function show(id) {
   post();
 }
 
-function setSlide(i) {
+function loadVideo() {
+  if (!video || video.src || !DESKTOP.matches) return;
+  video.poster = video.dataset.poster; video.src = video.dataset.src; video.preload = "auto";
+}
+
+function setSlide(i, dir = 1) {
   idx = (i + SLIDES.length) % SLIDES.length;
-  const isPhoto = idx === 0;
+  if (SLIDES[idx] === "video" && !DESKTOP.matches) idx = (idx + dir + SLIDES.length) % SLIDES.length;
+  const kind = SLIDES[idx], isPhoto = kind === "photo", isVideo = kind === "video", isDemo = !isPhoto && !isVideo;
+  const vs = hb.querySelector(".hb-video");
   hb.querySelector(".hb-photo").classList.toggle("on", isPhoto);
-  demo.classList.toggle("on", !isPhoto);
+  vs.classList.toggle("on", isVideo);
+  demo.classList.toggle("on", isDemo);
   hb.querySelector(".hb-photo").setAttribute("aria-hidden", !isPhoto);
-  demo.setAttribute("aria-hidden", isPhoto);
-  if (!isPhoto) {
+  vs.setAttribute("aria-hidden", !isVideo);
+  demo.setAttribute("aria-hidden", !isDemo);
+  if (video) {
+    if (isVideo) {
+      loadVideo(); video.currentTime = 0;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) video.controls = true;
+      else video.play().catch(() => (video.controls = true));
+    } else video.pause();
+  }
+  if (isDemo) {
     const id = SLIDES[idx], [name, title, text, cta] = COPY[id];
     applyColors(designed(theme(id), [0, 0, 0, 0, 0]), demo);
     demo.querySelector("#hbName").textContent = name;
@@ -93,7 +113,7 @@ function setSlide(i) {
 const STEP = 3500, PHOTO = 5000, HOLD = 9000;
 function cycle(first) {
   clearTimeout(timer);
-  const ms = first || (idx === 0 ? PHOTO : STEP);
+  const ms = SLIDES[idx] === "video" ? VIDEO_MS : first || (idx === 0 ? PHOTO : STEP);
   const bar = hb.querySelector("#hbDots .on i");
   hb.querySelectorAll("#hbDots i").forEach((x) => (x.style.animation = "none"));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -106,9 +126,12 @@ if (stage && hb) {
   fitStage();
   setSlide(0);
   cycle();
+  // Hent videoen, mens fotoet vises, så den er klar til næste slide
+  setTimeout(loadVideo, 1500);
+  video?.addEventListener("ended", () => { if (SLIDES[idx] === "video") { setSlide(idx + 1); cycle(); } });
   hb.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]"), step = e.target.closest("[data-step]");
     if (go) { setSlide(Number(go.dataset.go)); cycle(HOLD); }
-    else if (step) { setSlide(idx + Number(step.dataset.step)); cycle(HOLD); }
+    else if (step) { setSlide(idx + Number(step.dataset.step), Number(step.dataset.step)); cycle(HOLD); }
   });
 }

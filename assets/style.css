@@ -430,6 +430,9 @@ section.block .eyebrow { margin-bottom: 8px; font-size: .72rem; }
 .hb-demo #hbTitle { min-height: 2.3em; }
 .hb-demo .eyebrow { color: var(--t-gold, #e3c27a); }
 .hb-stage { padding: 20px 64px 50px 0; min-width: 0; }
+.hb-video { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px; background: radial-gradient(120% 100% at 80% 20%, #22304f, #16203a 60%, #0d1424); }
+.hb-player { padding: 28px 64px 56px 0; min-width: 0; }
+.hb-player video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #0f1626; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .6); }
 .hb-note { font-size: .8rem; color: rgba(255, 255, 255, .6); margin: 16px 0 0; }
 .btn-glass { background: rgba(255, 255, 255, .14); color: #fff; border: 1px solid rgba(255, 255, 255, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .btn-glass:hover { background: rgba(255, 255, 255, .24); }
@@ -460,6 +463,7 @@ section.block .eyebrow { margin-bottom: 8px; font-size: .72rem; }
   .hb-demo #hbTitle { min-height: 0; }
   .hb-stage { padding: 10px 22px 70px; }
   .hb-arrow { display: none; }
+  .hb-video, .hb-dot-video { display: none !important; }
   .hb-dots { left: 22px; right: 22px; bottom: 18px; flex-wrap: wrap; }
   .hb-dots span { display: none; }
   .hb-dots button { padding: 0 9px; }
