@@ -416,3 +416,28 @@ section.block .eyebrow { margin-bottom: 8px; font-size: .72rem; }
 
 /* Levende eksempel under skabeloner */
 .demo { max-width: 640px; margin: 0 auto 32px; }
+
+/* Skabeloner: eksemplet ved siden af valgmulighederne, der skifter automatisk */
+.tpl-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+.tpl-split .demo { margin: 0; max-width: none; }
+.tpl-list { display: grid; gap: 12px; }
+.tpl-opt { position: relative; display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px; cursor: pointer; overflow: hidden; transition: border-color .25s, box-shadow .25s, transform .25s; }
+.tpl-opt:hover { border-color: #cfc6b3; }
+.tpl-opt.on { border-color: var(--terra); box-shadow: 0 14px 30px -18px rgba(30, 42, 68, .45); transform: translateX(-4px); }
+.tpl-opt .ic { width: 44px; height: 44px; margin: 0; border-radius: 12px; color: #fff; display: grid; place-items: center; font-size: 1.15rem; }
+.tpl-opt h3 { margin: 0 0 2px; font-size: 1.12rem; }
+.tpl-opt p { margin: 0; font-size: .86rem; color: var(--muted); line-height: 1.45; }
+.tpl-opt .btn { padding: 9px 18px; font-size: .88rem; }
+.tpl-opt:not(.on) .btn { background: transparent; color: var(--terra); box-shadow: inset 0 0 0 1.5px var(--terra); }
+.tpl-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--terra); }
+.tpl-opt:not(.on) .tpl-bar { animation: none !important; width: 0; }
+@keyframes tpl-fill { from { width: 0; } to { width: 100%; } }
+@media (max-width: 900px) {
+  .tpl-split { grid-template-columns: 1fr; gap: 20px; }
+  .tpl-list { gap: 8px; }
+  .tpl-opt { grid-template-columns: 38px 1fr auto; gap: 12px; padding: 11px 12px; }
+  .tpl-opt.on { transform: none; }
+  .tpl-opt .ic { width: 38px; height: 38px; font-size: 1rem; }
+  .tpl-opt:not(.on) p { display: none; }
+  .tpl-opt .btn { padding: 8px 14px; }
+}

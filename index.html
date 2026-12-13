@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=93180ff2">
-<link rel="stylesheet" href="assets/print.css?v=93180ff2">
+<link rel="stylesheet" href="assets/style.css?v=98f56f32">
+<link rel="stylesheet" href="assets/print.css?v=98f56f32">
 </head>
 <body>
 <nav class="nav">
@@ -67,34 +67,30 @@
             <h2>Vælg, hvad du pakker ind</h2>
             <p class="muted">Samme spændende forløb, tre forskellige udtryk. Du vælger skabelonen i første trin.</p>
           </div>
-          <div class="demo">
-            <div class="hv" id="heroStage" role="img" aria-label="Eksempel på gavebillet, pas og check-in-side"></div>
-            <p class="hv-note">Eksempel. Billet og pas er pynt til indpakningen, ikke gyldige billetter eller rejsedokumenter.</p>
-            <div class="hv-switch" id="heroSwitch" role="tablist" aria-label="Vælg skabelon i eksemplet">
-              <button type="button" role="tab" data-hv="fly" class="on" aria-selected="true">✈ Flyrejse</button>
-              <button type="button" role="tab" data-hv="oplevelse" aria-selected="false">★ Oplevelse</button>
-              <button type="button" role="tab" data-hv="spa" aria-selected="false">❀ Spa-ophold</button>
+          <div class="tpl-split">
+            <div class="demo">
+              <div class="hv" id="heroStage" role="img" aria-label="Eksempel på gavebillet, pas og check-in-side"></div>
+              <p class="hv-note">Eksempel. Billet og pas er pynt til indpakningen, ikke gyldige billetter eller rejsedokumenter.</p>
             </div>
-          </div>
-
-          <div class="cards3">
-            <div class="card tpl-card">
+            <div class="tpl-list" id="heroSwitch" role="tablist" aria-label="Skabeloner">
+            <div class="tpl-opt on" data-hv="fly" role="tab" tabindex="0" aria-selected="true">
               <div class="ic" style="background:#1e2a44">✈</div>
-              <h3>Flyrejse</h3>
-              <p>Boardingpas og pas fra dit eget, fiktive flyselskab. Modtageren ved, at de skal ud at rejse, men destinationen afsløres først ved check-in.</p>
-              <a href="lav.html?skabelon=fly" class="btn btn-primary">Vælg flyrejse</a>
+              <div class="tpl-txt"><h3>Flyrejse</h3><p>Boardingpas og pas fra dit eget, fiktive flyselskab. Destinationen afsløres først ved check-in.</p></div>
+              <a href="lav.html?skabelon=fly" class="btn btn-primary">Vælg</a>
+              <i class="tpl-bar" aria-hidden="true"></i>
             </div>
-            <div class="card tpl-card">
+            <div class="tpl-opt" data-hv="oplevelse" role="tab" tabindex="0" aria-selected="false">
               <div class="ic" style="background:#2a1f44">★</div>
-              <h3>Oplevelse</h3>
-              <p>Billet og VIP-pas til en koncert, middag eller et event. Hvad I skal opleve, afsløres først ved check-in.</p>
-              <a href="lav.html?skabelon=oplevelse" class="btn btn-primary">Vælg oplevelse</a>
+              <div class="tpl-txt"><h3>Oplevelse</h3><p>Billet og VIP-pas til koncert, middag eller event. Hvad I skal opleve, afsløres til sidst.</p></div>
+              <a href="lav.html?skabelon=oplevelse" class="btn btn-primary">Vælg</a>
+              <i class="tpl-bar" aria-hidden="true"></i>
             </div>
-            <div class="card tpl-card">
+            <div class="tpl-opt" data-hv="spa" role="tab" tabindex="0" aria-selected="false">
               <div class="ic" style="background:#1f3a34">❀</div>
-              <h3>Spa-ophold</h3>
-              <p>Wellness-billet og wellness-pas til et spaophold. Stedet og behandlingerne afsløres først ved check-in.</p>
-              <a href="lav.html?skabelon=spa" class="btn btn-primary">Vælg spa-ophold</a>
+              <div class="tpl-txt"><h3>Spa-ophold</h3><p>Wellness-billet og wellness-pas til et spaophold. Stedet afsløres først ved check-in.</p></div>
+              <a href="lav.html?skabelon=spa" class="btn btn-primary">Vælg</a>
+              <i class="tpl-bar" aria-hidden="true"></i>
+            </div>
             </div>
           </div>
         </div>
@@ -332,21 +328,21 @@
 <script type="importmap">
 {
  "imports": {
-  "./assets/checkin.js": "./assets/checkin.js?v=93180ff2",
-  "./assets/config.js": "./assets/config.js?v=93180ff2",
-  "./assets/core.js": "./assets/core.js?v=93180ff2",
-  "./assets/examples.js": "./assets/examples.js?v=93180ff2",
-  "./assets/gave.js": "./assets/gave.js?v=93180ff2",
-  "./assets/home.js": "./assets/home.js?v=93180ff2",
-  "./assets/lav.js": "./assets/lav.js?v=93180ff2",
-  "./assets/motifs.js": "./assets/motifs.js?v=93180ff2",
-  "./assets/sheets.js": "./assets/sheets.js?v=93180ff2",
-  "./assets/themes.js": "./assets/themes.js?v=93180ff2"
+  "./assets/checkin.js": "./assets/checkin.js?v=98f56f32",
+  "./assets/config.js": "./assets/config.js?v=98f56f32",
+  "./assets/core.js": "./assets/core.js?v=98f56f32",
+  "./assets/examples.js": "./assets/examples.js?v=98f56f32",
+  "./assets/gave.js": "./assets/gave.js?v=98f56f32",
+  "./assets/home.js": "./assets/home.js?v=98f56f32",
+  "./assets/lav.js": "./assets/lav.js?v=98f56f32",
+  "./assets/motifs.js": "./assets/motifs.js?v=98f56f32",
+  "./assets/sheets.js": "./assets/sheets.js?v=98f56f32",
+  "./assets/themes.js": "./assets/themes.js?v=98f56f32"
  }
 }
 </script>
 <!-- version:end -->
-<script src="assets/qrcode.js?v=93180ff2"></script>
-<script type="module" src="assets/home.js?v=93180ff2"></script>
+<script src="assets/qrcode.js?v=98f56f32"></script>
+<script type="module" src="assets/home.js?v=98f56f32"></script>
 </body>
 </html>

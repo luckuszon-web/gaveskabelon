@@ -63,10 +63,14 @@ async function show(id) {
   });
 }
 
-function cycle() {
-  clearInterval(timer);
+// Skifter automatisk mellem skabelonerne. Vælger man selv, bliver valget stående lidt længere.
+const STEP = 6000, HOLD = 12000;
+function cycle(first = STEP) {
+  clearTimeout(timer);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  timer = setInterval(() => show(ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length]), 6000);
+  const bar = sw.querySelector(".on .tpl-bar");
+  if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = `tpl-fill ${first}ms linear forwards`; }
+  timer = setTimeout(() => { show(ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length]); cycle(); }, first);
 }
 
 if (stage && sw) {
@@ -74,11 +78,14 @@ if (stage && sw) {
   fitStage();
   show("fly");
   cycle();
+  const pick = (el) => { show(el.dataset.hv); cycle(HOLD); };
   sw.addEventListener("click", (e) => {
     const b = e.target.closest("[data-hv]");
-    if (!b) return;
-    show(b.dataset.hv);
-    clearInterval(timer); // brugeren har valgt selv, så stop skiftet
+    if (!b || e.target.closest("a")) return;
+    pick(b);
   });
-  stage.addEventListener("mouseenter", () => clearInterval(timer));
+  sw.addEventListener("keydown", (e) => {
+    const b = e.target.closest("[data-hv]");
+    if (b && (e.key === "Enter" || e.key === " ") && !e.target.closest("a")) { e.preventDefault(); pick(b); }
+  });
 }
