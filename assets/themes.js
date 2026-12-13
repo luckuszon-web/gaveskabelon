@@ -100,6 +100,63 @@ export const THEMES = {
 
 export const theme = (id) => THEMES[id] || THEMES.fly;
 
+// Design-editor: kundens valg gemmes som [farve, skrift, ikon, stempler, mønster] (0 = skabelonens standard).
+export const PALETTES = [
+  { name: "Original" },
+  { name: "Midnat", main: "#14213d", accent: "#e07a5f", cover: "#0f1a30", gold: "#f2cc8f", foil: "#e0c08a" },
+  { name: "Skov", main: "#1f3d33", accent: "#c8553d", cover: "#193229", gold: "#e9c46a", foil: "#d9b979" },
+  { name: "Bordeaux", main: "#3d1424", accent: "#c97b4a", cover: "#4a1528", gold: "#f1c27d", foil: "#d8b26e" },
+  { name: "Hav", main: "#0b3954", accent: "#e8673a", cover: "#0a2f45", gold: "#ffd166", foil: "#e3c27a" },
+  { name: "Sort og guld", main: "#1a1a1a", accent: "#a8834a", cover: "#121212", gold: "#d4af37", foil: "#cfae63" },
+  { name: "Rosa", main: "#4a2c3b", accent: "#c95a83", cover: "#5e2a44", gold: "#f6c6a8", foil: "#e8b9a0" },
+  { name: "Lavendel", main: "#2e2a52", accent: "#8a6fd1", cover: "#2a2448", gold: "#e6d3a3", foil: "#d4c08f" },
+];
+export const FONTS = [
+  { name: "Klassisk", display: "'DM Serif Display', Georgia, serif", serif: "'Cormorant Garamond', Georgia, serif", sample: "DM Serif Display" },
+  { name: "Elegant", display: "'Playfair Display', Georgia, serif", serif: "'Playfair Display', Georgia, serif", sample: "Playfair Display", load: "Playfair+Display:ital,wght@0,500;0,600;0,700;1,500" },
+  { name: "Moderne", display: "'Outfit', system-ui, sans-serif", serif: "'Outfit', system-ui, sans-serif", sample: "Outfit", load: "Outfit:wght@400;500;600;700" },
+  { name: "Håndskrevet", display: "'Caveat', cursive", serif: "'Caveat', cursive", sample: "Caveat", load: "Caveat:wght@500;600;700" },
+];
+export const ICONS = ["✈", "★", "❀", "♥", "✦", "☾", "♫"];
+export const STAMP_SETS = [
+  { name: "Klassisk", syms: ["⌖", "♥", "☀"] },
+  { name: "Stjerner", syms: ["★", "✦", "☾"] },
+  { name: "Blomster", syms: ["❀", "✿", "♥"] },
+  { name: "Musik", syms: ["♫", "♪", "★"] },
+];
+export const PATTERNS = ["Bølger", "Prikker", "Striber", "Rosetter", "Ingen"];
+
+export const defaultDesign = () => [0, 0, 0, 0, 0];
+
+export function cleanDesign(d) {
+  const a = Array.isArray(d) ? d : [];
+  const lim = [PALETTES.length, FONTS.length, ICONS.length + 1, STAMP_SETS.length, PATTERNS.length];
+  return lim.map((n, i) => (Number.isInteger(a[i]) && a[i] >= 0 && a[i] < n ? a[i] : 0));
+}
+
+// Skabelon + kundens design = det tema, alle sider tegnes med.
+export function designed(base, d) {
+  const [p, fo, ic, ss, pa] = cleanDesign(d);
+  const pal = PALETTES[p];
+  return {
+    ...base,
+    colors: p ? { main: pal.main, accent: pal.accent, cover: pal.cover, gold: pal.gold, foil: pal.foil } : base.colors,
+    icon: ic ? ICONS[ic - 1] : base.icon,
+    stampSyms: STAMP_SETS[ss].syms,
+    pattern: pa,
+    font: FONTS[fo],
+    design: [p, fo, ic, ss, pa],
+  };
+}
+
+export function loadFont(font) {
+  if (!font?.load || document.querySelector(`link[data-font="${font.sample}"]`)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet"; l.dataset.font = font.sample;
+  l.href = `https://fonts.googleapis.com/css2?family=${font.load}&display=swap`;
+  document.head.appendChild(l);
+}
+
 export function applyColors(t, root = document.documentElement) {
   const c = t.colors;
   root.style.setProperty("--t-main", c.main);
@@ -110,4 +167,8 @@ export function applyColors(t, root = document.documentElement) {
   root.style.setProperty("--navy", c.main);
   root.style.setProperty("--terra", c.accent);
   root.style.setProperty("--terra-d", c.accent);
+  const font = t.font || FONTS[0];
+  root.style.setProperty("--t-display", font.display);
+  root.style.setProperty("--t-serif", font.serif);
+  loadFont(font);
 }

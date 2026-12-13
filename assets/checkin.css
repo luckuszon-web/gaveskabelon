@@ -1,10 +1,10 @@
-:root { --t-main: #1e2a44; --t-accent: #b5482a; --t-cover: #5b1f2b; --t-gold: #e9b44c; --t-foil: #d6b25e; }
+:root { --t-main: #1e2a44; --t-accent: #b5482a; --t-cover: #5b1f2b; --t-gold: #e9b44c; --t-foil: #d6b25e; --t-display: "DM Serif Display", Georgia, serif; --t-serif: "Cormorant Garamond", Georgia, serif; }
 .ci { background: #f4f1ea; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1b2233; }
 .ci-top { background: #141d31; color: #b9c1d4; font-size: .75rem; }
 .ci-top .in { max-width: 920px; margin: 0 auto; padding: 6px 18px; display: flex; justify-content: flex-end; gap: 18px; }
 .ci-head { background: var(--t-main); color: #fff; }
 .ci-head .in { max-width: 920px; margin: 0 auto; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
-.ci-logo { display: flex; align-items: center; gap: 10px; font: 1.35rem "DM Serif Display", Georgia, serif; }
+.ci-logo { display: flex; align-items: center; gap: 10px; font: 1.35rem var(--t-display); }
 .ci-logo i { width: 34px; height: 34px; border-radius: 50%; background: var(--t-gold); color: var(--t-main); display: grid; place-items: center; font-style: normal; font-size: 1rem; }
 .ci-menu { display: flex; gap: 18px; font-size: .88rem; color: #d3d9e6; }
 @media (max-width: 640px) { .ci-menu { display: none; } }
@@ -19,7 +19,7 @@
 .ci-info .in { max-width: 920px; margin: 0 auto; padding: 9px 18px; }
 .ci-main { max-width: 620px; margin: 0 auto; padding: 24px 16px 40px; }
 .ci-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 0 #e4dfd4, 0 12px 30px -20px rgba(30,42,68,.4); margin-bottom: 18px; }
-.ci-card h2 { font: 1.6rem "DM Serif Display", Georgia, serif; margin: 0 0 6px; }
+.ci-card h2 { font: 1.6rem var(--t-display); margin: 0 0 6px; }
 .ci-card p { color: #5d6678; margin: 0 0 14px; }
 .ci-field label { display: block; font-size: .8rem; font-weight: 600; color: #5d6678; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
 .ci-field input { width: 100%; padding: 14px; font: 1.05rem Inter, sans-serif; border: 1.5px solid #d7d2c7; border-radius: 10px; background: #fbf9f4; }
@@ -67,10 +67,10 @@
 .hint b { font: .7rem "Space Mono", monospace; color: var(--t-accent); letter-spacing: .12em; display: block; margin-bottom: 2px; }
 .reveal-hero { text-align: center; padding: 10px 0 6px; }
 .reveal-hero .eyebrow { font: .75rem "Space Mono", monospace; letter-spacing: .2em; color: var(--t-accent); }
-.reveal-hero h1 { font: clamp(2.4rem, 9vw, 3.6rem) "DM Serif Display", Georgia, serif; margin: 6px 0; color: var(--t-main); }
+.reveal-hero h1 { font: clamp(2.4rem, 9vw, 3.6rem) var(--t-display); margin: 6px 0; color: var(--t-main); }
 .bcard { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 40px -20px rgba(30,42,68,.5); margin-bottom: 18px; }
 .bcard-h { background: var(--t-main); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-.bcard-h span:first-child { font: 1.15rem "DM Serif Display", Georgia, serif; }
+.bcard-h span:first-child { font: 1.15rem var(--t-display); }
 .bcard-h span:last-child { font: 700 .65rem "Space Mono", monospace; letter-spacing: .2em; color: var(--t-gold); }
 .bcard-b { padding: 18px 20px; display: grid; grid-template-columns: 1fr 86px; gap: 14px; align-items: center; }
 .bcard-r { display: flex; align-items: center; gap: 10px; }
@@ -81,15 +81,15 @@
 .bcard-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 20px 18px; }
 .bcard-g small { display: block; font: .6rem "Space Mono", monospace; letter-spacing: .12em; color: #8a92a3; }
 .bcard-g b { font: 700 .85rem "Space Mono", monospace; color: var(--t-main); }
-.letter { font: 1.12rem/1.65 "Cormorant Garamond", Georgia, serif; white-space: pre-wrap; color: #2a2230; }
+.letter { font: 1.12rem/1.65 var(--t-serif); white-space: pre-wrap; color: #2a2230; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }
 .stampguide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .stampguide span { min-width: 0; overflow-wrap: anywhere; }
 .stampguide div { border: 1.5px solid #e4dfd4; border-radius: 12px; padding: 12px; display: flex; gap: 10px; align-items: center; }
-.stampguide b { font: 700 1.5rem "Cormorant Garamond", Georgia, serif; color: var(--t-cover); min-width: 34px; text-align: center; }
+.stampguide b { font: 700 1.5rem var(--t-serif); color: var(--t-cover); min-width: 34px; text-align: center; }
 .packing { list-style: none; padding: 0; margin: 0; }
 .packing li { padding: 8px 0 8px 28px; border-bottom: 1px solid #efeae0; position: relative; }
 .packing li::before { content: "☐"; position: absolute; left: 2px; color: var(--t-accent); }
 .flight .c.txt { font: 700 1.15rem "Space Mono", monospace; max-width: 9em; }
-.bcard-r .c.txt { font: 1.6rem "DM Serif Display", Georgia, serif; }
+.bcard-r .c.txt { font: 1.6rem var(--t-display); }

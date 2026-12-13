@@ -1,4 +1,4 @@
-import { theme, applyColors } from "./themes.js";
+import { theme, applyColors, designed } from "./themes.js";
 import { CONFIG } from "./config.js";
 import { giftHash, callFunction, DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
 
@@ -6,7 +6,6 @@ const $ = (s) => document.querySelector(s);
 const ORDER = ["login", "trip", "security", "photo", "seat", "dest", "reveal"];
 const stepper = () => [["Log ind", ["login"]], [t.bookingStep, ["trip"]], ["Sikkerhed", ["security", "photo"]], ...(t.codes ? [[t.seat, ["seat"]]] : []), [t.card[0].toUpperCase() + t.card.slice(1), ["dest", "reveal"]]];
 const ROMAN = ["I", "II", "III", "IV"];
-const SYMBOLS = ["✈", "⌖", "♥", "☀"];
 
 let g, t, sealed, reveal = null;
 const st = { stage: "login", tries: 0, err: "", secQ: 0, manual: false, photo: "", seat: "", hints: 0, busy: false, shareMsg: "" };
@@ -151,12 +150,12 @@ function view() {
       <div class="ci-card"><h2>Et brev til dig</h2><div class="letter">${esc(r.l)}</div></div>
       <div class="ci-card"><h2>${esc(t.details)}</h2>
         <div class="flight" style="margin-bottom:0">${flightGrid([[t.out, `${shortDate(g.outDate)} ${g.outTime}`], [t.home, `${shortDate(g.homeDate)} ${g.homeTime}`], ["Med", g.giver.toUpperCase()]]).replace('class="g"', 'class="g" style="margin-top:0;padding-top:0;border-top:0"')}</div>
-        <h3 style="font:1.2rem 'DM Serif Display',Georgia,serif;margin:18px 0 4px">${esc(r.hn)}</h3>
+        <h3 style="font:1.2rem var(--t-display);margin:18px 0 4px">${esc(r.hn)}</h3>
         ${r.hd ? `<p>${esc(r.hd)}</p>` : ""}${gallery(r.hi, r.hn)}
       </div>
       ${r.ci.length ? `<div class="ci-card"><h2>${esc(r.dy)}</h2>${gallery(r.ci, r.dy)}</div>` : ""}
       <div class="ci-card"><h2>${esc(t.stampGuide)}</h2><p>Nu kan du se, hvad de fire stempler står for.</p>
-        <div class="stampguide">${r.s.map((s, i) => `<div><b>${ROMAN[i]}</b><span>${i === 0 ? t.icon : SYMBOLS[i]} ${esc(s)}</span></div>`).join("")}</div></div>
+        <div class="stampguide">${r.s.map((s, i) => `<div><b>${ROMAN[i]}</b><span>${i === 0 ? t.icon : t.stampSyms[i - 1]} ${esc(s)}</span></div>`).join("")}</div></div>
       ${r.p.length ? `<div class="ci-card"><h2>Pakkeliste</h2><ul class="packing">${r.p.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : ""}`;
     }
   }
@@ -251,7 +250,7 @@ async function shareCard() {
   x.fillStyle = "#f4f1ea"; x.fillRect(0, 0, W, H);
   x.fillStyle = "#fff"; x.beginPath(); x.roundRect(cx, cy, cw, ch, 40); x.fill();
   x.save(); x.beginPath(); x.roundRect(cx, cy, cw, 170, [40, 40, 0, 0]); x.clip(); x.fillStyle = t.colors.main; x.fillRect(cx, cy, cw, 170); x.restore();
-  x.fillStyle = "#fff"; x.font = "56px 'DM Serif Display', Georgia, serif"; x.fillText(g.airline, cx + 50, cy + 105);
+  x.fillStyle = "#fff"; x.font = `56px ${t.font.display}`; x.fillText(g.airline, cx + 50, cy + 105);
   x.fillStyle = t.colors.gold; x.font = "bold 26px 'Space Mono', monospace"; x.textAlign = "right"; x.fillText(t.ticketEn, cx + cw - 50, cy + 100); x.textAlign = "left";
   if (t.codes) {
     x.fillStyle = t.colors.main; x.font = "bold 120px 'Space Mono', monospace"; x.fillText(g.fromCode, cx + 50, cy + 340);
@@ -261,8 +260,8 @@ async function shareCard() {
   } else {
     x.textAlign = "center";
     x.fillStyle = "#5d6678"; x.font = "bold 26px 'Space Mono', monospace"; x.fillText(t.revealEyebrow, W / 2, cy + 270);
-    x.fillStyle = t.colors.accent; let size = 84; x.font = `${size}px 'DM Serif Display', Georgia, serif`;
-    while (x.measureText(r.dy).width > cw - 100 && size > 40) { size -= 4; x.font = `${size}px 'DM Serif Display', Georgia, serif`; }
+    x.fillStyle = t.colors.accent; let size = 84; x.font = `${size}px ${t.font.display}`;
+    while (x.measureText(r.dy).width > cw - 100 && size > 40) { size -= 4; x.font = `${size}px ${t.font.display}`; }
     x.fillText(r.dy, W / 2, cy + 370);
     x.textAlign = "left";
   }
@@ -295,7 +294,25 @@ async function shareCard() {
   render();
 }
 
+// Live-preview i formularen: siden får data fra formularen og viser afsløringen.
+function previewMode() {
+  document.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.data?.type !== "preview") return;
+    const d = e.data;
+    const y = scrollY;
+    t = designed(theme(d.tpl), d.design);
+    applyColors(t);
+    g = d.g; reveal = d.reveal;
+    Object.assign(st, { stage: "reveal", photo: d.photo || "", seat: g.seat });
+    shell(); render();
+    scrollTo(0, y);
+  });
+  parent.postMessage({ type: "preview-ready" }, location.origin);
+}
+
 (async () => {
+  if (new URLSearchParams(location.search).has("preview")) return previewMode();
   try {
     const data = location.hash.slice(1);
     if (!data) throw new Error("tom");
@@ -306,8 +323,8 @@ async function shareCard() {
     }
     const { pub: p, sealed: s } = await unpackGift(data);
     sealed = s;
-    const [recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints, task, salt, hb, hp, hw, tpl] = p;
-    t = theme(tpl);
+    const [recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints, task, salt, hb, hp, hw, tpl, design] = p;
+    t = designed(theme(tpl), design);
     applyColors(t);
     g = { recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints,
       photoTask: task || DEFAULT_PHOTO_TASK, salt, hb, hp, hw };

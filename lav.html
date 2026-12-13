@@ -7,20 +7,34 @@
 <meta name="theme-color" content="#1e2a44">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/print.css">
 </head>
 <body>
 <nav class="nav"><div class="wrap">
   <a href="./" class="logo"><span class="logo-mark">✈</span>Hemmelig Afgang</a>
   <span class="mono muted" style="font-size:.85rem" id="price"></span>
 </div></nav>
-<div class="wizard">
-  <div class="notice warn" id="cancelNote" hidden>Betalingen blev annulleret. Dine oplysninger er gemt, så du kan prøve igen.</div>
-  <div class="step-label" id="stepLabel"></div>
-  <div class="progress" id="progress"></div>
-  <div class="panel" id="panel"></div>
+<div class="builder">
+  <div class="wizard">
+    <div class="notice warn" id="cancelNote" hidden>Betalingen blev annulleret. Dine oplysninger er gemt, så du kan prøve igen.</div>
+    <div class="step-label" id="stepLabel"></div>
+    <div class="progress" id="progress"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+  <aside class="pv" id="pv" aria-label="Forhåndsvisning og design">
+    <div class="pv-head">
+      <div class="pv-tabs" role="tablist" id="pvTabs"></div>
+      <button type="button" class="pv-close" id="pvClose" aria-label="Luk forhåndsvisning">✕</button>
+    </div>
+    <div class="pv-stage" id="pvStage"></div>
+    <p class="pv-note" id="pvNote"></p>
+    <div class="pv-editor" id="pvEditor"></div>
+  </aside>
 </div>
+<button type="button" class="pv-open btn btn-primary" id="pvOpen">Se og tilpas designet</button>
+<script src="assets/qrcode.js"></script>
 <script type="module" src="assets/lav.js"></script>
 </body>
 </html>

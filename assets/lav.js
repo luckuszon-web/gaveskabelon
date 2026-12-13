@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
-import { THEMES, theme, applyColors } from "./themes.js";
+import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, ICONS, STAMP_SETS, PATTERNS } from "./themes.js";
+import { sheets } from "./sheets.js";
 
 function initial() {
   return {
@@ -13,6 +14,7 @@ function initial() {
     hotelName: "", hotelDesc: "", letter: "", packing: "", sights: ["", "", "", ""],
     hotelImages: ["", "", ""], cityImages: ["", "", ""],
     photoTask: DEFAULT_PHOTO_TASK,
+    design: [0, 0, 0, 0, 0],
   };
 }
 
@@ -31,7 +33,8 @@ const qs = new URLSearchParams(location.search);
 const cancelled = qs.has("annulleret");
 if (THEMES[qs.get("skabelon")]) setTemplate(qs.get("skabelon"));
 
-const T = () => theme(f.template);
+f.design = cleanDesign(f.design);
+const T = () => designed(theme(f.template), f.design);
 const steps = () => ["Skabelon", "Jer to", T().codes ? "Rejsen" : "Tid og sted", T().to, "Afsløringen", "Billeder", "Tjek og betal"];
 
 function save() {
@@ -121,16 +124,7 @@ function stepHtml() {
         <button type="button" class="tpl ${x.id === f.template ? "on" : ""}" data-tpl="${x.id}" style="--c:${x.colors.main};--a:${x.colors.accent}">
           <span class="tpl-ic">${x.icon}</span><b>${x.name}</b><span>${x.pitch}</span>
         </button>`).join("")}</div>
-      <div class="tpl-preview">
-        <h3>Sådan ser gaven ud: ${esc(t.name.toLowerCase())}</h3>
-        <div class="pv-grid">
-          <figure class="pv-pas"><a href="assets/preview/${t.id}-pas.jpg" target="_blank" rel="noopener"><img src="assets/preview/${t.id}-pas.jpg" alt="Eksempel på ${t.g.passDef}" loading="lazy"></a>
-            <figcaption><b>${t.g.passDef[0].toUpperCase() + t.g.passDef.slice(1)}</b> printes på A4 og foldes. Med modtagerens foto og fire stempler.</figcaption></figure>
-          <figure class="pv-phone"><a href="assets/preview/${t.id}-checkin.jpg" target="_blank" rel="noopener"><img src="assets/preview/${t.id}-checkin.jpg" alt="Eksempel på check-in-siden" loading="lazy"></a>
-            <figcaption><b>Check-in-siden</b> til sidst, når hemmeligheden er afsløret.</figcaption></figure>
-        </div>
-        <p class="help">Eksempler med opdigtede navne. Din gave får dine egne navne, datoer og tekster. ${t.g.ticketDef[0].toUpperCase() + t.g.ticketDef.slice(1)} følger også med.</p>
-      </div>`;
+      <p class="help" style="margin-top:16px">Se, hvordan gaven ser ud, og tilpas farver, skrift og symboler i forhåndsvisningen. Den følger dig hele vejen, og du kan ændre designet når som helst.</p>`;
     case 1: return `
       <h2>Hvem er gaven til?</h2>
       <p class="muted">Navnene står på ${t.g.ticketDef}, ${t.g.passDef} og check-in-siden. Skriv dem præcis, som de skal stå.</p>
@@ -223,6 +217,7 @@ function render() {
         : `<button type="button" class="btn btn-primary" id="next">Næste</button>`}
     </div>`;
   bind();
+  previewForStep();
 }
 
 function bind() {
@@ -233,6 +228,7 @@ function bind() {
       if (el.hasAttribute("data-upper")) { v = v.toUpperCase(); el.value = v; }
       if (el.dataset.k === "recipientAge") { v = v.replace(/\D/g, ""); el.value = v; }
       setK(el.dataset.k, v);
+      schedulePreview();
     });
   });
   panel.querySelectorAll("[data-tpl]").forEach((b) => (b.onclick = () => { setTemplate(b.dataset.tpl); render(); }));
@@ -314,23 +310,150 @@ async function downscale(file, max, quality) {
 }
 
 $("#price").textContent = `${CONFIG.priceKr} kr.`;
-render();
 
-// Kun i testtilstand: fyld tomme felter med eksempler, så gaven stadig kan laves og afprøves.
-function fillExamples() {
-  const t = T();
+// Eksempler i tomme felter: bruges i previewet og i testtilstand, når gaven laves.
+function withExamples(src, t) {
+  const e = structuredClone(src);
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-  const set = (k, v) => { if (!String(f[k] || "").trim()) f[k] = v; };
+  const set = (k, v) => { if (!String(e[k] || "").trim()) e[k] = v; };
   set("recipient", "Sofie"); set("giver", "Emil");
-  if (!f.travelWith.length) f.travelWith = [f.giver];
-  const first = f.giver.trim().split(" ")[0];
+  if (!e.travelWith.length) e.travelWith = [e.giver];
+  const first = e.giver.trim().split(" ")[0];
   set("airline", `${first}${/[sxz]$/i.test(first) ? "'" : "s"} ${t.providerSuffix}`);
   set("fromCode", t.fromPh[0] || "CPH"); set("fromCity", t.fromPh[1] || "Hjemme");
   set("outDate", day(30)); set("outTime", "09:40"); set("homeDate", day(32)); set("homeTime", "18:00");
   set("destCode", t.toPh[0] || ""); set("destCity", t.toPh[1]);
-  f.hints = f.hints.map((h, i) => h.trim() || t.hintsPh[i]);
+  e.hints = e.hints.map((h, i) => h.trim() || t.hintsPh[i]);
   set("hotelName", t.stayPh[0]); set("hotelDesc", t.stayPh[1]);
-  set("letter", `Kære ${f.recipient},\n\nGlæd dig. Det her bliver godt.\n\nKærlig hilsen ${f.giver}`);
+  set("letter", `Kære ${e.recipient},\n\nGlæd dig. Det her bliver godt.\n\nKærlig hilsen ${e.giver}`);
   set("packing", t.packingPh);
-  f.sights = f.sights.map((x, i) => x.trim() || t.highlightsPh[i]);
+  e.sights = e.sights.map((x, i) => x.trim() || t.highlightsPh[i]);
+  return e;
 }
+
+// Kun i testtilstand: fyld tomme felter med eksempler, så gaven stadig kan laves og afprøves.
+function fillExamples() { f = withExamples(f, T()); }
+
+/* ---------- Live-preview og design-editor ---------- */
+const PV_TABS = [["billet", "Billet"], ["pas", "Pas"], ["checkin", "Check-in"]];
+let pvTab = "billet", pvTimer = 0, pvQr = "", pvFrameReady = false, lastStepTab = -1;
+
+const SILHOUETTE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8ee"/><stop offset="1" stop-color="#c9d5df"/></linearGradient></defs><rect width="120" height="150" fill="url(#g)"/><circle cx="60" cy="58" r="25" fill="#8a9aa8"/><ellipse cx="60" cy="146" rx="46" ry="44" fill="#8a9aa8"/></svg>');
+
+function previewData() {
+  const t = T();
+  const e = withExamples(f, t);
+  const n = derivedNumbers(e);
+  const g = {
+    recipient: e.recipient.trim(), giver: e.giver.trim(), airline: e.airline.trim(), flightNo: n.flightNo,
+    recipientAge: e.recipientAge, passportNumber: n.passportNumber, bookingNumber: n.bookingNumber,
+    fromCode: e.fromCode.toUpperCase(), fromCity: e.fromCity.trim(), outDate: e.outDate, outTime: e.outTime,
+    homeDate: e.homeDate, homeTime: e.homeTime, seat: n.seat, giverSeat: n.giverSeat, issued: new Date().toISOString().slice(0, 10),
+    template: e.template, hints: e.hints, photoTask: e.photoTask || DEFAULT_PHOTO_TASK,
+  };
+  const reveal = {
+    dc: e.destCode.toUpperCase(), dy: e.destCity.trim(), hn: e.hotelName.trim(), hd: e.hotelDesc.trim(), l: e.letter.trim(),
+    p: e.packing.split("\n").map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean),
+    s: e.sights.map((x) => x.trim()),
+    hi: e.hotelImages.map((u) => safeUrl(u.trim())).filter(Boolean), ci: e.cityImages.map((u) => safeUrl(u.trim())).filter(Boolean),
+  };
+  return { t, g, reveal };
+}
+
+async function placeholderQr() {
+  if (pvQr || !window.QRCode) return pvQr;
+  pvQr = await QRCode.toString(new URL("checkin.html#eksempel", location.href).href, { errorCorrectionLevel: "L", margin: 0, type: "svg", color: { dark: "#1e2a44", light: "#ffffff" } });
+  return pvQr;
+}
+
+function previewForStep() {
+  const want = [["billet"], ["billet"], ["billet"], ["checkin"], ["checkin"], ["pas"], ["billet"]][step][0];
+  if (lastStepTab !== step) { lastStepTab = step; pvTab = want; }
+  renderPreview();
+}
+
+function schedulePreview() {
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(renderPreview, 120);
+}
+
+const scaled = (inner, w, h, box) => {
+  const k = Math.min(1, box / w);
+  return `<div class="pv-scale" style="width:${w * k}px;height:${h * k}px"><div style="width:${w}px;height:${h}px;transform:scale(${k});transform-origin:0 0">${inner}</div></div>`;
+};
+
+async function renderPreview() {
+  const stage = $("#pvStage");
+  if (!stage) return;
+  const { t, g, reveal } = previewData();
+  $("#pvTabs").innerHTML = PV_TABS.map(([id, label]) => `<button type="button" role="tab" aria-selected="${id === pvTab}" class="${id === pvTab ? "on" : ""}" data-pv="${id}">${id === "billet" ? esc(t.ticket) : id === "pas" ? esc(t.pass) : esc(t.checkin)}</button>`).join("");
+  $("#pvTabs").querySelectorAll("[data-pv]").forEach((b) => (b.onclick = () => { pvTab = b.dataset.pv; renderPreview(); }));
+  const box = stage.clientWidth || 440;
+  const MM = 96 / 25.4;
+  if (pvTab === "checkin") {
+    let frame = stage.querySelector("iframe");
+    if (!frame) {
+      pvFrameReady = false;
+      const k = Math.min(1, (Math.min(box, 340) - 16) / 390);
+      stage.innerHTML = `<div class="pv-phone" style="width:${390 * k + 16}px;height:${740 * k + 16}px"><iframe src="checkin.html?preview" title="Check-in" style="width:390px;height:740px;transform:scale(${k})" tabindex="-1"></iframe></div>`;
+      frame = stage.querySelector("iframe");
+    }
+    if (pvFrameReady) frame.contentWindow.postMessage({ type: "preview", tpl: f.template, design: f.design, g, reveal, photo: photo || SILHOUETTE }, location.origin);
+    $("#pvNote").textContent = "Sådan ser check-in-siden ud til sidst, når hemmeligheden er afsløret.";
+  } else {
+    const html = sheets(g, photo || SILHOUETTE, await placeholderQr(), t);
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html;
+    if (pvTab === "billet") {
+      const bpp = tmp.querySelector(".bpp");
+      stage.innerHTML = scaled(bpp.outerHTML, 262 * MM, 104 * MM, box);
+      $("#pvNote").textContent = `${t.ticket} printes på A4 og klippes ud. QR-koden fører til check-in.`;
+    } else {
+      const [cover, inner] = tmp.querySelectorAll(".sheet");
+      cover.querySelector(".sheet-label")?.remove(); inner.querySelector(".sheet-label")?.remove();
+      stage.innerHTML = `<div class="pv-sheets">${scaled(inner.outerHTML, 297 * MM, 210 * MM, box)}${scaled(cover.outerHTML, 297 * MM, 210 * MM, box)}</div>`;
+      $("#pvNote").textContent = `${t.pass} printes dobbeltsidet på A4 og foldes. Øverst indersiden, nederst forsiden.`;
+    }
+  }
+  renderEditor(t);
+}
+
+addEventListener("message", (e) => {
+  if (e.origin === location.origin && e.data?.type === "preview-ready") { pvFrameReady = true; renderPreview(); }
+});
+
+function renderEditor(t) {
+  const d = f.design;
+  const base = theme(f.template);
+  const opt = (i, v, inner, label, extra = "") => `<button type="button" class="pv-opt${d[i] === v ? " on" : ""}" data-d="${i}" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${d[i] === v}" ${extra}>${inner}</button>`;
+  const sw = (c) => `<span class="sw"><i style="background:${c.main}"></i><i style="background:${c.accent}"></i><i style="background:${c.gold}"></i></span>`;
+  const icons = [0, ...ICONS.map((_, i) => i + 1).filter((i) => ICONS[i - 1] !== base.icon)];
+  $("#pvEditor").innerHTML = `
+    <h3>Tilpas designet</h3>
+    <div class="pv-row"><label>Farver</label><div class="pv-opts">${PALETTES.map((p, i) => opt(0, i, sw(i ? p : base.colors), p.name)).join("")}</div><small>${esc(PALETTES[d[0]].name)}</small></div>
+    <div class="pv-row"><label>Skrifttype</label><div class="pv-opts">${FONTS.map((fo, i) => opt(1, i, `<span style="font-family:${fo.display.replace(/"/g, "'")};font-size:1.15rem">Aa</span><span class="nm">${esc(fo.name)}</span>`, fo.name, 'data-wide')).join("")}</div></div>
+    <div class="pv-row"><label>Ikon</label><div class="pv-opts">${icons.map((i) => opt(2, i, `<span class="gl">${i ? ICONS[i - 1] : base.icon}</span>`, i ? ICONS[i - 1] : "Original")).join("")}</div></div>
+    <div class="pv-row"><label>Stempler</label><div class="pv-opts">${STAMP_SETS.map((st, i) => opt(3, i, `<span class="gl">${st.syms.join(" ")}</span>`, st.name, 'data-wide')).join("")}</div></div>
+    <div class="pv-row"><label>Mønster i passet</label><div class="pv-opts">${PATTERNS.map((pn, i) => opt(4, i, `<span class="nm">${esc(pn)}</span>`, pn, 'data-wide')).join("")}</div></div>`;
+  $("#pvEditor").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
+    f.design[Number(b.dataset.d)] = Number(b.dataset.v);
+    save();
+    applyColors(T());
+    renderPreview();
+  }));
+}
+
+FONTS.forEach((fo) => { if (fo.load) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.font = fo.sample; l.href = `https://fonts.googleapis.com/css2?family=${fo.load}&display=swap`; document.head.appendChild(l); } });
+document.fonts?.ready.then(() => renderPreview());
+let pvWidth = 0;
+addEventListener("resize", () => {
+  const w = $("#pvStage").clientWidth;
+  if (w === pvWidth) return;
+  pvWidth = w;
+  $("#pvStage iframe")?.closest(".pv-phone").remove();
+  schedulePreview();
+});
+$("#pvOpen").onclick = () => { document.body.classList.add("pv-show"); renderPreview(); };
+$("#pvClose").onclick = () => document.body.classList.remove("pv-show");
+
+render();
