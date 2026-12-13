@@ -2,6 +2,7 @@ import { CONFIG } from "./config.js";
 import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, imageRef, imageSrc, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
 import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, ICONS, STAMP_SETS, PATTERNS } from "./themes.js";
 import { sheets } from "./sheets.js";
+import { withExamples, previewModel, SILHOUETTE } from "./examples.js";
 
 function initial() {
   return {
@@ -236,7 +237,8 @@ function stepHtml() {
       ${field("Foto-opgaven under check-in", input("photoTask"), `Modtageren tager et foto under check-in. Det kommer med på ${t.g.cardDef} og bliver på telefonen.`)}`;
     case 6: {
       const sp = spoilers();
-      const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+      const row = (a, b) => `<tr><td>${a}</td><td>${String(b).trim() ? b : '<span class="muted">–</span>'}</td></tr>`;
+      const when = (d, tm) => [d ? longDate(d) : "", tm ? `kl. ${esc(tm)}` : ""].filter(Boolean).join(" ");
       const n = derivedNumbers(f);
       const imgs = [...f.hotelImages, ...f.cityImages].filter((u) => u.trim()).length;
       const route = t.codes ? `${esc(f.fromCode)} ${esc(f.fromCity)} → ${esc(f.destCode)} ${esc(f.destCity)}` : `${esc(f.fromCity)} → ${esc(f.destCity)}`;
@@ -255,9 +257,9 @@ function stepHtml() {
         ${row(t.provider, esc(f.airline))}
         ${t.codes ? row("Booking / pas / sæde", `<span class="mono">${esc(n.bookingNumber)} / ${esc(n.passportNumber)} / ${esc(n.seat)}</span> <span class="muted">(automatisk)</span>`) : ""}
         ${row(t.codes ? "Rute" : "Fra → til", `${route} <span class="muted">(hemmelig)</span>`)}
-        ${row(t.out, `${longDate(f.outDate)} kl. ${esc(f.outTime)}`)}
-        ${row(t.home, `${longDate(f.homeDate)} kl. ${esc(f.homeTime)}`)}
-        ${row("Godkendte svar", esc([f.destCity, ...f.passwords].join(", ")))}
+        ${row(t.out, when(f.outDate, f.outTime))}
+        ${row(t.home, when(f.homeDate, f.homeTime))}
+        ${row("Godkendte svar", esc([f.destCity, ...f.passwords].filter((x) => String(x).trim()).join(", ")))}
         ${row(t.stay, esc(f.hotelName))}
         ${row("Billeder", String(imgs))}
         ${photoInfo ? row(t.photoTitle, photoInfo.dpi >= 200 ? "God kvalitet til print" : `<span style="color:#a3401f">${esc(photoWarn())}</span>`) : ""}
@@ -386,26 +388,6 @@ async function downscale(file, max, quality) {
 
 $("#price").textContent = `${CONFIG.priceKr} kr.`;
 
-// Eksempler i tomme felter: bruges i previewet og i testtilstand, når gaven laves.
-function withExamples(src, t) {
-  const e = structuredClone(src);
-  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-  const set = (k, v) => { if (!String(e[k] || "").trim()) e[k] = v; };
-  set("recipient", "Sofie"); set("giver", "Emil");
-  if (!e.travelWith.length) e.travelWith = [e.giver];
-  const first = e.giver.trim().split(" ")[0];
-  set("airline", `${first}${/[sxz]$/i.test(first) ? "'" : "s"} ${t.providerSuffix}`);
-  set("fromCode", t.fromPh[0] || "CPH"); set("fromCity", t.fromPh[1] || "Hjemme");
-  set("outDate", day(30)); set("outTime", "09:40"); set("homeDate", day(32)); set("homeTime", "18:00");
-  set("destCode", t.toPh[0] || ""); set("destCity", t.toPh[1]);
-  e.hints = e.hints.map((h, i) => h.trim() || t.hintsPh[i]);
-  set("hotelName", t.stayPh[0]); set("hotelDesc", t.stayPh[1]);
-  set("letter", `Kære ${e.recipient},\n\nGlæd dig. Det her bliver godt.\n\nKærlig hilsen ${e.giver}`);
-  set("packing", t.packingPh);
-  e.sights = e.sights.map((x, i) => x.trim() || t.highlightsPh[i]);
-  return e;
-}
-
 // Kun i testtilstand: fyld tomme felter med eksempler, så gaven stadig kan laves og afprøves.
 function fillExamples() { f = withExamples(f, T()); }
 
@@ -414,26 +396,10 @@ const MM = 96 / 25.4;
 const PV_TABS = ["billet", "pas", "checkin"];
 let pvTab = "billet", pvSide = "inde", pvTimer = 0, pvQr = "", lastStepTab = -1, pvMsg = null;
 
-const SILHOUETTE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8ee"/><stop offset="1" stop-color="#c9d5df"/></linearGradient></defs><rect width="120" height="150" fill="url(#g)"/><circle cx="60" cy="58" r="25" fill="#8a9aa8"/><ellipse cx="60" cy="146" rx="46" ry="44" fill="#8a9aa8"/></svg>');
 
 function previewData() {
   const t = T();
-  const e = withExamples(f, t);
-  const n = derivedNumbers(e);
-  const g = {
-    recipient: e.recipient.trim(), giver: e.giver.trim(), airline: e.airline.trim(), flightNo: n.flightNo,
-    recipientAge: e.recipientAge, passportNumber: n.passportNumber, bookingNumber: n.bookingNumber,
-    fromCode: e.fromCode.toUpperCase(), fromCity: e.fromCity.trim(), outDate: e.outDate, outTime: e.outTime,
-    homeDate: e.homeDate, homeTime: e.homeTime, seat: n.seat, giverSeat: n.giverSeat, issued: new Date().toISOString().slice(0, 10),
-    template: e.template, hints: e.hints, photoTask: e.photoTask || DEFAULT_PHOTO_TASK,
-  };
-  const reveal = {
-    dc: e.destCode.toUpperCase(), dy: e.destCity.trim(), hn: e.hotelName.trim(), hd: e.hotelDesc.trim(), l: e.letter.trim(),
-    p: e.packing.split("\n").map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean),
-    s: e.sights.map((x) => x.trim()),
-    hi: e.hotelImages.map(imageRef).filter(Boolean), ci: e.cityImages.map(imageRef).filter(Boolean),
-  };
-  return { t, g, reveal };
+  return { t, ...previewModel(withExamples(f, t)) };
 }
 
 async function placeholderQr() {
