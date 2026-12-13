@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=6248990e">
-<link rel="stylesheet" href="assets/print.css?v=6248990e">
+<link rel="stylesheet" href="assets/style.css?v=f0453d34">
+<link rel="stylesheet" href="assets/print.css?v=f0453d34">
 </head>
 <body>
 <nav class="nav">
@@ -31,72 +31,56 @@
         </div>
       </nav>
 
-      <header class="hero">
-        <div class="wrap">
-          <div class="hero-copy">
-            <div class="eyebrow">Kreativ gaveindpakning · Hemmeligt til sidst</div>
-            <h1>Lad spændingen starte før oplevelsen.</h1>
-            <p class="lead">
-              Pak oplevelsesgaven ind som en interaktiv miniquiz med billeder af oplevelsen. Når QR-koden scannes, starter
-              en check-in med gåder, og først til sidst afsløres, hvad gaven er.
-            </p>
-            <div class="hero-cta">
-              <a href="lav.html" class="btn btn-primary">Lav din gave · 149 kr.</a>
-              <a href="#skabeloner" class="btn btn-ghost">Se skabelonerne</a>
+      <header class="hero2" id="skabeloner">
+        <div class="hb-wrap">
+          <div class="hb" id="hb" aria-roledescription="karrusel" aria-label="Hemmelig Afgang">
+            <div class="hb-slide hb-photo on" aria-hidden="false">
+              <img src="assets/img/hero-wide-1600.webp" srcset="assets/img/hero-wide-900.webp 900w, assets/img/hero-wide-1600.webp 1600w"
+                sizes="(max-width: 900px) 100vw, 900px" width="1600" height="900" fetchpriority="high"
+                alt="Kvinde scanner QR-koden på sin gavebillet med telefonen foran juletræet og bliver glad overrasket">
+              <div class="hb-text">
+                <div class="eyebrow">Kreativ gaveindpakning · Hemmeligt til sidst</div>
+                <h1>Lad spændingen starte før oplevelsen.</h1>
+                <p class="lead">Pak oplevelsesgaven ind som en interaktiv miniquiz med billeder af oplevelsen. Når QR-koden scannes, starter en check-in med gåder, og først til sidst afsløres, hvad gaven er.</p>
+                <div class="hero-cta">
+                  <a href="lav.html" class="btn btn-primary">Lav din gave · 149 kr.</a>
+                  <button type="button" class="btn btn-glass" data-go="1">Se eksemplerne</button>
+                </div>
+              </div>
             </div>
-            <ul class="hero-facts">
-              <li>Interaktiv quiz på mobilen</li>
-              <li>Klar på 10 minutter</li>
-              <li>Print derhjemme</li>
-            </ul>
+            <div class="hb-slide hb-demo" aria-hidden="true">
+              <div class="hb-text">
+                <div class="eyebrow" id="hbName">Flyrejse</div>
+                <h2 id="hbTitle">Et boardingpas til en hemmelig destination</h2>
+                <p class="lead" id="hbText"></p>
+                <div class="hero-cta">
+                  <a href="lav.html?skabelon=fly" class="btn btn-light" id="hbCta">Vælg flyrejse</a>
+                </div>
+                <p class="hb-note">Eksempel. Billet og pas er pynt til indpakningen, ikke gyldige billetter eller rejsedokumenter.</p>
+              </div>
+              <div class="hb-stage"><div class="hv" id="heroStage" role="img" aria-label="Eksempel på gavebillet, pas og check-in-side"></div></div>
+            </div>
+            <button type="button" class="hb-arrow prev" data-step="-1" aria-label="Forrige">‹</button>
+            <button type="button" class="hb-arrow next" data-step="1" aria-label="Næste">›</button>
+            <div class="hb-dots" id="hbDots" role="tablist" aria-label="Vælg visning">
+              <button type="button" role="tab" data-go="0" aria-label="Forside"><i></i></button>
+              <button type="button" role="tab" data-go="1" aria-label="Flyrejse"><i></i><span>✈ Flyrejse</span></button>
+              <button type="button" role="tab" data-go="2" aria-label="Oplevelse"><i></i><span>★ Oplevelse</span></button>
+              <button type="button" role="tab" data-go="3" aria-label="Spa-ophold"><i></i><span>❀ Spa</span></button>
+            </div>
           </div>
-
-          <div class="hero-visual hero-photo">
-            <img src="assets/img/hero-1400.webp?v=2" srcset="assets/img/hero-800.webp?v=2 800w, assets/img/hero-1400.webp?v=2 1400w"
-              sizes="(max-width: 900px) 100vw, 560px" width="1400" height="1120" fetchpriority="high"
-              alt="Kvinde scanner QR-koden på sin gavebillet med telefonen foran juletræet og bliver glad overrasket">
-          </div>
+          <ul class="hero-facts">
+            <li>Interaktiv quiz på mobilen</li>
+            <li>Klar på 10 minutter</li>
+            <li>Print derhjemme</li>
+            <li>149 kr. inkl. moms</li>
+          </ul>
         </div>
       </header>
 
 
-      <section class="block alt" id="skabeloner">
-        <div class="wrap">
-          <div class="section-head">
-            <div class="eyebrow">Skabeloner</div>
-            <h2>Vælg, hvad du pakker ind</h2>
-            <p class="muted">Samme spændende forløb, tre forskellige udtryk. Du vælger skabelonen i første trin.</p>
-          </div>
-          <div class="tpl-split">
-            <div class="demo">
-              <div class="hv" id="heroStage" role="img" aria-label="Eksempel på gavebillet, pas og check-in-side"></div>
-              <p class="hv-note">Eksempel. Billet og pas er pynt til indpakningen, ikke gyldige billetter eller rejsedokumenter.</p>
-            </div>
-            <div class="tpl-list" id="heroSwitch" role="tablist" aria-label="Skabeloner">
-            <div class="tpl-opt on" data-hv="fly" role="tab" tabindex="0" aria-selected="true">
-              <div class="ic" style="background:#1e2a44">✈</div>
-              <div class="tpl-txt"><h3>Flyrejse</h3><p>Boardingpas og pas fra dit eget, fiktive flyselskab. Destinationen afsløres først ved check-in.</p></div>
-              <a href="lav.html?skabelon=fly" class="btn btn-primary">Vælg</a>
-              <i class="tpl-bar" aria-hidden="true"></i>
-            </div>
-            <div class="tpl-opt" data-hv="oplevelse" role="tab" tabindex="0" aria-selected="false">
-              <div class="ic" style="background:#2a1f44">★</div>
-              <div class="tpl-txt"><h3>Oplevelse</h3><p>Billet og VIP-pas til koncert, middag eller event. Hvad I skal opleve, afsløres til sidst.</p></div>
-              <a href="lav.html?skabelon=oplevelse" class="btn btn-primary">Vælg</a>
-              <i class="tpl-bar" aria-hidden="true"></i>
-            </div>
-            <div class="tpl-opt" data-hv="spa" role="tab" tabindex="0" aria-selected="false">
-              <div class="ic" style="background:#1f3a34">❀</div>
-              <div class="tpl-txt"><h3>Spa-ophold</h3><p>Wellness-billet og wellness-pas til et spaophold. Stedet afsløres først ved check-in.</p></div>
-              <a href="lav.html?skabelon=spa" class="btn btn-primary">Vælg</a>
-              <i class="tpl-bar" aria-hidden="true"></i>
-            </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <section class="block" id="hvorfor">
+      <section class="block alt" id="hvorfor">
         <div class="wrap">
           <div class="section-head">
             <div class="eyebrow">Hvorfor</div>
@@ -328,21 +312,21 @@
 <script type="importmap">
 {
  "imports": {
-  "./assets/checkin.js": "./assets/checkin.js?v=6248990e",
-  "./assets/config.js": "./assets/config.js?v=6248990e",
-  "./assets/core.js": "./assets/core.js?v=6248990e",
-  "./assets/examples.js": "./assets/examples.js?v=6248990e",
-  "./assets/gave.js": "./assets/gave.js?v=6248990e",
-  "./assets/home.js": "./assets/home.js?v=6248990e",
-  "./assets/lav.js": "./assets/lav.js?v=6248990e",
-  "./assets/motifs.js": "./assets/motifs.js?v=6248990e",
-  "./assets/sheets.js": "./assets/sheets.js?v=6248990e",
-  "./assets/themes.js": "./assets/themes.js?v=6248990e"
+  "./assets/checkin.js": "./assets/checkin.js?v=f0453d34",
+  "./assets/config.js": "./assets/config.js?v=f0453d34",
+  "./assets/core.js": "./assets/core.js?v=f0453d34",
+  "./assets/examples.js": "./assets/examples.js?v=f0453d34",
+  "./assets/gave.js": "./assets/gave.js?v=f0453d34",
+  "./assets/home.js": "./assets/home.js?v=f0453d34",
+  "./assets/lav.js": "./assets/lav.js?v=f0453d34",
+  "./assets/motifs.js": "./assets/motifs.js?v=f0453d34",
+  "./assets/sheets.js": "./assets/sheets.js?v=f0453d34",
+  "./assets/themes.js": "./assets/themes.js?v=f0453d34"
  }
 }
 </script>
 <!-- version:end -->
-<script src="assets/qrcode.js?v=6248990e"></script>
-<script type="module" src="assets/home.js?v=6248990e"></script>
+<script src="assets/qrcode.js?v=f0453d34"></script>
+<script type="module" src="assets/home.js?v=f0453d34"></script>
 </body>
 </html>

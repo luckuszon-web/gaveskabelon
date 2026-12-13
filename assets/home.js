@@ -1,14 +1,20 @@
-// Forsidens hero: viser en rigtig billet, et rigtigt pas og den rigtige check-in-side,
-// tegnet med de samme funktioner som selve gaven. Farverne sættes kun på scenen, ikke på siden.
+// Forsidens banner: først fotoet, derefter en rigtig billet, et rigtigt pas og den rigtige check-in-side
+// for hver skabelon, tegnet med de samme funktioner som selve gaven. Farverne sættes kun på banneret.
 import { theme, designed, applyColors } from "./themes.js";
 import { sheets } from "./sheets.js";
 import { withExamples, previewModel, blankDraft, SILHOUETTE } from "./examples.js";
 
 const stage = document.getElementById("heroStage");
-const sw = document.getElementById("heroSwitch");
+const hb = document.getElementById("hb");
+const demo = hb?.querySelector(".hb-demo");
 const W = 640, H = 500;
-const ORDER = ["fly", "oplevelse", "spa"];
-let cur = "fly", qr = "", msg = null, timer = 0, ready = false;
+const SLIDES = ["photo", "fly", "oplevelse", "spa"];
+const COPY = {
+  fly: ["Flyrejse", "Et boardingpas til en hemmelig destination", "Pas og billet fra dit eget, fiktive flyselskab. Modtageren ved, at de skal ud at rejse, men destinationen afsløres først ved check-in.", "Vælg flyrejse"],
+  oplevelse: ["Oplevelse", "En VIP-billet til noget helt særligt", "Til koncert, middag eller event. Modtageren gætter sig frem, og først til sidst afsløres, hvad I skal opleve.", "Vælg oplevelse"],
+  spa: ["Spa-ophold", "Et wellness-pas til en dag med forkælelse", "Wellness-billet og pas til et spaophold. Stedet og behandlingerne afsløres først ved check-in.", "Vælg spa-ophold"],
+};
+let cur = "fly", qr = "", msg = null, timer = 0, ready = false, idx = 0;
 
 async function qrSvg() {
   if (qr || !window.QRCode) return qr;
@@ -56,36 +62,53 @@ async function show(id) {
   stage.querySelector(".hv-ticket").innerHTML = tmp.querySelector(".bpp").outerHTML;
   msg = { type: "preview", tpl: id, design: [0, 0, 0, 0, 0], g, reveal, photo: SILHOUETTE };
   post();
-  sw.querySelectorAll("[data-hv]").forEach((b) => {
-    const on = b.dataset.hv === id;
+}
+
+function setSlide(i) {
+  idx = (i + SLIDES.length) % SLIDES.length;
+  const isPhoto = idx === 0;
+  hb.querySelector(".hb-photo").classList.toggle("on", isPhoto);
+  demo.classList.toggle("on", !isPhoto);
+  hb.querySelector(".hb-photo").setAttribute("aria-hidden", !isPhoto);
+  demo.setAttribute("aria-hidden", isPhoto);
+  if (!isPhoto) {
+    const id = SLIDES[idx], [name, title, text, cta] = COPY[id];
+    applyColors(designed(theme(id), [0, 0, 0, 0, 0]), demo);
+    demo.querySelector("#hbName").textContent = name;
+    demo.querySelector("#hbTitle").textContent = title;
+    demo.querySelector("#hbText").textContent = text;
+    const a = demo.querySelector("#hbCta");
+    a.textContent = cta; a.href = `lav.html?skabelon=${id}`;
+    demo.querySelector(".hb-text").animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 350, easing: "ease-out" });
+    show(id);
+  }
+  hb.querySelectorAll("#hbDots [data-go]").forEach((b) => {
+    const on = Number(b.dataset.go) === idx;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   });
 }
 
-// Skifter automatisk mellem skabelonerne. Vælger man selv, bliver valget stående lidt længere.
-const STEP = 3500, HOLD = 8000;
-function cycle(first = STEP) {
+// Skifter automatisk. Fotoet står lidt længere; vælger man selv, bliver valget stående endnu længere.
+const STEP = 3500, PHOTO = 5000, HOLD = 9000;
+function cycle(first) {
   clearTimeout(timer);
+  const ms = first || (idx === 0 ? PHOTO : STEP);
+  const bar = hb.querySelector("#hbDots .on i");
+  hb.querySelectorAll("#hbDots i").forEach((x) => (x.style.animation = "none"));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const bar = sw.querySelector(".on .tpl-bar");
-  if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = `tpl-fill ${first}ms linear forwards`; }
-  timer = setTimeout(() => { show(ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length]); cycle(); }, first);
+  if (bar) { void bar.offsetWidth; bar.style.animation = `hb-fill ${ms}ms linear forwards`; }
+  timer = setTimeout(() => { setSlide(idx + 1); cycle(); }, ms);
 }
 
-if (stage && sw) {
+if (stage && hb) {
   build();
   fitStage();
-  show("fly");
+  setSlide(0);
   cycle();
-  const pick = (el) => { show(el.dataset.hv); cycle(HOLD); };
-  sw.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-hv]");
-    if (!b || e.target.closest("a")) return;
-    pick(b);
-  });
-  sw.addEventListener("keydown", (e) => {
-    const b = e.target.closest("[data-hv]");
-    if (b && (e.key === "Enter" || e.key === " ") && !e.target.closest("a")) { e.preventDefault(); pick(b); }
+  hb.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]"), step = e.target.closest("[data-step]");
+    if (go) { setSlide(Number(go.dataset.go)); cycle(HOLD); }
+    else if (step) { setSlide(idx + Number(step.dataset.step)); cycle(HOLD); }
   });
 }
