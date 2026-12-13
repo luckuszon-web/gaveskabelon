@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, imageRef, imageSrc, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
-import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, ICONS, STAMP_SETS, PATTERNS } from "./themes.js";
-import { sheets } from "./sheets.js";
+import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, PATTERNS } from "./themes.js";
+import { sheets, guilloche } from "./sheets.js";
 import { withExamples, previewModel, SILHOUETTE } from "./examples.js";
 
 function initial() {
@@ -35,6 +35,7 @@ const cancelled = qs.has("annulleret");
 if (THEMES[qs.get("skabelon")]) setTemplate(qs.get("skabelon"));
 
 f.design = cleanDesign(f.design);
+f.design[2] = 0; f.design[3] = 0; // ikon og stempler kan ikke længere vælges i editoren
 const T = () => designed(theme(f.template), f.design);
 const steps = () => ["Skabelon", "Jer to", T().codes ? "Rejsen" : "Tid og sted", T().to, "Afsløringen", "Billeder", "Tjek og betal"];
 
@@ -190,7 +191,7 @@ function stepHtml() {
         <button type="button" class="tpl ${x.id === f.template ? "on" : ""}" data-tpl="${x.id}" style="--c:${x.colors.main};--a:${x.colors.accent}">
           <span class="tpl-ic">${x.icon}</span><b>${x.name}</b><span>${x.pitch}</span>
         </button>`).join("")}</div>
-      <p class="help" style="margin-top:16px">Se, hvordan gaven ser ud, og tilpas farver, skrift og symboler i forhåndsvisningen. Den følger dig hele vejen, og du kan ændre designet når som helst.</p>`;
+      <p class="help" style="margin-top:16px">Se, hvordan gaven ser ud, og tilpas farver og skrift i forhåndsvisningen. Den følger dig hele vejen, og du kan ændre designet når som helst.</p>`;
     case 1: return `
       <h2>Hvem er gaven til?</h2>
       <p class="muted">Navnene står på ${t.g.ticketDef}, ${t.g.passDef} og check-in-siden. Skriv dem præcis, som de skal stå.</p>
@@ -519,21 +520,34 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#pvLight").hidden) closeLight(); });
 
+// Editoren følger det, der vises i previewet: kun valg, man kan se effekten af, vises.
+function miniThumb(c, tab) {
+  if (tab === "pas") return `<span class="mt mt-pas" style="--m:${c.cover};--f:${c.foil}"><i class="fr"></i><i class="em"></i><i class="ln"></i></span>`;
+  if (tab === "checkin") return `<span class="mt mt-ci" style="--m:${c.main};--a:${c.accent};--g:${c.gold}"><i class="hd"></i><i class="bn"></i><i class="tt"></i><i class="cd"></i><i class="bt"></i></span>`;
+  return `<span class="mt mt-bil" style="--m:${c.main};--a:${c.accent};--g:${c.gold}"><i class="hd"></i><i class="q">???</i><i class="l1"></i><i class="l2"></i><i class="st"></i></span>`;
+}
+
 function renderEditor(t) {
   const d = f.design;
   const base = theme(f.template);
-  const opt = (i, v, inner, label, extra = "") => `<button type="button" class="pv-opt${d[i] === v ? " on" : ""}" data-d="${i}" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${d[i] === v}" ${extra}>${inner}</button>`;
-  const sw = (c) => `<span class="sw"><i style="background:${c.main}"></i><i style="background:${c.accent}"></i><i style="background:${c.gold}"></i></span>`;
-  const icons = [0, ...ICONS.map((_, i) => i + 1).filter((i) => ICONS[i - 1] !== base.icon)];
+  const tab = pvTab;
+  const { g, reveal } = previewData();
+  const opt = (i, v, inner, label, cls = "") => `<button type="button" class="pv-opt ${cls}${d[i] === v ? " on" : ""}" data-d="${i}" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${d[i] === v}">${inner}</button>`;
+  const what = { billet: t.ticket.toLowerCase(), pas: t.pass.toLowerCase(), checkin: "check-in-siden" }[tab];
+  const sample = tab === "pas" ? g.recipient : tab === "checkin" ? `${reveal.dy || reveal.hn}!` : g.airline;
+  const fonts = FONTS.map((fo, i) => opt(1, i, `<span class="fs" style="font-family:${fo.display.replace(/"/g, "'")}">${esc(sample)}</span><span class="nm">${esc(fo.name)}</span>`, fo.name, "pv-font")).join("");
+  const pals = PALETTES.map((p, i) => opt(0, i, `${miniThumb(i ? p : base.colors, tab)}<span class="nm">${esc(p.name)}</span>`, p.name, "pv-pal")).join("");
+  const pats = tab === "pas" ? `<div class="pv-row"><label>Mønster på indersiden</label><div class="pv-opts pv-grid pv-grid5">${PATTERNS.map((pn, i) => opt(4, i, `<span class="mt mt-pat">${guilloche(i, t.colors.foil)}</span><span class="nm">${esc(pn)}</span>`, pn, "pv-pal")).join("")}</div></div>` : "";
   $("#pvEditor").innerHTML = `
-    <h3>Tilpas designet</h3>
-    <div class="pv-row"><label>Farver</label><div class="pv-opts">${PALETTES.map((p, i) => opt(0, i, sw(i ? p : base.colors), p.name)).join("")}</div><small>${esc(PALETTES[d[0]].name)}</small></div>
-    <div class="pv-row"><label>Skrifttype</label><div class="pv-opts">${FONTS.map((fo, i) => opt(1, i, `<span style="font-family:${fo.display.replace(/"/g, "'")};font-size:1.15rem">Aa</span><span class="nm">${esc(fo.name)}</span>`, fo.name, 'data-wide')).join("")}</div></div>
-    <div class="pv-row"><label>Ikon</label><div class="pv-opts">${icons.map((i) => opt(2, i, `<span class="gl">${i ? ICONS[i - 1] : base.icon}</span>`, i ? ICONS[i - 1] : "Original")).join("")}</div></div>
-    <div class="pv-row"><label>Stempler</label><div class="pv-opts">${STAMP_SETS.map((st, i) => opt(3, i, `<span class="gl">${st.syms.join(" ")}</span>`, st.name, 'data-wide')).join("")}</div></div>
-    <div class="pv-row"><label>Mønster i passet</label><div class="pv-opts">${PATTERNS.map((pn, i) => opt(4, i, `<span class="nm">${esc(pn)}</span>`, pn, 'data-wide')).join("")}</div></div>`;
+    <h3>Tilpas ${esc(what)}</h3>
+    <p class="pv-hint">Farver og skrift gælder hele gaven. Skift fane ovenfor for at se resten.</p>
+    <div class="pv-row"><label>Farver</label><div class="pv-opts pv-grid">${pals}</div></div>
+    <div class="pv-row"><label>Skrifttype</label><div class="pv-opts pv-grid2">${fonts}</div></div>
+    ${pats}`;
   $("#pvEditor").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
-    f.design[Number(b.dataset.d)] = Number(b.dataset.v);
+    const i = Number(b.dataset.d);
+    f.design[i] = Number(b.dataset.v);
+    if (i === 4) pvSide = "inde"; // mønsteret ses kun på indersiden
     save();
     applyColors(T());
     renderPreview();

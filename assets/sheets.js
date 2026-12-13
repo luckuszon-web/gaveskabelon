@@ -7,7 +7,7 @@ function mrzClean(s) {
 const pad = (s, n) => (s + "<".repeat(n)).slice(0, n);
 
 // Baggrundsmønster på passets indersider: 0 bølger, 1 prikker, 2 striber, 3 rosetter, 4 intet
-function guilloche(pattern = 0, tint = "#c9a96a") {
+export function guilloche(pattern = 0, tint = "#c9a96a") {
   let out = "";
   const rosette = (cx, cy, rx, ry, n) => { for (let i = 0; i < n; i++) out += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#d8bfc4" stroke-width="0.3" transform="rotate(${(i * 180) / n} ${cx} ${cy})"/>`; };
   if (pattern === 0) {
