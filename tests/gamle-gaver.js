@@ -19,7 +19,7 @@ async function checkin(b, gave) {
   const svar = async (v) => { await p.waitForSelector("#in", { timeout: 15000 }); await p.fill("#in", v); await p.press("#in", "Enter"); };
   await svar(gave.login);
   await p.waitForSelector("#ok", { timeout: 15000 }); await p.click("#ok");
-  await svar(gave.travelWith);
+  // Spørgsmålet "Hvem skal du afsted med?" er fjernet. Gamle gaver springer det også over.
   if (gave.template === "fly") {
     await p.waitForSelector("text=Hvad er dit pasnummer?", { timeout: 15000 });
     await svar(gave.passport);

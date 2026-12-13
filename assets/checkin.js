@@ -5,11 +5,11 @@ import { imageSrc, giftHash, callFunction, DEFAULT_PHOTO_TASK, normalize, unpack
 
 const $ = (s) => document.querySelector(s);
 const ORDER = ["login", "trip", "security", "photo", "seat", "dest", "reveal"];
-const stepper = () => [["Log ind", ["login"]], [t.bookingStep, ["trip"]], ["Sikkerhed", ["security", "photo"]], ...(t.codes ? [[t.seat, ["seat"]]] : []), [t.card[0].toUpperCase() + t.card.slice(1), ["dest", "reveal"]]];
+const stepper = () => [["Log ind", ["login"]], [t.bookingStep, ["trip"]], [t.codes ? "Sikkerhed" : "Foto", ["security", "photo"]], ...(t.codes ? [[t.seat, ["seat"]]] : []), [t.card[0].toUpperCase() + t.card.slice(1), ["dest", "reveal"]]];
 const ROMAN = ["I", "II", "III", "IV"];
 
 let g, t, sealed, reveal = null;
-const st = { stage: "login", tries: 0, err: "", secQ: 0, manual: false, photo: "", seat: "", hints: 0, busy: false, shareMsg: "" };
+const st = { stage: "login", tries: 0, err: "", secQ: 1, manual: false, photo: "", seat: "", hints: 0, busy: false, shareMsg: "" };
 
 function shell() {
   document.title = `${g.airline} · ${t.checkin}`;
@@ -78,13 +78,13 @@ function view() {
       </div>`;
     case "security": return `
       <form class="ci-card" id="form">
-        <h2>Sikkerhedstjek</h2><p>${t.codes ? `Af sikkerhedshensyn skal du besvare to spørgsmål. Spørgsmål ${st.secQ + 1} af 2.` : "Af sikkerhedshensyn skal du besvare et spørgsmål."}</p>
+        <h2>Sikkerhedstjek</h2><p>Af sikkerhedshensyn skal du besvare et spørgsmål.</p>
         ${!st.manual ? `
-          <div class="ci-field"><label>${st.secQ === 0 ? "Hvem skal du afsted med?" : "Hvad er dit pasnummer?"}</label>
-            <input id="in" ${st.secQ === 1 ? 'class="code"' : ""} autocomplete="off" placeholder="${st.secQ === 0 ? "Fornavn" : "Står i dit pas"}"></div>
+          <div class="ci-field"><label>Hvad er dit pasnummer?</label>
+            <input id="in" class="code" autocomplete="off" placeholder="Står i dit pas"></div>
           <button class="ci-btn">Bekræft</button>${testSkip}
           ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
-          ${st.secQ === 1 && st.tries >= 1 ? `<div class="ci-help">Tip: Pasnummeret står på personsiden i dit pas.</div>` : ""}`
+          ${st.tries >= 1 ? `<div class="ci-help">Tip: Pasnummeret står på personsiden i dit pas.</div>` : ""}`
         : `<div class="ci-ok"><b>En medarbejder har godkendt dig manuelt.</b> Du kan fortsætte din check-in.</div>
            <button type="button" class="ci-btn" id="cont">Fortsæt</button>`}
       </form>`;
@@ -184,7 +184,7 @@ function bind() {
   document.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => $("#file").click()));
   document.querySelectorAll("[data-seat]").forEach((b) => (b.onclick = () => { st.seat = b.dataset.seat; render(); }));
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-  on("#ok", () => wait(st.stage === "trip" ? t.waits[1] : t.waits[4], st.stage === "trip" ? "security" : "dest"));
+  on("#ok", () => wait(st.stage === "trip" ? t.waits[1] : t.waits[4], st.stage === "trip" ? (t.codes ? "security" : "photo") : "dest"));
   on("#cont", afterManual);
   const afterPhoto = t.codes ? "seat" : "dest";
   on("#use", () => wait("Gemmer foto…", afterPhoto));
@@ -206,10 +206,7 @@ async function submit(val) {
     st.err = t.codes ? "Vi kan ikke finde en booking med det nummer." : "Vi kan ikke finde en billet i det navn. Tjek stavemåden."; return render();
   }
   if (st.stage === "security") {
-    if (await matches(val, st.secQ === 0 ? g.hw : [g.hp])) {
-      if (st.secQ === 0 && t.codes) { Object.assign(st, { secQ: 1, tries: 0, err: "" }); return render(); }
-      return wait(t.waits[2], "photo");
-    }
+    if (await matches(val, [g.hp])) return wait(t.waits[2], "photo");
     st.tries++;
     if (st.tries >= 3) { st.manual = true; st.err = ""; } else st.err = "Svaret stemmer ikke med vores oplysninger. Prøv igen.";
     return render();
@@ -226,10 +223,7 @@ async function submit(val) {
   }
 }
 
-function afterManual() {
-  if (st.secQ === 0 && t.codes) { Object.assign(st, { secQ: 1, tries: 0, manual: false }); render(); }
-  else wait(t.waits[2], "photo");
-}
+function afterManual() { wait(t.waits[2], "photo"); }
 
 async function fileToDataUrl(file, max = 1400) {
   const url = URL.createObjectURL(file);

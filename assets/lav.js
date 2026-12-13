@@ -105,8 +105,7 @@ function validate(s) {
   const t = T();
   const need = (c, m) => (c ? "" : m);
   switch (s) {
-    case 1: return need(f.recipient.trim(), "Skriv modtagerens navn.") || need(f.giver.trim(), "Skriv dit navn.") ||
-      need(f.travelWith.length, "Tilføj mindst ét svar på “Hvem skal du afsted med?”.");
+    case 1: return need(f.recipient.trim(), "Skriv modtagerens navn.") || need(f.giver.trim(), "Skriv dit navn.");
     case 2: return need(f.airline.trim(), `Giv ${t.g.providerDef} et navn.`) || (t.codes ? need(/^[A-Z]{3}$/i.test(f.fromCode), "Lufthavnskoden skal være 3 bogstaver, fx CPH.") : "") ||
       need(f.fromCity.trim(), `Udfyld “${t.from}”.`) || need(f.outDate && f.outTime, `Udfyld dato og tid for ${t.out.toLowerCase()}.`) ||
       need(f.homeDate && f.homeTime, `Udfyld dato og tid for ${t.home.toLowerCase()}.`) || need(f.homeDate >= f.outDate, `${t.home} ligger før ${t.out.toLowerCase()}.`) ||
@@ -265,8 +264,7 @@ function stepHtml() {
       <h2>Hvem er gaven til?</h2>
       <p class="muted">Navnene står på ${t.g.ticketDef}, ${t.g.passDef} og check-in-siden. Skriv dem præcis, som de skal stå.</p>
       <div class="row2">${field("Modtagerens fornavn", input("recipient", { ph: "Sofie" }))}${field("Dit fornavn", input("giver", { ph: "Emil" }))}</div>
-      <div class="row2">${field("Modtagerens alder (valgfri)", input("recipientAge", { ph: "29", max: 3 }), `Står på ${t.g.passDef}s personside.`)}${field("Hvornår giver du gaven?", input("giftDate", { type: "date" }), `Står som udstedelsesdato på ${t.g.passDef}. Tomt felt giver dagens dato.`)}</div>
-      ${field("Svar på sikkerhedsspørgsmålet “Hvem skal du afsted med?”", chips("travelWith", "Fx dit navn eller kælenavn"), "Tilføj alle de svar, der skal godkendes, fx “Emil” og “Emse”. Store/små bogstaver er ligegyldige.")}`;
+      <div class="row2">${field("Modtagerens alder (valgfri)", input("recipientAge", { ph: "29", max: 3 }), `Står på ${t.g.passDef}s personside.`)}${field("Hvornår giver du gaven?", input("giftDate", { type: "date" }), `Står som udstedelsesdato på ${t.g.passDef}. Tomt felt giver dagens dato.`)}</div>`;
     case 2: return `
       <h2>${t.codes ? "Rejsens detaljer" : "Tid og sted"}</h2>
       <p class="muted">Det her står på ${t.g.ticketDef}. ${t.g.toDef[0].toUpperCase() + t.g.toDef.slice(1)} kommer i næste trin. Det holdes hemmeligt.</p>
