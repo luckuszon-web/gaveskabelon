@@ -4,12 +4,14 @@ const V = process.env.OUT || __dirname, APP = 'http://localhost:3200', ST = 'htt
 const IMG = (id) => `${ST}/${id}.jpg`;
 // Optages i slowmotion (alt på siden kører S gange langsommere) og speedes op bagefter. Det giver jævn video.
 const S = 3;
+// WIDE=1 optager 16:9 (1920×1080) i stedet for 9:16
+const WIDE = !!process.env.WIDE, VW = WIDE ? 1920 : 1080, VH = WIDE ? 1080 : 1920;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
 
 (async () => {
   const b = await chromium.launch();
   // 1. Lav en rigtig gave (testtilstand) med billeder og konfetti
-  const c1 = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const c1 = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
   const a = await c1.newPage();
   await a.goto(APP + '/lav.html'); await a.evaluate(() => localStorage.clear());
   await a.goto(APP + '/lav.html?skabelon=fly'); await a.waitForSelector('#next');
@@ -27,10 +29,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
   const booking = (await a.locator('.bpp-stub b').last().innerText()).trim();
   const pass = (await a.locator('.pf b.mono').innerText()).trim();
   console.log('gave', booking, pass, url.length);
+  // Billeder af det rigtige pas og boardingkort til scenen om print
+  await a.evaluate(() => document.querySelector('.print-root').classList.add('capturing'));
+  await a.locator('.sheet').first().screenshot({ path: V + '/www/pas.png' });
+  await a.locator('.sheet.single .bpp').screenshot({ path: V + '/www/billet.png' });
   await c1.close();
 
   // 2. Optag
-  const ctx = await b.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
   await ctx.route('**/assets/config.js*', async (r) => {
     const res = await r.fetch(); let body = await res.text();
     body = body.replace('testMode: true', 'testMode: false');
@@ -48,7 +54,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
     window.setInterval = function (fn, ms = 0, ...r) { return si.call(window, fn, ms * S, ...r); };
   }, S);
   const p = await ctx.newPage(); p.on('console', m => m.type()!=='log' && console.log('con', m.text())); p.on('pageerror', e => console.log('err', e.message));
-  await p.goto(ST + '/stage.html'); await p.evaluate(() => document.fonts.ready);
+  await p.goto(ST + '/stage.html' + (WIDE ? '?wide' : '')); await p.evaluate(() => document.fonts.ready);
   await p.evaluate((u) => (document.getElementById('ci').src = u), url);
   p.setDefaultTimeout(120000); const fr = p.frameLocator('#ci');
   await fr.locator('#in').waitFor();
@@ -66,7 +72,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
     frames.push({ t: e.metadata.timestamp, name });
     try { await cdp.send('Page.screencastFrameAck', { sessionId: e.sessionId }); } catch {}
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: VW, maxHeight: VH, everyNthFrame: 1 });
   const T0 = Date.now(); const marks = {}; const mark = (n) => { marks[n] = (Date.now() - T0) / 1000 / S; console.log(marks[n].toFixed(2), n); };
 
   const tap = async (loc) => {
@@ -79,14 +85,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
   mark('foto');
   await p.evaluate(() => { cap('Oplevelsesgaven', 'Pakket ind som<br>en hemmelighed'); view(720, 330, 1.12, 3200); });
   await sleep(3000);
-  // Scene 2: QR-koden
+  // Scene 2: det printede boardingkort
+  mark('print');
+  await p.evaluate(() => { sheetsIn(); cap('Klar til at printe', 'Vi laver et flot<br>boardingkort', 'Med en QR-kode til gavens personlige link'); });
+  await sleep(1000); await p.evaluate(() => view(1255, 470, 2.6, 1));
+  await sleep(2800);
+  await p.evaluate(() => show('sheets', false));
+  // Scene 3: QR-koden
   mark('qr');
-  await p.evaluate(() => { cap('Scan QR-koden', 'Og rejsen<br>begynder'); view(1255, 470, 2.6, 1500); });
-  await sleep(1500);
+  await p.evaluate(() => cap('Scan QR-koden', 'Og rejsen<br>begynder'));
+  await sleep(1300);
   await p.evaluate(() => scan()); await sleep(1100);
   await p.evaluate(() => { flash(); show('photo', false); phone(true); cap('Online check-in', 'Som til en<br>rigtig rejse'); });
   await sleep(1300);
-  // Scene 3: check-in
+  // Scene 4: check-in
   mark('checkin');
   await type(booking); await tap(fr.locator('button.ci-btn').first());
   await fr.locator('#ok').waitFor(); await sleep(1300);
@@ -145,6 +157,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
   await p.evaluate(() => end());
   await sleep(3800);
   mark('færdig');
+  const tStop = Date.now() / 1000;
   await cdp.send('Page.stopScreencast');
   await sleep(300);
 
@@ -152,7 +165,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
   const dir = FD;
   let list = '';
   frames.forEach((f, i) => {
-    const dur = (i < frames.length - 1 ? frames[i + 1].t - f.t : 0.5) / S;
+    const dur = (i < frames.length - 1 ? frames[i + 1].t - f.t : Math.max(0.5, tStop - f.t)) / S;
     list += `file '${f.name}'\nduration ${dur.toFixed(5)}\n`;
   });
   list += `file 'f${String(frames.length - 1).padStart(5, '0')}.jpg'\n`;
