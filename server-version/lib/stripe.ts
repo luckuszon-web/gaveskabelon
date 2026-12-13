@@ -3,7 +3,7 @@ import "server-only";
 // Stripe kaldes direkte via REST, så der ikke er brug for SDK'en.
 const key = process.env.STRIPE_SECRET_KEY;
 export const paymentsEnabled = !!key;
-export const PRICE_ORE = Number(process.env.PRICE_DKK_ORE || 30000);
+export const PRICE_ORE = Number(process.env.PRICE_DKK_ORE || 14900);
 
 async function stripe(pathname: string, init: { method?: string; body?: URLSearchParams } = {}) {
   const res = await fetch(`https://api.stripe.com/v1/${pathname}`, {

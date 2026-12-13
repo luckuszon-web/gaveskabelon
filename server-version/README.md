@@ -1,6 +1,6 @@
 # Hemmelig Afgang
 
-Webshop, der sælger en oplevelsesgave pakket ind som en flyrejse. Kunden udfylder en formular trin for trin, betaler 300 kr. og får automatisk:
+Webshop, der sælger en oplevelsesgave pakket ind som en flyrejse. Kunden udfylder en formular trin for trin, betaler 149 kr. og får automatisk:
 
 - en printklar fil (3 × A4 liggende): pas (yder- og inderside) og boardingpas med QR-kode
 - en personlig check-in-side på `/g/<id>`, hvor modtageren logger ind, består sikkerhedstjek, tager pasfoto, vælger sæde og gætter destinationen, før afsløringen vises
@@ -33,6 +33,6 @@ Miljøvariabler (se `.env.example`):
 - `STRIPE_SECRET_KEY`: uden den kører sitet i testtilstand, hvor betaling springes over.
 - `BLOB_READ_WRITE_TOKEN`: Vercel Blob til lagring af gaver. Uden den gemmes de i `.data/` lokalt.
 - `NEXT_PUBLIC_SITE_URL`: sitets adresse, bruges i QR-koden.
-- `PRICE_DKK_ORE`: pris i øre (standard 30000).
+- `PRICE_DKK_ORE`: pris i øre (standard 14900).
 
 Navnet "Hemmelig Afgang" og prisen ændres i `lib/brand.ts`.

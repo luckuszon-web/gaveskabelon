@@ -1,2 +1,2 @@
 export const BRAND = "Hemmelig Afgang";
-export const PRICE_KR = 300;
+export const PRICE_KR = 149;

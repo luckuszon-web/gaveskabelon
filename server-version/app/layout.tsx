@@ -5,7 +5,7 @@ import { BRAND } from "@/lib/brand";
 export const metadata: Metadata = {
   title: `${BRAND} · Giv rejsen, hold destinationen hemmelig`,
   description:
-    "Pak en rejse ind som en rigtig flyrejse: printet boardingpas, personligt pas og en online check-in, der først afslører destinationen til sidst. 300 kr.",
+    "Pak en rejse ind som en rigtig flyrejse: printet boardingpas, personligt pas og en online check-in, der først afslører destinationen til sidst. 149 kr.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1e2a44" };
