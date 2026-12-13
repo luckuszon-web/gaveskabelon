@@ -26,14 +26,24 @@
   <aside class="pv" id="pv" aria-label="Forhåndsvisning og design">
     <div class="pv-head">
       <div class="pv-tabs" role="tablist" id="pvTabs"></div>
-      <button type="button" class="pv-close" id="pvClose" aria-label="Luk forhåndsvisning">✕</button>
+      <button type="button" class="pv-icon" id="pvZoom" title="Forstør" aria-label="Forstør forhåndsvisningen">⤢</button>
+      <button type="button" class="pv-custom" id="pvCustom">Tilpas</button>
+      <button type="button" class="pv-icon pv-close" id="pvClose" aria-label="Luk">✕</button>
     </div>
-    <div class="pv-stage" id="pvStage"></div>
+    <div class="pv-sub" id="pvSub" hidden></div>
+    <div class="pv-stage" id="pvStage" role="button" tabindex="0"></div>
     <p class="pv-note" id="pvNote"></p>
     <div class="pv-editor" id="pvEditor"></div>
   </aside>
 </div>
-<button type="button" class="pv-open btn btn-primary" id="pvOpen">Se og tilpas designet</button>
+<div class="pv-light" id="pvLight" hidden>
+  <div class="pv-lb-bar">
+    <div class="pv-tabs" id="pvLbTabs"></div>
+    <div class="pv-sub" id="pvLbSub"></div>
+    <button type="button" class="pv-icon" id="pvLbClose" aria-label="Luk forstørret visning">✕</button>
+  </div>
+  <div class="pv-lb-body" id="pvLbBody"></div>
+</div>
 <script src="assets/qrcode.js"></script>
 <script type="module" src="assets/lav.js"></script>
 </body>

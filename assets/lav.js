@@ -113,6 +113,30 @@ function validate(s) {
   }
 }
 
+/* ---------- Pasfotoets kvalitet ---------- */
+// Fotoet printes 48 × 62 mm. Under ca. 150 dpi bliver det tydeligt uskarpt, 300 dpi er optimalt.
+let photoInfo = null;
+async function measurePhoto() {
+  if (!photo) { photoInfo = null; return; }
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = photo; });
+    const ratio = 48 / 62;
+    const cropH = img.width / img.height > ratio ? img.height : img.width / ratio;
+    photoInfo = { w: img.width, h: img.height, dpi: Math.round(cropH / (62 / 25.4)) };
+  } catch { photoInfo = null; }
+}
+function photoWarn() {
+  if (!photoInfo || photoInfo.dpi >= 200) return "";
+  return photoInfo.dpi < 150
+    ? `Fotoet har for lav opløsning til print og bliver uskarpt. Brug et større billede, helst mindst 600 × 800 pixel.`
+    : `Fotoet er lidt lille og kan blive en anelse uskarpt på print. Et større billede giver det skarpeste resultat.`;
+}
+function photoNotice() {
+  if (!photoInfo) return "";
+  if (photoInfo.dpi >= 200) return `<div class="help" style="color:#2f7d4f">✓ God kvalitet til print (${photoInfo.w} × ${photoInfo.h} pixel).</div>`;
+  return `<div class="notice ${photoInfo.dpi < 150 ? "warn" : ""}" style="margin-top:10px">${photoWarn()} Dit billede er ${photoInfo.w} × ${photoInfo.h} pixel.</div>`;
+}
+
 /* ---------- Upload af billeder til afsløringen ---------- */
 const uploading = new Map(); // "felt.plads" -> lokal forhåndsvisning
 let uploadErr = "";
@@ -204,6 +228,7 @@ function stepHtml() {
           <div class="ph" id="photoBox" style="cursor:pointer">${photo ? `<img src="${photo}" alt="Foto">` : "+ Vælg foto"}</div>
           <div class="help" style="margin-top:0">Bruges kun i ${t.g.passDef} og forlader aldrig din computer. Et portræt, hvor ansigtet fylder godt, virker bedst. Billedet må ikke afsløre noget.</div>
         </div>
+        ${photoNotice()}
         <input type="file" accept="image/*" id="photoInput" hidden>
       </div>
       ${gallery("hotelImages", `Billeder af ${t.g.stayDef} (valgfri)`, `Vises ved afsløringen sammen med navnet på ${t.g.stayDef}.`)}
@@ -235,6 +260,7 @@ function stepHtml() {
         ${row("Godkendte svar", esc([f.destCity, ...f.passwords].join(", ")))}
         ${row(t.stay, esc(f.hotelName))}
         ${row("Billeder", String(imgs))}
+        ${photoInfo ? row(t.photoTitle, photoInfo.dpi >= 200 ? "God kvalitet til print" : `<span style="color:#a3401f">${esc(photoWarn())}</span>`) : ""}
       </tbody></table>
       <p class="muted" style="margin-top:18px;font-size:.9rem">Bagefter får du printfilen og linket til check-in med det samme. Brug samme browser hele vejen.</p>`;
     }
@@ -293,8 +319,9 @@ function bind() {
     $("#photoInput").onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      photo = await downscale(file, 800, 0.85);
+      photo = await downscale(file, 1200, 0.85);
       try { localStorage.setItem(PHOTO_KEY, photo); } catch {}
+      await measurePhoto();
       render();
     };
   }
@@ -383,8 +410,9 @@ function withExamples(src, t) {
 function fillExamples() { f = withExamples(f, T()); }
 
 /* ---------- Live-preview og design-editor ---------- */
-const PV_TABS = [["billet", "Billet"], ["pas", "Pas"], ["checkin", "Check-in"]];
-let pvTab = "billet", pvTimer = 0, pvQr = "", pvFrameReady = false, lastStepTab = -1;
+const MM = 96 / 25.4;
+const PV_TABS = ["billet", "pas", "checkin"];
+let pvTab = "billet", pvSide = "inde", pvTimer = 0, pvQr = "", lastStepTab = -1, pvMsg = null;
 
 const SILHOUETTE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8ee"/><stop offset="1" stop-color="#c9d5df"/></linearGradient></defs><rect width="120" height="150" fill="url(#g)"/><circle cx="60" cy="58" r="25" fill="#8a9aa8"/><ellipse cx="60" cy="146" rx="46" ry="44" fill="#8a9aa8"/></svg>');
 
@@ -415,8 +443,8 @@ async function placeholderQr() {
 }
 
 function previewForStep() {
-  const want = [["billet"], ["billet"], ["billet"], ["checkin"], ["checkin"], ["pas"], ["billet"]][step][0];
-  if (lastStepTab !== step) { lastStepTab = step; pvTab = want; }
+  const want = ["billet", "billet", "billet", "checkin", "checkin", "pas", "billet"][step];
+  if (lastStepTab !== step) { lastStepTab = step; pvTab = want; if (want === "pas") pvSide = "inde"; }
   renderPreview();
 }
 
@@ -425,50 +453,105 @@ function schedulePreview() {
   pvTimer = setTimeout(renderPreview, 120);
 }
 
-const scaled = (inner, w, h, box) => {
-  const k = Math.min(1, box / w);
-  return `<div class="pv-scale" style="width:${w * k}px;height:${h * k}px"><div style="width:${w}px;height:${h}px;transform:scale(${k});transform-origin:0 0">${inner}</div></div>`;
-};
+const isMobile = () => matchMedia("(max-width: 1100px)").matches;
+const isMini = () => isMobile() && !document.body.classList.contains("pv-show");
+const fit = (w, h, bw, bh) => Math.max(0.05, Math.min(1, bw / w, bh / h));
+const scaled = (inner, w, h, k) => `<div class="pv-scale" style="width:${w * k}px;height:${h * k}px"><div style="width:${w}px;height:${h}px;transform:scale(${k});transform-origin:0 0">${inner}</div></div>`;
+
+const tabLabel = (t, id) => (id === "billet" ? t.ticket : id === "pas" ? t.pass : t.checkin);
+const tabsHtml = (t) => PV_TABS.map((id) => `<button type="button" role="tab" aria-selected="${id === pvTab}" class="${id === pvTab ? "on" : ""}" data-pv="${id}">${esc(tabLabel(t, id))}</button>`).join("");
+const sideHtml = () => pvTab !== "pas" ? "" : [["inde", "Inderside"], ["ude", "Forside og bagside"]]
+  .map(([id, l]) => `<button type="button" class="${id === pvSide ? "on" : ""}" data-side="${id}" aria-pressed="${id === pvSide}">${l}</button>`).join("");
+
+async function sheetHtml(t, g, bw, bh) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = sheets(g, photo || SILHOUETTE, await placeholderQr(), t);
+  if (pvTab === "billet") { const w = 262 * MM, h = 104 * MM; return scaled(tmp.querySelector(".bpp").outerHTML, w, h, fit(w, h, bw, bh)); }
+  const sh = tmp.querySelectorAll(".sheet")[pvSide === "inde" ? 1 : 0];
+  sh.querySelector(".sheet-label")?.remove();
+  const w = 297 * MM, h = 210 * MM;
+  return scaled(sh.outerHTML, w, h, fit(w, h, bw, bh));
+}
+
+// Check-in-telefonen indlæses én gang og bliver liggende, så fanen skifter med det samme.
+function ensurePhone(host, id) {
+  let ph = document.getElementById(id);
+  if (!ph) {
+    host.insertAdjacentHTML("beforeend", `<div class="pv-phone" id="${id}"><iframe src="checkin.html?preview" title="Check-in-siden" tabindex="-1"></iframe></div>`);
+    ph = document.getElementById(id);
+  }
+  return ph;
+}
+// skip = antal pixel af check-in-siden, der springes over i toppen (i det lille mobil-preview ses afsløringen direkte)
+function sizePhone(ph, k, capH = Infinity, skip = 0) {
+  ph.style.width = `${390 * k + 16}px`;
+  ph.style.height = `${Math.min((740 - skip) * k + 16, capH)}px`;
+  ph.querySelector("iframe").style.transform = `scale(${k}) translateY(${-skip}px)`;
+}
+const postPreview = (win) => { if (pvMsg && win) win.postMessage(pvMsg, location.origin); };
+
+function noteText(t) {
+  if (pvTab === "checkin") return "Sådan ser check-in-siden ud til sidst, når hemmeligheden er afsløret.";
+  if (pvTab === "billet") return `${t.ticket} printes på A4 og klippes ud. QR-koden fører til check-in.`;
+  return `${t.pass} printes dobbeltsidet på A4 og foldes på midten.${photoWarn() ? " " + photoWarn() : ""}`;
+}
 
 async function renderPreview() {
   const stage = $("#pvStage");
   if (!stage) return;
   const { t, g, reveal } = previewData();
-  $("#pvTabs").innerHTML = PV_TABS.map(([id, label]) => `<button type="button" role="tab" aria-selected="${id === pvTab}" class="${id === pvTab ? "on" : ""}" data-pv="${id}">${id === "billet" ? esc(t.ticket) : id === "pas" ? esc(t.pass) : esc(t.checkin)}</button>`).join("");
-  $("#pvTabs").querySelectorAll("[data-pv]").forEach((b) => (b.onclick = () => { pvTab = b.dataset.pv; renderPreview(); }));
-  const box = stage.clientWidth || 440;
-  const MM = 96 / 25.4;
-  if (pvTab === "checkin") {
-    let frame = stage.querySelector("iframe");
-    if (!frame) {
-      pvFrameReady = false;
-      const k = Math.min(1, (Math.min(box, 340) - 16) / 390);
-      stage.innerHTML = `<div class="pv-phone" style="width:${390 * k + 16}px;height:${740 * k + 16}px"><iframe src="checkin.html?preview" title="Check-in" style="width:390px;height:740px;transform:scale(${k})" tabindex="-1"></iframe></div>`;
-      frame = stage.querySelector("iframe");
-    }
-    if (pvFrameReady) frame.contentWindow.postMessage({ type: "preview", tpl: f.template, design: f.design, g, reveal, photo: photo || SILHOUETTE }, location.origin);
-    $("#pvNote").textContent = "Sådan ser check-in-siden ud til sidst, når hemmeligheden er afsløret.";
-  } else {
-    const html = sheets(g, photo || SILHOUETTE, await placeholderQr(), t);
-    const tmp = document.createElement("div");
-    tmp.innerHTML = html;
-    if (pvTab === "billet") {
-      const bpp = tmp.querySelector(".bpp");
-      stage.innerHTML = scaled(bpp.outerHTML, 262 * MM, 104 * MM, box);
-      $("#pvNote").textContent = `${t.ticket} printes på A4 og klippes ud. QR-koden fører til check-in.`;
-    } else {
-      const [cover, inner] = tmp.querySelectorAll(".sheet");
-      cover.querySelector(".sheet-label")?.remove(); inner.querySelector(".sheet-label")?.remove();
-      stage.innerHTML = `<div class="pv-sheets">${scaled(inner.outerHTML, 297 * MM, 210 * MM, box)}${scaled(cover.outerHTML, 297 * MM, 210 * MM, box)}</div>`;
-      $("#pvNote").textContent = `${t.pass} printes dobbeltsidet på A4 og foldes. Øverst indersiden, nederst forsiden.`;
-    }
-  }
+  pvMsg = { type: "preview", tpl: f.template, design: f.design, g, reveal, photo: photo || SILHOUETTE };
+  $("#pvTabs").innerHTML = tabsHtml(t);
+  $("#pvSub").innerHTML = sideHtml();
+  $("#pvSub").hidden = pvTab !== "pas";
+  const mini = isMini();
+  const bw = Math.max(200, stage.clientWidth - 20);
+  const bh = mini ? Math.min(190, innerHeight * 0.24) : pvTab === "checkin" ? Math.min(600, innerHeight * 0.62) : Infinity;
+
+  let view = $("#pvView");
+  if (!view) { stage.insertAdjacentHTML("afterbegin", `<div class="pv-view" id="pvView"></div>`); view = $("#pvView"); }
+  const phone = ensurePhone(stage, "pvPhone");
+  if (mini) sizePhone(phone, fit(390, 740, Math.min(bw, 300) - 16, Infinity), bh, 205);
+  else sizePhone(phone, fit(390, 740, Math.min(bw, 340) - 16, bh - 16));
+  phone.hidden = pvTab !== "checkin";
+  view.hidden = pvTab === "checkin";
+  postPreview(phone.querySelector("iframe").contentWindow);
+  if (pvTab !== "checkin") view.innerHTML = await sheetHtml(t, g, bw, bh);
+
+  $("#pvNote").textContent = noteText(t);
+  stage.title = mini ? "Tryk for at se og tilpasse designet" : "Tryk for at forstørre";
   renderEditor(t);
+  if (!$("#pvLight").hidden) renderLight();
 }
 
+/* Forstørret visning */
+async function renderLight() {
+  const { t, g } = previewData();
+  $("#pvLbTabs").innerHTML = tabsHtml(t);
+  $("#pvLbSub").innerHTML = sideHtml();
+  const body = $("#pvLbBody");
+  const bw = Math.min(innerWidth - 40, 1500), bh = innerHeight - 130;
+  let view = $("#pvLbView");
+  if (!view) { body.insertAdjacentHTML("afterbegin", `<div class="pv-view" id="pvLbView"></div>`); view = $("#pvLbView"); }
+  const phone = ensurePhone(body, "pvLbPhone");
+  sizePhone(phone, fit(390, 740, bw - 16, bh - 16));
+  phone.hidden = pvTab !== "checkin";
+  view.hidden = pvTab === "checkin";
+  postPreview(phone.querySelector("iframe").contentWindow);
+  if (pvTab !== "checkin") view.innerHTML = await sheetHtml(t, g, bw, bh);
+}
+function openLight() { $("#pvLight").hidden = false; document.body.classList.add("lb-open"); renderLight(); }
+function closeLight() { $("#pvLight").hidden = true; $("#pvLbBody").innerHTML = ""; document.body.classList.remove("lb-open"); }
+
 addEventListener("message", (e) => {
-  if (e.origin === location.origin && e.data?.type === "preview-ready") { pvFrameReady = true; renderPreview(); }
+  if (e.origin === location.origin && e.data?.type === "preview-ready") postPreview(e.source);
 });
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-pv]"), side = e.target.closest("[data-side]");
+  if (tab) { pvTab = tab.dataset.pv; renderPreview(); }
+  else if (side) { pvSide = side.dataset.side; renderPreview(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#pvLight").hidden) closeLight(); });
 
 function renderEditor(t) {
   const d = f.design;
@@ -495,13 +578,18 @@ FONTS.forEach((fo) => { if (fo.load) { const l = document.createElement("link");
 document.fonts?.ready.then(() => renderPreview());
 let pvWidth = 0;
 addEventListener("resize", () => {
-  const w = $("#pvStage").clientWidth;
+  const w = innerWidth;
   if (w === pvWidth) return;
   pvWidth = w;
-  $("#pvStage iframe")?.closest(".pv-phone").remove();
   schedulePreview();
 });
-$("#pvOpen").onclick = () => { document.body.classList.add("pv-show"); renderPreview(); };
-$("#pvClose").onclick = () => document.body.classList.remove("pv-show");
+$("#pvStage").onclick = () => (isMini() ? openPanel() : openLight());
+$("#pvZoom").onclick = openLight;
+$("#pvCustom").onclick = openPanel;
+$("#pvClose").onclick = () => { document.body.classList.remove("pv-show"); renderPreview(); };
+$("#pvLbClose").onclick = closeLight;
+$("#pvLight").onclick = (e) => { if (e.target.id === "pvLight") closeLight(); };
+function openPanel() { document.body.classList.add("pv-show"); $("#pv").scrollTop = 0; renderPreview(); }
 
 render();
+measurePhoto().then(() => photoInfo && render());
