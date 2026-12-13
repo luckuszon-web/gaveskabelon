@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 import { theme, applyColors, designed, cleanDesign } from "./themes.js";
 import { sheets } from "./sheets.js";
-import { giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
+import { imageRef, IMAGE_ID_RE, giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -31,11 +31,11 @@ async function build(f) {
     l: f.letter.trim(),
     p: f.packing.split("\n").map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean),
     s: f.sights.map((x) => x.trim()),
-    hi: f.hotelImages.map((u) => safeUrl(u.trim())).filter(Boolean),
-    ci: f.cityImages.map((u) => safeUrl(u.trim())).filter(Boolean),
+    hi: f.hotelImages.map(imageRef).filter(Boolean),
+    ci: f.cityImages.map(imageRef).filter(Boolean),
   };
   const payload = await packGift(pub, reveal, [f.destCity, ...f.passwords]);
-  const url = new URL("checkin.html", location.href).href + "#" + payload;
+  const url = (CONFIG.checkinUrl || new URL("checkin.html", location.href).href) + "#" + payload;
   return { url, flightNo, issued: new Date().toISOString().slice(0, 10) };
 }
 
@@ -66,7 +66,7 @@ async function main() {
       // Spørg Supabase, som spørger Stripe, om betalingen er gennemført, og registrér gaven.
       $("#app").innerHTML = `<div class="panel"><p class="muted">Bekræfter betalingen…</p></div>`;
       let r;
-      try { r = await callFunction(CONFIG.supabaseFunctions, "verify-payment", { session_id: params.get("betalt"), gift_hash: await giftHash(result.url) }); }
+      try { r = await callFunction(CONFIG.supabaseFunctions, "verify-payment", { session_id: params.get("betalt"), gift_hash: await giftHash(result.url), image_ids: [...f.hotelImages, ...f.cityImages].filter((x) => IMAGE_ID_RE.test(x)) }); }
       catch { return fail("Ingen forbindelse", "Vi kunne ikke bekræfte betalingen. Tjek internetforbindelsen, og genindlæs siden. Du bliver ikke trukket igen."); }
       if (!r.ok) return fail(...verifyError(r.reason));
     }

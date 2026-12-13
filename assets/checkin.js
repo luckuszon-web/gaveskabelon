@@ -1,6 +1,6 @@
 import { theme, applyColors, designed } from "./themes.js";
 import { CONFIG } from "./config.js";
-import { giftHash, callFunction, DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
+import { imageSrc, giftHash, callFunction, DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const ORDER = ["login", "trip", "security", "photo", "seat", "dest", "reveal"];
@@ -130,7 +130,7 @@ function view() {
       </form>`;
     case "reveal": {
       const r = reveal;
-      const gallery = (list, alt) => list.length ? `<div class="gallery">${list.map((u, i) => `<img src="${esc(safeUrl(u))}" alt="${esc(alt)} ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>` : "";
+      const gallery = (list, alt) => list.length ? `<div class="gallery">${list.map((u, i) => `<img src="${esc(imageSrc(u, CONFIG.imageBase))}" alt="${esc(alt)} ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>` : "";
       return `
       <div class="reveal-hero"><div class="eyebrow">${esc(t.revealEyebrow)}</div><h1>${esc(r.dy)}!</h1>
         <p style="color:#5d6678">${g.outDate === g.homeDate ? `${longDate(g.outDate)} kl. ${esc(g.outTime)}` : `${longDate(g.outDate)} til ${longDate(g.homeDate)}`}</p></div>

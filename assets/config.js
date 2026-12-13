@@ -12,7 +12,15 @@ export const CONFIG = {
   // true = testtilstand: alle felter i formularen kan springes over (tomme felter fyldes med eksempler),
   // og check-in får en "Spring over"-knap ved login og sikkerhedsspørgsmål. Sæt til false, når du sælger.
   testMode: true,
+  // Den faste adresse, QR-koden peger på. Den står printet på alle gaver og må derfor ALDRIG ændres,
+  // når der er solgt gaver. Brug helst jeres eget domæne (fx https://gave.nexter.dk/checkin.html),
+  // så siden kan flyttes til en anden udbyder uden at gamle QR-koder holder op med at virke.
+  // Tom = samme mappe som formularen.
+  checkinUrl: "",
   // Supabase Edge Functions: verify-payment (efter betaling) og check-gift (ved check-in).
   // Bruges kun, når skipPayment er false.
   supabaseFunctions: "https://kybinczdnogiixenihkk.supabase.co/functions/v1",
+  // Hvor uploadede billeder hentes fra. Gaven gemmer kun billedets id, så billederne kan flyttes
+  // til en anden lagring senere ved at ændre denne adresse. Ændres den, skal billederne flyttes med.
+  imageBase: "https://kybinczdnogiixenihkk.supabase.co/storage/v1/object/public/gift-images",
 };

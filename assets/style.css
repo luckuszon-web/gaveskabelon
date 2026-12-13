@@ -233,3 +233,13 @@ section.dark .eyebrow { color: var(--gold); }
   .pv-stage { position: sticky; top: 46px; z-index: 2; max-height: 46vh; overflow: auto; align-items: flex-start; box-shadow: 0 8px 14px -10px rgba(0,0,0,.25); }
   .pv-open { display: block; position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; box-shadow: 0 10px 24px rgba(0,0,0,.2); white-space: nowrap; }
 }
+
+/* Upload af billeder */
+.up-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.up-slot { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #f3efe6; border: 1.5px solid var(--line); }
+.up-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.up-slot.empty { border-style: dashed; cursor: pointer; font: inherit; color: var(--muted); font-size: .85rem; display: grid; place-items: center; }
+.up-slot.empty:hover { border-color: var(--terra); color: var(--terra); }
+.up-slot.busy img { opacity: .45; }
+.up-slot.busy span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .82rem; font-weight: 600; }
+.up-del { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }

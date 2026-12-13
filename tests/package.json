@@ -1,0 +1,7 @@
+{
+  "name": "gaveskabelon-tests",
+  "private": true,
+  "description": "Tjekker at gaver, der allerede er printet, stadig kan åbnes.",
+  "scripts": { "test": "node gamle-gaver.js" },
+  "dependencies": { "playwright": "^1.49.0" }
+}

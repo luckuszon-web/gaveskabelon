@@ -1,0 +1,22 @@
+# Kører ved hver ændring: gaver lavet med tidligere udgaver af siden skal stadig kunne åbnes.
+name: Gamle gaver kan stadig åbnes
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer Playwright
+        working-directory: tests
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Start siden
+        run: python3 -m http.server 8080 &
+      - name: Gennemfør check-in for alle testgaver
+        working-directory: tests
+        run: BASE=http://localhost:8080 node gamle-gaver.js

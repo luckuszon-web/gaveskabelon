@@ -29,3 +29,12 @@ export async function db(path: string, init: RequestInit = {}): Promise<Response
     headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "content-type": "application/json", ...(init.headers ?? {}) },
   });
 }
+
+export async function storage(path: string, init: RequestInit = {}): Promise<Response> {
+  return await fetch(`${SB_URL}/storage/v1/${path}`, {
+    ...init,
+    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "content-type": "application/json", ...(init.headers ?? {}) },
+  });
+}
+
+export const IMAGE_ID_RE = /^[a-z0-9]{16}$/;

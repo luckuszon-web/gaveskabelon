@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
+import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, imageRef, imageSrc, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
 import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, ICONS, STAMP_SETS, PATTERNS } from "./themes.js";
 import { sheets } from "./sheets.js";
 
@@ -108,9 +108,50 @@ function validate(s) {
     case 4: return need(f.hotelName.trim(), `Udfyld “${t.stay}”.`) || need(f.letter.trim().length > 20, "Skriv et brev til modtageren.") ||
       need(f.sights.every((s) => s.trim()), `Skriv ${t.highlights.toLowerCase()} til stemplerne.`) ||
       need(f.letter.length <= 600, "Brevet må højst være 600 tegn, så QR-koden kan scannes.");
-    case 5: return need(photo, `Tilføj et ${t.portrait} af modtageren.`) ||
-      need([...f.hotelImages, ...f.cityImages].every((u) => !u.trim() || safeUrl(u.trim())), "Billedlinks skal starte med https://");
+    case 5: return need(!uploading.size, "Vent et øjeblik, til billederne er uploadet.") || need(photo, `Tilføj et ${t.portrait} af modtageren.`);
     default: return "";
+  }
+}
+
+/* ---------- Upload af billeder til afsløringen ---------- */
+const uploading = new Map(); // "felt.plads" -> lokal forhåndsvisning
+let uploadErr = "";
+
+function gallery(k, label, help) {
+  const slots = f[k].map((v, i) => {
+    const key = `${k}.${i}`;
+    if (uploading.has(key)) return `<div class="up-slot busy"><img src="${uploading.get(key)}" alt=""><span>Uploader…</span></div>`;
+    const src = v.trim() ? imageSrc(imageRef(v), CONFIG.imageBase) : "";
+    if (src) return `<div class="up-slot"><img src="${esc(src)}" alt="" referrerpolicy="no-referrer"><button type="button" class="up-del" data-up-del="${key}" aria-label="Fjern billede">✕</button></div>`;
+    return `<button type="button" class="up-slot empty" data-up-add="${key}"><span>+ Tilføj billede</span></button>`;
+  }).join("");
+  return `<div class="field"><label>${label}</label><div class="up-grid">${slots}</div>
+    <div class="help">${help} Billeder fra telefonen eller computeren. De gøres mindre automatisk.</div></div>`;
+}
+
+async function toJpegBlob(file) {
+  for (const [max, q] of [[1600, 0.82], [1280, 0.75], [1000, 0.7]]) {
+    const url = await downscale(file, max, q);
+    const blob = await (await fetch(url)).blob();
+    if (blob.size <= 950 * 1024) return { blob, url };
+  }
+  throw new Error("Billedet er for stort.");
+}
+
+async function uploadImage(key, file) {
+  const [k, i] = key.split(".");
+  uploadErr = "";
+  try {
+    const { blob, url } = await toJpegBlob(file);
+    uploading.set(key, url); render();
+    const r = await fetch(`${CONFIG.supabaseFunctions}/upload-image`, { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.id) throw new Error(data.reason === "rate" ? "Du har uploadet mange billeder på kort tid. Vent lidt, og prøv igen." : "Billedet kunne ikke uploades. Prøv igen.");
+    f[k][Number(i)] = data.id; save();
+  } catch (e) {
+    uploadErr = e.message || "Billedet kunne ikke uploades. Prøv igen.";
+  } finally {
+    uploading.delete(key); render();
   }
 }
 
@@ -165,8 +206,8 @@ function stepHtml() {
         </div>
         <input type="file" accept="image/*" id="photoInput" hidden>
       </div>
-      ${field(`Billeder af ${t.g.stayDef} (valgfri, links)`, [0, 1, 2].map((i) => input(`hotelImages.${i}`, { ph: "https://…/billede.jpg", style: "margin-bottom:8px" })).join(""), "Indsæt links til billeder fra fx en hjemmeside eller en fri billedbank. Højreklik på et billede og vælg “Kopiér billedadresse”.")}
-      ${field(`Billeder af ${t.g.toDef} (valgfri, links)`, [0, 1, 2].map((i) => input(`cityImages.${i}`, { ph: "https://…/billede.jpg", style: "margin-bottom:8px" })).join(""))}
+      ${gallery("hotelImages", `Billeder af ${t.g.stayDef} (valgfri)`, `Vises ved afsløringen sammen med navnet på ${t.g.stayDef}.`)}
+      ${gallery("cityImages", `Billeder af ${t.g.toDef} (valgfri)`, "Giv modtageren et indtryk af det, der venter. Billederne vises først, når hemmeligheden er gættet.")}
       ${field("Foto-opgaven under check-in", input("photoTask"), `Modtageren tager et foto under check-in. Det kommer med på ${t.g.cardDef} og bliver på telefonen.`)}`;
     case 6: {
       const sp = spoilers();
@@ -193,7 +234,7 @@ function stepHtml() {
         ${row(t.home, `${longDate(f.homeDate)} kl. ${esc(f.homeTime)}`)}
         ${row("Godkendte svar", esc([f.destCity, ...f.passwords].join(", ")))}
         ${row(t.stay, esc(f.hotelName))}
-        ${row("Billedlinks", String(imgs))}
+        ${row("Billeder", String(imgs))}
       </tbody></table>
       <p class="muted" style="margin-top:18px;font-size:.9rem">Bagefter får du printfilen og linket til check-in med det samme. Brug samme browser hele vejen.</p>`;
     }
@@ -210,7 +251,7 @@ function render() {
   $("#cancelNote").hidden = !(cancelled && step === 0);
   const last = step === s.length - 1;
   $("#panel").innerHTML = (CONFIG.testMode ? `<div class="notice warn" style="margin-bottom:18px">Testtilstand: du kan springe alle felter over. Tomme felter fyldes med eksempler, når gaven laves.</div>` : "") + stepHtml() + `
-    <div class="err" id="err">${esc(error)}</div>
+    <div class="err" id="err">${esc(error || (step === 5 ? uploadErr : ""))}</div>
     <div class="wiz-nav">
       ${step > 0 ? `<button type="button" class="btn btn-ghost" id="back">Tilbage</button>` : "<span></span>"}
       ${last ? `<button type="button" class="btn btn-primary" id="pay">${CONFIG.paymentLink && !CONFIG.skipPayment ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven (testtilstand)`}</button>`
@@ -257,6 +298,13 @@ function bind() {
       render();
     };
   }
+  panel.querySelectorAll("[data-up-add]").forEach((b) => (b.onclick = () => {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = () => inp.files?.[0] && uploadImage(b.dataset.upAdd, inp.files[0]);
+    inp.click();
+  }));
+  panel.querySelectorAll("[data-up-del]").forEach((b) => (b.onclick = () => { const [k, i] = b.dataset.upDel.split("."); f[k][Number(i)] = ""; save(); render(); }));
   $("#back") && ($("#back").onclick = () => { error = ""; step--; render(); });
   $("#next") && ($("#next").onclick = next);
   $("#pay") && ($("#pay").onclick = pay);
@@ -355,7 +403,7 @@ function previewData() {
     dc: e.destCode.toUpperCase(), dy: e.destCity.trim(), hn: e.hotelName.trim(), hd: e.hotelDesc.trim(), l: e.letter.trim(),
     p: e.packing.split("\n").map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean),
     s: e.sights.map((x) => x.trim()),
-    hi: e.hotelImages.map((u) => safeUrl(u.trim())).filter(Boolean), ci: e.cityImages.map((u) => safeUrl(u.trim())).filter(Boolean),
+    hi: e.hotelImages.map(imageRef).filter(Boolean), ci: e.cityImages.map(imageRef).filter(Boolean),
   };
   return { t, g, reveal };
 }

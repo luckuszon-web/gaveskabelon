@@ -81,6 +81,8 @@ export async function packGift(pub, reveal, passwords) {
   return toAlnum(out);
 }
 
+// VIGTIGT: Gaver, der allerede er printet, skal altid kunne åbnes. Ændr aldrig det eksisterende format.
+// Nye felter tilføjes til sidst og skal være valgfrie. tests/gamle-gaver.js tjekker det ved hver ændring.
 export async function unpackGift(str) {
   const b = fromAlnum(decodeURIComponent(str));
   if (b[0] !== 2) throw new Error("Ukendt format");
@@ -135,6 +137,11 @@ export function esc(s) {
 export function safeUrl(u) {
   try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; }
 }
+
+// Billeder i gaven er enten et id fra upload (nyt) eller et link (gamle gaver).
+export const IMAGE_ID_RE = /^[a-z0-9]{16}$/;
+export const imageRef = (x) => (IMAGE_ID_RE.test(String(x).trim()) ? String(x).trim() : safeUrl(String(x).trim()));
+export const imageSrc = (x, base) => (IMAGE_ID_RE.test(x) ? `${base}/${x}.jpg` : safeUrl(x));
 
 export const DRAFT_KEY = "gave-kladde-v2";
 export const PHOTO_KEY = "gave-pasfoto-v2";
