@@ -196,7 +196,7 @@ function render() {
     <div class="err" id="err">${esc(error)}</div>
     <div class="wiz-nav">
       ${step > 0 ? `<button type="button" class="btn btn-ghost" id="back">Tilbage</button>` : "<span></span>"}
-      ${last ? `<button type="button" class="btn btn-primary" id="pay" ${confirmed.photo && confirmed.hints ? "" : "disabled"}>${CONFIG.paymentLink ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven (testtilstand)`}</button>`
+      ${last ? `<button type="button" class="btn btn-primary" id="pay" ${confirmed.photo && confirmed.hints ? "" : "disabled"}>${CONFIG.paymentLink && !CONFIG.skipPayment ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven (testtilstand)`}</button>`
         : `<button type="button" class="btn btn-primary" id="next">Næste</button>`}
     </div>`;
   bind();
@@ -268,7 +268,7 @@ function pay() {
   }
   save();
   localStorage.removeItem(RESULT_KEY);
-  if (CONFIG.paymentLink) location.href = CONFIG.paymentLink;
+  if (CONFIG.paymentLink && !CONFIG.skipPayment) location.href = CONFIG.paymentLink;
   else location.href = "gave.html?test=1";
 }
 

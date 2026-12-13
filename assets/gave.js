@@ -170,7 +170,7 @@ async function main() {
   const paidNow = params.get("betalt") || params.get("test");
   if (!result) {
     if (!f) return fail("Ingen gave fundet", "Vi kan ikke finde din formular i denne browser. Udfyld den igen, og brug samme browser hele vejen gennem betalingen.");
-    if (CONFIG.paymentLink && !params.get("betalt")) return fail("Afventer betaling", "Gaven bliver genereret, når betalingen er gennemført.");
+    if (CONFIG.paymentLink && !CONFIG.skipPayment && !params.get("betalt")) return fail("Afventer betaling", "Gaven bliver genereret, når betalingen er gennemført.");
     if (!paidNow) return fail("Afventer betaling", "Gaven bliver genereret, når betalingen er gennemført.");
     result = await build(f);
     localStorage.setItem(RESULT_KEY, JSON.stringify(result));
@@ -187,7 +187,7 @@ async function main() {
   const qr = await qrFor(result.url);
 
   $("#app").innerHTML = `
-    ${CONFIG.paymentLink ? "" : `<div class="notice warn">Testtilstand: betaling er ikke sat op endnu, så gaven er genereret uden betaling.</div>`}
+    ${CONFIG.paymentLink && !CONFIG.skipPayment ? "" : `<div class="notice warn">Testtilstand: betaling er slået fra, så gaven er genereret uden betaling.</div>`}
     <div class="eyebrow">Tak for din bestilling</div>
     <h1 style="font-size:2.6rem">Gaven til ${esc(g.recipient)} er klar</h1>
     <p class="muted">Afgang ${longDate(g.outDate)} kl. ${esc(g.outTime)} fra ${esc(g.fromCity)}. Gaven er gemt i denne browser. Print den nu, eller gem den som PDF.</p>
