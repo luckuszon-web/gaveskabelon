@@ -4,6 +4,8 @@ Statisk side, der sælger en digital gaveindpakning til oplevelsesgaver: printba
 der fører til en online check-in med gåder, som afslører gaven til sidst. 149 kr. Skabeloner: fly, oplevelse, spa.
 Sælges på en underside af nexter.dk. GitHub Pages serverer branchen `claude/lucid-mayer-i0r46m`.
 
+Følg også Nexters fælles erfaringer: luckuszon-web/nexter, filen `_erfaringer/ERFARINGER.md`.
+
 ## Arbejdsform (ejerens ønsker)
 - Svar på dansk, kort og handlingsorienteret. Ingen bindestreg eller tankestreg mellem sætninger, brug komma.
 - Byg, test og push selv. Spørg kun ved beslutninger, der reelt er ejerens (pris, jura, løfter til kunder).
