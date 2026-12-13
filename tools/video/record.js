@@ -2,7 +2,9 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const V = process.env.OUT || __dirname, APP = 'http://localhost:3200', ST = 'http://localhost:3400';
 const IMG = (id) => `${ST}/${id}.jpg`;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Optages i slowmotion (alt på siden kører S gange langsommere) og speedes op bagefter. Det giver jævn video.
+const S = 3;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
 
 (async () => {
   const b = await chromium.launch();
@@ -35,34 +37,43 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     r.fulfill({ response: res, body });
   });
   // Check-in-siden venter 1,4 s på hvert trin. I videoen halveres ventetiderne.
-  await ctx.addInitScript(() => {
-    if (location.port !== '3200') return;
-    const st = window.setTimeout;
-    window.setTimeout = function (fn, ms, ...r) { return st.call(window, fn, ms >= 800 ? ms * 0.55 : ms, ...r); };
-  });
+  await ctx.addInitScript((S) => {
+    const st = window.setTimeout, si = window.setInterval, raf = window.requestAnimationFrame.bind(window);
+    const pn = performance.now.bind(performance), t0 = pn();
+    performance.now = () => t0 + (pn() - t0) / S;
+    window.requestAnimationFrame = (cb) => raf((ts) => cb(t0 + (ts - t0) / S));
+    // Check-in-siden: ventetider over 0,8 s forkortes lidt i videoen
+    const k = (ms) => (location.port === '3200' && ms >= 800 ? 0.7 : 1);
+    window.setTimeout = function (fn, ms = 0, ...r) { return st.call(window, fn, ms * k(ms) * S, ...r); };
+    window.setInterval = function (fn, ms = 0, ...r) { return si.call(window, fn, ms * S, ...r); };
+  }, S);
   const p = await ctx.newPage(); p.on('console', m => m.type()!=='log' && console.log('con', m.text())); p.on('pageerror', e => console.log('err', e.message));
   await p.goto(ST + '/stage.html'); await p.evaluate(() => document.fonts.ready);
   await p.evaluate((u) => (document.getElementById('ci').src = u), url);
-  const fr = p.frameLocator('#ci');
+  p.setDefaultTimeout(120000); const fr = p.frameLocator('#ci');
   await fr.locator('#in').waitFor();
   const frame = p.frames().find((f) => f.url().startsWith(APP));
   await frame.evaluate(() => document.fonts.ready);
   await sleep(600);
 
   const cdp = await ctx.newCDPSession(p);
+  await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / S });
+  const FD = V + '/frames'; fs.rmSync(FD, { recursive: true, force: true }); fs.mkdirSync(FD);
   const frames = [];
   cdp.on('Page.screencastFrame', async (e) => {
-    frames.push({ t: e.metadata.timestamp, d: e.data });
+    const name = `f${String(frames.length).padStart(5, '0')}.jpg`;
+    fs.writeFileSync(`${FD}/${name}`, Buffer.from(e.data, 'base64'));
+    frames.push({ t: e.metadata.timestamp, name });
     try { await cdp.send('Page.screencastFrameAck', { sessionId: e.sessionId }); } catch {}
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
-  const T0 = Date.now(); const mark = (n) => console.log(((Date.now() - T0) / 1000).toFixed(1), n);
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
+  const T0 = Date.now(); const marks = {}; const mark = (n) => { marks[n] = (Date.now() - T0) / 1000 / S; console.log(marks[n].toFixed(2), n); };
 
   const tap = async (loc) => {
     const bb = await loc.boundingBox();
     await p.evaluate(([x, y]) => tap(x, y), [bb.x + bb.width / 2, bb.y + bb.height / 2]);
     await sleep(180); await loc.evaluate((el) => (el.matches('input,textarea') ? el.focus() : el.click())); };
-  const type = async (txt) => { const i = fr.locator('#in'); await tap(i); await i.pressSequentially(txt, { delay: 85 }); await sleep(250); };
+  const type = async (txt) => { const i = fr.locator('#in'); await tap(i); await i.pressSequentially(txt, { delay: 85 * S }); await sleep(250); };
 
   // Scene 1: fotoet
   mark('foto');
@@ -111,15 +122,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(2600);
   // Rul roligt ned gennem afsløringen med billederne
   await p.evaluate(() => cap('Billeder, brev og pakkeliste', 'Hele oplevelsen<br>på telefonen'));
-  await frame.evaluate(async () => {
+  const info = await frame.evaluate(() => {
     document.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
-    await Promise.race([Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))), new Promise((r) => setTimeout(r, 1500))]);
     const stops = [...document.querySelectorAll('.gallery')].map((g) => g.getBoundingClientRect().top + scrollY - 120);
-    const target = Math.min(stops[stops.length - 1] || 1600, document.documentElement.scrollHeight - innerHeight);
-    const go = (to, ms) => new Promise((res) => { const from = scrollY, t0 = performance.now(); const f = (n) => { const k = Math.min(1, (n - t0) / ms); const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; scrollTo(0, from + (to - from) * e); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
-    await go(stops[0] ?? target / 2, 2200); await new Promise((r) => setTimeout(r, 1300));
-    await go(target, 2000); await new Promise((r) => setTimeout(r, 1300));
+    const max = document.documentElement.scrollHeight - innerHeight;
+    return { first: Math.min(stops[0] ?? max / 2, max), last: Math.min(stops[stops.length - 1] ?? max, max) };
   });
+  await sleep(500);
+  // Rulningen styres herfra i små skridt (jævn i den færdige video)
+  const scrollTo = async (from, to, ms) => {
+    const steps = Math.round((ms / 1000) * 30);
+    for (let i = 1; i <= steps; i++) {
+      const k = i / steps, e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      await frame.evaluate((y) => scrollTo(0, y), from + (to - from) * e);
+      await new Promise((r) => setTimeout(r, (ms * S) / steps));
+    }
+  };
+  await scrollTo(0, info.first, 2200); await sleep(1300);
+  await scrollTo(info.first, info.last, 2000); await sleep(1300);
   // Slutkort
   mark('slut');
   await p.evaluate(() => end());
@@ -129,16 +149,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(300);
 
   // Gem frames med varighed
-  const dir = V + '/frames'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+  const dir = FD;
   let list = '';
   frames.forEach((f, i) => {
-    const name = `f${String(i).padStart(5, '0')}.jpg`;
-    fs.writeFileSync(`${dir}/${name}`, Buffer.from(f.d, 'base64'));
-    const dur = i < frames.length - 1 ? frames[i + 1].t - f.t : 0.5;
-    list += `file '${name}'\nduration ${dur.toFixed(4)}\n`;
+    const dur = (i < frames.length - 1 ? frames[i + 1].t - f.t : 0.5) / S;
+    list += `file '${f.name}'\nduration ${dur.toFixed(5)}\n`;
   });
   list += `file 'f${String(frames.length - 1).padStart(5, '0')}.jpg'\n`;
   fs.writeFileSync(`${dir}/list.txt`, list);
-  console.log('frames', frames.length, 'sek', (frames[frames.length - 1].t - frames[0].t).toFixed(1));
+  fs.writeFileSync(`${dir}/marks.json`, JSON.stringify(marks));
+  console.log('frames', frames.length, 'sek', ((frames[frames.length - 1].t - frames[0].t) / S).toFixed(1));
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
