@@ -10,3 +10,7 @@ next-env.d.ts
 # Testskærmbilleder
 /*.png
 /rev/
+
+# Produktvideo: genereres lokalt
+/tools/video/www/
+/video/
