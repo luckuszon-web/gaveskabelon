@@ -103,3 +103,10 @@
   85% { opacity: 1; }
   100% { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: 0; }
 }
+.stampguide .sg-ic { font-style: normal; width: 26px; height: 26px; display: grid; place-items: center; color: var(--t-accent); flex: none; font-size: 1.1rem; }
+.stampguide .sg-ic svg { width: 24px; height: 24px; }
+.stampguide .sg-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--t-accent); }
+.stampguide div { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 10px; }
+.stampguide b { min-width: 0; text-align: left; }
+.stampguide .sg-ic, .stampguide .sg-img { justify-self: start; }
+.stampguide span { grid-column: 1 / -1; overflow-wrap: break-word; hyphens: auto; font-size: .92rem; line-height: 1.35; }

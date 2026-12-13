@@ -149,6 +149,7 @@ export const imageSrc = (x, base) => (IMAGE_ID_RE.test(x) ? `${base}/${x}.jpg` :
 
 export const DRAFT_KEY = "gave-kladde-v2";
 export const PHOTO_KEY = "gave-pasfoto-v2";
+export const STAMP_KEY = "gave-stempelfotos-v1"; // runde stempelfotos som data-URL til print og preview
 export const RESULT_KEY = "gave-resultat-v2";
 
 // Numre dannes automatisk ud fra navne og dato, så kunden ikke skal tænke på dem.

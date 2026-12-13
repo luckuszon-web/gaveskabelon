@@ -1,7 +1,8 @@
 import { CONFIG } from "./config.js";
 import { theme, applyColors, designed, cleanDesign } from "./themes.js";
 import { sheets } from "./sheets.js";
-import { imageRef, extrasOf, IMAGE_ID_RE, giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
+import { cleanStamp } from "./motifs.js";
+import { imageRef, extrasOf, IMAGE_ID_RE, giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY, STAMP_KEY, imageSrc } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -37,6 +38,8 @@ async function build(f) {
     hi: f.hotelImages.map(imageRef).filter(Boolean),
     ci: f.cityImages.map(imageRef).filter(Boolean),
   };
+  const st = (f.stampArt || []).map(cleanStamp);
+  if (st.some(Boolean)) reveal.st = st;
   if (f.revealHead) reveal.e = Number(f.revealHead);
   if (f.revealFx) reveal.fx = Number(f.revealFx);
   const payload = await packGift(pub, reveal, [f.destCity, ...f.passwords]);
@@ -71,7 +74,7 @@ async function main() {
       // Spørg Supabase, som spørger Stripe, om betalingen er gennemført, og registrér gaven.
       $("#app").innerHTML = `<div class="panel"><p class="muted">Bekræfter betalingen…</p></div>`;
       let r;
-      try { r = await callFunction(CONFIG.supabaseFunctions, "verify-payment", { session_id: params.get("betalt"), gift_hash: await giftHash(result.url), image_ids: [...f.hotelImages, ...f.cityImages].filter((x) => IMAGE_ID_RE.test(x)) }); }
+      try { r = await callFunction(CONFIG.supabaseFunctions, "verify-payment", { session_id: params.get("betalt"), gift_hash: await giftHash(result.url), image_ids: [...f.hotelImages, ...f.cityImages, ...(f.stampArt || []).map((x) => cleanStamp(x).slice(2))].filter((x) => IMAGE_ID_RE.test(x)) }); }
       catch { return fail("Ingen forbindelse", "Vi kunne ikke bekræfte betalingen. Tjek internetforbindelsen, og genindlæs siden. Du bliver ikke trukket igen."); }
       if (!r.ok) return fail(...verifyError(r.reason));
     }
@@ -87,6 +90,7 @@ async function main() {
     fromCode: f.fromCode.toUpperCase(), fromCity: f.fromCity.trim(), outDate: f.outDate, outTime: f.outTime,
     homeDate: f.homeDate, homeTime: f.homeTime, seat: n.seat, issued: result.issued,
     template: f.template || "fly", ...extrasOf(f),
+    stampArt: (f.stampArt || []).map(cleanStamp), stampImgs: stampImages(f),
   };
   const t = designed(theme(g.template), f.design);
   applyColors(t);
@@ -137,7 +141,7 @@ async function main() {
   $("#copy").onclick = async () => { await navigator.clipboard.writeText(result.url); $("#copy").textContent = "Kopieret"; };
   $("#reset").onclick = () => {
     if (!confirm("Slet denne gave fra browseren og start en ny?")) return;
-    [DRAFT_KEY, PHOTO_KEY, RESULT_KEY].forEach((k) => localStorage.removeItem(k));
+    [DRAFT_KEY, PHOTO_KEY, RESULT_KEY, STAMP_KEY].forEach((k) => localStorage.removeItem(k));
     location.href = "lav.html";
   };
 }
@@ -189,4 +193,14 @@ function verifyError(reason) {
     case "unknown_session": case "wrong_product": case "bad_input": return ["Betalingen blev ikke fundet", "Vi kan ikke finde en betaling, der passer til dette link. Kontakt os, hvis du har betalt."];
     default: return ["Noget gik galt", "Vi kunne ikke bekræfte betalingen lige nu. Genindlæs siden om lidt. Du bliver ikke trukket igen."];
   }
+}
+
+// Stempelfotos: brug den lokale kopi (hurtigst og sikrest til PDF), ellers billedet fra lageret.
+function stampImages(f) {
+  let local = [];
+  try { local = JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch {}
+  return (f.stampArt || []).map((x, i) => {
+    const v = cleanStamp(x);
+    return v.startsWith("i:") ? local[i] || imageSrc(v.slice(2), CONFIG.imageBase) : "";
+  });
 }

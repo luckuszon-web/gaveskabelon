@@ -1,5 +1,6 @@
 import { theme, applyColors, designed } from "./themes.js";
 import { CONFIG } from "./config.js";
+import { motifSvg, cleanStamp } from "./motifs.js";
 import { imageSrc, giftHash, callFunction, DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -155,7 +156,7 @@ function view() {
       </div>
       ${r.ci.length ? `<div class="ci-card"><h2>${esc(r.dy)}</h2>${gallery(r.ci, r.dy)}</div>` : ""}
       <div class="ci-card"><h2>${esc(t.stampGuide)}</h2><p>Nu kan du se, hvad de fire stempler står for.</p>
-        <div class="stampguide">${r.s.map((s, i) => `<div><b>${ROMAN[i]}</b><span>${i === 0 ? t.icon : t.stampSyms[i - 1]} ${esc(s)}</span></div>`).join("")}</div></div>
+        <div class="stampguide">${r.s.map((s, i) => `<div><b>${ROMAN[i]}</b>${stampArt(i)}<span>${esc(s)}</span></div>`).join("")}</div></div>
       ${r.p.length ? `<div class="ci-card"><h2>Pakkeliste</h2><ul class="packing">${r.p.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : ""}`;
     }
   }
@@ -382,4 +383,12 @@ function celebrate(kind) {
   }
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 5000);
+}
+
+// Stemplets motiv i stempelguiden: uploadet foto, valgt stregtegning eller skabelonens symbol.
+function stampArt(i) {
+  const v = cleanStamp(reveal?.st?.[i]);
+  if (v.startsWith("i:")) return `<img class="sg-img" src="${esc(imageSrc(v.slice(2), CONFIG.imageBase))}" alt="" referrerpolicy="no-referrer">`;
+  if (v.startsWith("m:")) return `<i class="sg-ic">${motifSvg(v.slice(2))}</i>`;
+  return `<i class="sg-ic">${esc(i === 0 ? t.icon : t.stampSyms[i - 1])}</i>`;
 }

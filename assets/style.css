@@ -342,3 +342,33 @@ body.lb-open { overflow: hidden; }
 .pv-link:hover { text-decoration: underline; }
 .hv-note { text-align: center; font-size: .78rem; color: var(--muted); margin: 10px auto 0; max-width: 34em; }
 .form-sub { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; margin: 26px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+/* Stempler I–IV: motiv eller rundt foto */
+.st-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.st-row { display: flex; gap: 10px; align-items: center; }
+.st-row input { flex: 1; min-width: 0; }
+.st-face { position: relative; flex: none; width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--terra); outline: 1px solid var(--terra); outline-offset: -5px; background: #fff; color: var(--terra); display: grid; place-items: center; cursor: pointer; padding: 0; overflow: visible; }
+.st-face:hover, .st-face.open { box-shadow: 0 0 0 4px color-mix(in srgb, var(--terra) 18%, transparent); }
+.st-face svg { width: 24px; height: 24px; }
+.st-face img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; object-fit: cover; }
+.st-face em { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.6); border-radius: 50%; font-style: normal; }
+.st-face b { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: var(--terra); color: #fff; font: 700 .62rem/1 var(--serif); padding: 2px 6px; border-radius: 6px; }
+.st-sym { font-size: 1.2rem; line-height: 1; }
+.st-pick { margin-top: 14px; padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
+.st-pick-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: .9rem; }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-bottom: 12px; }
+.st-m { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: var(--ink); font: inherit; }
+.st-m svg { width: 26px; height: 26px; }
+.st-m small { font-size: .68rem; color: var(--muted); }
+.st-m:hover { border-color: #c9c2b2; }
+.st-m.on { border-color: var(--terra); color: var(--terra); box-shadow: 0 0 0 3px color-mix(in srgb, var(--terra) 18%, transparent); }
+.st-up { padding: 9px 18px; font-size: .9rem; }
+@media (max-width: 560px) { .st-rows { grid-template-columns: 1fr; } }
+
+/* Scroll-hint i check-in-telefonen */
+.pv-phone { position: relative; }
+.pv-scroll { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 7px 14px; white-space: nowrap; font: 600 .74rem var(--sans); color: #fff; background: rgba(20, 28, 45, .9); border-radius: 999px; box-shadow: 0 6px 16px rgba(0, 0, 0, .25); pointer-events: none; transition: opacity .3s; }
+.pv-scroll span { display: inline-block; animation: pv-bob 1.4s ease-in-out infinite; }
+.pv-phone.scrolled .pv-scroll { opacity: 0; }
+@keyframes pv-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@media (max-width: 1100px) { body:not(.pv-show) .pv-scroll { display: none; } }

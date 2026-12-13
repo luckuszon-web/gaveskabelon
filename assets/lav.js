@@ -1,8 +1,9 @@
 import { CONFIG } from "./config.js";
-import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, imageRef, imageSrc, DRAFT_KEY, PHOTO_KEY, RESULT_KEY } from "./core.js";
+import { DEFAULT_PHOTO_TASK, derivedNumbers, normalize, longDate, esc, safeUrl, imageRef, imageSrc, DRAFT_KEY, PHOTO_KEY, RESULT_KEY, STAMP_KEY } from "./core.js";
 import { THEMES, theme, applyColors, designed, cleanDesign, PALETTES, FONTS, PATTERNS, EFFECTS } from "./themes.js";
 import { sheets, guilloche } from "./sheets.js";
 import { withExamples, previewModel, SILHOUETTE } from "./examples.js";
+import { MOTIFS, MOTIF_SETS, motifSvg, cleanStamp } from "./motifs.js";
 
 function initial() {
   return {
@@ -16,13 +17,14 @@ function initial() {
     hotelImages: ["", "", ""], cityImages: ["", "", ""],
     photoTask: DEFAULT_PHOTO_TASK,
     design: [0, 0, 0, 0, 0],
-    ticketClass: 0, ticketNote: "", passBack: "", revealHead: 0, revealFx: 0,
+    ticketClass: 0, ticketNote: "", passBack: "", revealHead: 0, revealFx: 0, stampArt: ["", "", "", ""],
   };
 }
 
 let f = initial();
 let photo = "";
 let step = 0;
+let stampImgs = [], openStamp = -1; // runde stempelfotos (data-URL) og hvilket stempel, der vælges motiv til
 let error = "";
 const confirmed = { photo: false, hints: false };
 
@@ -30,6 +32,7 @@ try {
   const d = localStorage.getItem(DRAFT_KEY);
   if (d) f = { ...initial(), ...JSON.parse(d) };
   photo = localStorage.getItem(PHOTO_KEY) || "";
+  stampImgs = JSON.parse(localStorage.getItem(STAMP_KEY) || "[]");
 } catch {}
 const qs = new URLSearchParams(location.search);
 const cancelled = qs.has("annulleret");
@@ -157,6 +160,69 @@ function gallery(k, label, help) {
     <div class="help">${help} Billeder fra telefonen eller computeren. De gøres mindre automatisk.</div></div>`;
 }
 
+// De fire højdepunkter er stempler i passet: navnet afsløres efter check-in, motivet kan vælges eller uploades.
+const ROMAN = ["I", "II", "III", "IV"];
+function stampFace(i, t) {
+  const v = cleanStamp(f.stampArt?.[i]);
+  const busy = uploading.get(`stampArt.${i}`);
+  if (busy || v.startsWith("i:")) return `<img src="${esc(busy || stampImgs[i] || imageSrc(v.slice(2), CONFIG.imageBase))}" alt="" referrerpolicy="no-referrer">${busy ? `<em>…</em>` : ""}`;
+  if (v.startsWith("m:")) return motifSvg(v.slice(2));
+  return `<span class="st-sym">${esc(i === 0 ? t.icon : t.stampSyms[i - 1])}</span>`;
+}
+function stampField(t) {
+  const set = MOTIF_SETS[f.template] || MOTIF_SETS.fly;
+  const cur = openStamp >= 0 ? cleanStamp(f.stampArt[openStamp]) : "";
+  const picker = openStamp < 0 ? "" : `
+    <div class="st-pick">
+      <div class="st-pick-h"><b>Stempel ${ROMAN[openStamp]}: vælg motiv</b><button type="button" class="pv-link" data-st-close>Luk</button></div>
+      <div class="st-grid">
+        <button type="button" class="st-m${cur === "" ? " on" : ""}" data-st-set=""><span class="st-sym">${esc(openStamp === 0 ? t.icon : t.stampSyms[openStamp - 1])}</span><small>Standard</small></button>
+        ${set.map((id) => `<button type="button" class="st-m${cur === `m:${id}` ? " on" : ""}" data-st-set="m:${id}">${motifSvg(id)}<small>${MOTIFS[id][0]}</small></button>`).join("")}
+      </div>
+      <button type="button" class="btn btn-ghost st-up" data-st-up="${openStamp}">${cur.startsWith("i:") ? "Skift foto" : "Upload dit eget foto"}</button>
+      <span class="help" style="display:inline-block;margin-left:10px">Fotoet beskæres rundt automatisk.</span>
+    </div>`;
+  return `<div class="field"><label>${t.highlights} (stempler I–IV)</label>
+    <div class="st-rows">${[0, 1, 2, 3].map((i) => `
+      <div class="st-row"><button type="button" class="st-face${openStamp === i ? " open" : ""}" data-st-open="${i}" title="Vælg motiv til stempel ${ROMAN[i]}" aria-label="Vælg motiv til stempel ${ROMAN[i]}">${stampFace(i, t)}<b>${ROMAN[i]}</b></button>
+      ${input(`sights.${i}`, { ph: t.highlightsPh[i] })}</div>`).join("")}</div>
+    ${picker}
+    <div class="help">Tryk på et stempel for at vælge en tegning eller uploade et foto. Navnene afsløres først efter check-in, men motiverne kan ses i passet fra start, så vælg nogen, der ikke afslører for meget.</div></div>`;
+}
+
+// Beskær et foto til et kvadrat (vises rundt i stemplet).
+async function squareJpeg(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const side = Math.min(img.width, img.height), out = Math.min(700, side);
+    const c = document.createElement("canvas");
+    c.width = c.height = out;
+    c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out);
+    const data = c.toDataURL("image/jpeg", 0.85);
+    return { blob: await (await fetch(data)).blob(), url: data };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function uploadStamp(i, file) {
+  const key = `stampArt.${i}`;
+  uploadErr = "";
+  try {
+    const { blob, url } = await squareJpeg(file);
+    uploading.set(key, url); render();
+    const r = await fetch(`${CONFIG.supabaseFunctions}/upload-image`, { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.id) throw new Error(data.reason === "rate" ? "Du har uploadet mange billeder på kort tid. Vent lidt, og prøv igen." : "Fotoet kunne ikke uploades. Prøv igen.");
+    f.stampArt[i] = `i:${data.id}`;
+    stampImgs[i] = url;
+    try { localStorage.setItem(STAMP_KEY, JSON.stringify(stampImgs)); } catch {}
+    save();
+  } catch (e) {
+    uploadErr = e.message || "Fotoet kunne ikke uploades. Prøv igen.";
+  } finally {
+    uploading.delete(key); render();
+  }
+}
+
 async function toJpegBlob(file) {
   for (const [max, q] of [[1600, 0.82], [1280, 0.75], [1000, 0.7]]) {
     const url = await downscale(file, max, q);
@@ -224,7 +290,7 @@ function stepHtml() {
       <div class="row2">${field(t.stay, input("hotelName", { ph: t.stayPh[0] }))}${field(`Kort om ${t.g.stayDef}`, input("hotelDesc", { ph: t.stayPh[1] }))}</div>
       ${field("Dit brev", `<textarea data-k="letter" maxlength="600" style="min-height:180px" placeholder="Kære ${esc(f.recipient || "…")},">${esc(f.letter)}</textarea>`, "Dine egne ord, højst 600 tegn. Hele gaven gemmes i QR-koden, så kort er bedst.")}
       ${field("Pakkeliste (én ting pr. linje)", `<textarea data-k="packing" placeholder="${esc(t.packingPh).replace(/\n/g, "&#10;")}">${esc(f.packing)}</textarea>`)}
-      ${field(`${t.highlights} (stempler I–IV)`, `<div class="row2">${[0, 1, 2, 3].map((i) => input(`sights.${i}`, { ph: t.highlightsPh[i] })).join("")}</div>`, "Stemplerne viser kun romertal og neutrale symboler. Navnene afsløres efter check-in.")}
+      ${stampField(t)}
       <h3 class="form-sub">Billeder</h3>
       <div class="field"><label>${t.portrait[0].toUpperCase() + t.portrait.slice(1)} af modtageren</label>
         <div class="photo-pick">
@@ -335,6 +401,16 @@ function bind() {
     inp.onchange = () => inp.files?.[0] && uploadImage(b.dataset.upAdd, inp.files[0]);
     inp.click();
   }));
+  const showStamps = () => { pvTab = "pas"; pvSide = "inde"; };
+  panel.querySelectorAll("[data-st-open]").forEach((b) => (b.onclick = () => { const i = Number(b.dataset.stOpen); openStamp = openStamp === i ? -1 : i; showStamps(); render(); }));
+  panel.querySelector("[data-st-close]")?.addEventListener("click", () => { openStamp = -1; render(); });
+  panel.querySelectorAll("[data-st-set]").forEach((b) => (b.onclick = () => { f.stampArt[openStamp] = b.dataset.stSet; save(); showStamps(); render(); }));
+  panel.querySelectorAll("[data-st-up]").forEach((b) => (b.onclick = () => {
+    const i = Number(b.dataset.stUp), inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = () => { if (inp.files?.[0]) { showStamps(); uploadStamp(i, inp.files[0]); } };
+    inp.click();
+  }));
   panel.querySelectorAll("[data-up-del]").forEach((b) => (b.onclick = () => { const [k, i] = b.dataset.upDel.split("."); f[k][Number(i)] = ""; save(); render(); }));
   $("#back") && ($("#back").onclick = () => { error = ""; step--; render(); });
   $("#next") && ($("#next").onclick = next);
@@ -401,7 +477,15 @@ let pvTab = "billet", pvSide = "inde", pvTimer = 0, pvQr = "", lastStepTab = -1,
 
 function previewData() {
   const t = T();
-  return { t, ...previewModel(withExamples(f, t)) };
+  const m = previewModel(withExamples(f, t));
+  m.g.stampImgs = stampSources();
+  return { t, ...m };
+}
+function stampSources() {
+  return (f.stampArt || []).map((x, i) => {
+    const v = cleanStamp(x);
+    return uploading.get(`stampArt.${i}`) || (v.startsWith("i:") ? stampImgs[i] || imageSrc(v.slice(2), CONFIG.imageBase) : "");
+  });
 }
 
 async function placeholderQr() {
@@ -445,8 +529,18 @@ async function sheetHtml(t, g, bw, bh) {
 function ensurePhone(host, id) {
   let ph = document.getElementById(id);
   if (!ph) {
-    host.insertAdjacentHTML("beforeend", `<div class="pv-phone" id="${id}"><iframe src="checkin.html?preview" title="Check-in-siden" tabindex="-1"></iframe></div>`);
+    host.insertAdjacentHTML("beforeend", `<div class="pv-phone" id="${id}"><iframe src="checkin.html?preview" title="Check-in-siden" tabindex="-1"></iframe><div class="pv-scroll" aria-hidden="true">Scroll for at se hele siden <span>↓</span></div></div>`);
     ph = document.getElementById(id);
+    // Hintet forsvinder, når man har scrollet lidt i telefonen, og kommer igen øverst.
+    const fr = ph.querySelector("iframe");
+    fr.addEventListener("load", () => {
+      const w = fr.contentWindow;
+      const upd = () => {
+        const d = w.document.documentElement;
+        ph.classList.toggle("scrolled", w.scrollY > 60 || d.scrollHeight - w.innerHeight - w.scrollY < 40);
+      };
+      w.addEventListener("scroll", upd, { passive: true });
+    });
   }
   return ph;
 }

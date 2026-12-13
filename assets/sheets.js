@@ -1,3 +1,4 @@
+import { motifSvg, cleanStamp } from "./motifs.js";
 // Printarkene (pas og billet). Bruges både af gave-siden og af live-previewet i formularen.
 import { shortDate, longDate, boardingTime, esc } from "./core.js";
 
@@ -92,11 +93,20 @@ export function sheets(g, photo, qrSvg, t) {
     <div class="pp pp-inner">${guilloche(t.pattern, t.colors.foil)}
       <div class="content stamp-page">
         <div class="pp-head"><b>${esc(t.stampTitle)}</b><span>${esc(t.stampSub)}</span></div>
-        <div class="stamps">${STAMPS.map((s, i) => `
-          <div class="stamp${s.rect ? " rect" : ""}" style="color:${i === 0 ? t.colors.main : i === 1 ? t.colors.accent : i === 2 ? t.colors.cover : s.color};left:${s.x}mm;top:${s.y}mm;transform:rotate(${s.rot}deg)">
-            <div class="t">${esc(t.stampWord)}</div><div class="num">${s.num}</div><div class="sym">${i === 0 ? t.icon : (t.stampSyms || [])[i - 1] || s.sym}</div>
+        <div class="stamps">${STAMPS.map((s, i) => {
+          const color = i === 0 ? t.colors.main : i === 1 ? t.colors.accent : i === 2 ? t.colors.cover : s.color;
+          const art = cleanStamp(g.stampArt?.[i]);
+          const pos = `left:${s.x}mm;top:${s.y}mm;transform:rotate(${s.rot}deg)`;
+          const src = art.startsWith("i:") ? g.stampImgs?.[i] : "";
+          if (src) return `
+          <div class="stamp photo" style="color:${color};${pos}"><img src="${esc(src)}" alt="" crossorigin="anonymous" referrerpolicy="no-referrer"><div class="pnum"><span>${s.num}</span></div></div>`;
+          const sym = art.startsWith("m:") ? motifSvg(art.slice(2)) : esc(i === 0 ? t.icon : (t.stampSyms || [])[i - 1] || s.sym);
+          return `
+          <div class="stamp${s.rect ? " rect" : ""}" style="color:${color};${pos}">
+            <div class="t">${esc(t.stampWord)}</div><div class="num">${s.num}</div><div class="sym">${sym}</div>
             <div class="d">${i === 0 ? shortDate(g.outDate) : t.codes ? esc(g.flightNo) : i === 3 ? shortDate(g.homeDate) : i === 2 ? esc(g.homeTime) : esc(g.outTime)}</div>
-          </div>`).join("")}</div>
+          </div>`;
+        }).join("")}</div>
       </div>
     </div>
     <div class="sheet-label">ARK 1 · BAGSIDE</div>
