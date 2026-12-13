@@ -49,7 +49,7 @@
 .pp-head span { font: 7.5pt "Space Mono", monospace; letter-spacing: .12em; color: #7a6a5a; }
 .person { display: grid; grid-template-columns: 48mm 1fr; gap: 8mm; margin-top: 4mm; }
 .person .photo { width: 48mm; height: 62mm; background: #e9e1d2; border: 1px solid #c9a96a; overflow: hidden; }
-.person .photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); }
+.person .photo .photo-img { width: 100%; height: 100%; background-size: cover; background-position: center; }
 .pf { margin-bottom: 5mm; }
 .pf label { display: block; font: 7pt "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a7a68; }
 .pf b { font: 600 14pt "Cormorant Garamond", Georgia, serif; color: var(--t-main); letter-spacing: .04em; }
@@ -91,3 +91,6 @@
 .bpp-stub .qr svg { width: 100%; height: 100%; display: block; }
 .cut { position: absolute; font: 7pt "Space Mono", monospace; color: #9aa3b5; letter-spacing: .1em; }
 .bpp-code.txt { font: 700 17pt "Space Mono", monospace; max-width: 70mm; line-height: 1.15; padding-top: 3mm; }
+
+.print-root.capturing { zoom: 1 !important; }
+.print-root.capturing .sheet { box-shadow: none; }

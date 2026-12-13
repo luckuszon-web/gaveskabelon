@@ -58,7 +58,7 @@ function sheets(g, photo, qrSvg) {
   const issued = longDate(g.issued);
   const mrz1 = pad(`P<${mrzClean(g.flightNo.replace(/\s/g, "").slice(0, 2))}A${mrzClean(g.recipient)}<<${mrzClean(g.giver)}`, 44);
   const mrz2 = pad(`${mrzClean(g.passportNumber)}<${g.outDate.replace(/-/g, "").slice(2)}<${mrzClean(g.fromCode || g.fromCity).slice(0, 3)}<<<${g.homeDate.replace(/-/g, "").slice(2)}`, 44);
-  const img = photo ? `<img src="${photo}" alt="">` : "";
+  const img = photo ? `<div class="photo-img" style="background-image:url('${photo}')"></div>` : "";
   const pf = (l, v, mono) => `<div class="pf"><label>${l}</label><b${mono ? ' class="mono"' : ""}>${esc(v)}</b></div>`;
   const bf = (l, v) => `<div><label>${l}</label><b>${esc(v)}</b></div>`;
   return `
@@ -198,11 +198,15 @@ async function main() {
     ${CONFIG.paymentLink && !CONFIG.skipPayment ? "" : `<div class="notice warn">Testtilstand: betaling er slået fra, så gaven er genereret uden betaling.</div>`}
     <div class="eyebrow">Tak for din bestilling</div>
     <h1 style="font-size:2.6rem">Gaven til ${esc(g.recipient)} er klar</h1>
-    <p class="muted">${esc(t.out)} ${longDate(g.outDate)} kl. ${esc(g.outTime)}. Gaven er gemt i denne browser. Print den nu, eller gem den som PDF.</p>
+    <p class="muted">${esc(t.out)} ${longDate(g.outDate)} kl. ${esc(g.outTime)}. Gaven er gemt i denne browser. Download den som PDF, eller print den direkte.</p>
     <div class="panel" style="margin-top:24px">
       <h3>1. Print ${esc(t.ticket.toLowerCase())} og ${esc(t.pass.toLowerCase())}</h3>
       <p class="muted">Tre A4-sider i liggende format. Print 100 % (faktisk størrelse), dobbeltsidet med “vend på kort kant”. Tag en prøveudskrift på almindeligt papir, og brug derefter tykt papir (160–200 g).</p>
-      <button class="btn btn-primary" id="print">Print / gem som PDF</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="pdf">Download PDF</button>
+        <button class="btn btn-ghost" id="print">Print direkte</button>
+      </div>
+      <p class="muted" id="pdfStatus" style="margin-top:10px;font-size:.88rem" hidden></p>
     </div>
     <div class="panel" style="margin-top:18px">
       <h3>2. Check-in-siden</h3>
@@ -223,7 +227,7 @@ async function main() {
     </div>
     <div class="panel" style="margin-top:18px">
       <h3>Lav en ny gave</h3>
-      <p class="muted">Gaven her bliver slettet fra browseren, når du starter en ny. Print eller gem den som PDF først.</p>
+      <p class="muted">Gaven her bliver slettet fra browseren, når du starter en ny. Download PDF'en først.</p>
       <button class="btn btn-ghost" id="reset">Start en ny gave</button>
     </div>
     <h3 style="margin-top:40px">Forhåndsvisning af printfilen</h3>`;
@@ -231,6 +235,7 @@ async function main() {
   $("#sheets").dataset.modules = qr.modules;
   $("#sheets").dataset.version = qr.version;
   $("#print").onclick = () => print();
+  $("#pdf").onclick = () => downloadPdf(g, t);
   $("#copy").onclick = async () => { await navigator.clipboard.writeText(result.url); $("#copy").textContent = "Kopieret"; };
   $("#reset").onclick = () => {
     if (!confirm("Slet denne gave fra browseren og start en ny?")) return;
@@ -240,3 +245,41 @@ async function main() {
 }
 
 main().catch((e) => fail("Noget gik galt", esc(e.message)));
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) return res();
+    const el = document.createElement("script");
+    el.src = src; el.onload = res; el.onerror = () => rej(new Error("Kunne ikke hente " + src));
+    document.head.appendChild(el);
+  });
+}
+
+async function downloadPdf(g, t) {
+  const btn = $("#pdf"), status = $("#pdfStatus");
+  btn.disabled = true; status.hidden = false;
+  const root = document.querySelector(".print-root");
+  try {
+    status.textContent = "Forbereder PDF…";
+    await Promise.all([loadScript("assets/vendor/jspdf.umd.min.js"), loadScript("assets/vendor/html2canvas-pro.min.js")]);
+    await document.fonts.ready;
+    root.classList.add("capturing");
+    const pages = [...document.querySelectorAll("#sheets .sheet")];
+    const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+    for (let i = 0; i < pages.length; i++) {
+      status.textContent = `Laver side ${i + 1} af ${pages.length}…`;
+      const canvas = await window.html2canvas(pages[i], { scale: 3, backgroundColor: "#ffffff", useCORS: true, logging: false, windowWidth: 1400 });
+      if (i) pdf.addPage("a4", "landscape");
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210, undefined, "FAST");
+    }
+    const name = `${t.ticket}-${g.recipient}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    pdf.save(`${name || "gave"}.pdf`);
+    status.textContent = "PDF'en er gemt. Print den i 100 % (faktisk størrelse).";
+  } catch (e) {
+    console.error(e);
+    status.textContent = "PDF'en kunne ikke laves i denne browser. Brug “Print direkte” og vælg “Gem som PDF”.";
+  } finally {
+    root.classList.remove("capturing");
+    btn.disabled = false;
+  }
+}
