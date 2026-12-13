@@ -60,11 +60,11 @@ export function sheets(g, photo, qrSvg, t) {
   const issued = longDate(g.issued);
   const mrz1 = pad(`P<${mrzClean(g.flightNo.replace(/\s/g, "").slice(0, 2))}A${mrzClean(g.recipient)}<<${mrzClean(g.giver)}`, 44);
   const mrz2 = pad(`${mrzClean(g.passportNumber)}<${g.outDate.replace(/-/g, "").slice(2)}<${mrzClean(g.fromCode || g.fromCity).slice(0, 3)}<<<${g.homeDate.replace(/-/g, "").slice(2)}`, 44);
-  const img = photo ? `<div class="photo-img" style="background-image:url('${photo}')"></div>` : "";
+  const img = photo ? `<div class="photo-img" style="background-image:url(&quot;${photo.replace(/"/g, "%22")}&quot;)"></div>` : "";
   const pf = (l, v, mono) => `<div class="pf"><label>${l}</label><b${mono ? ' class="mono"' : ""}>${esc(v)}</b></div>`;
   const bf = (l, v) => `<div><label>${l}</label><b>${esc(v)}</b></div>`;
   return `
-  <div class="sheet">
+  <div class="sheet" data-label="Ark 1 · forside (yderside af passet)">
     <div class="pp pp-cover"><div class="frame"></div><div class="frame2"></div>
       <p class="back-text">${esc(g.pb || t.passText)}</p>
       <div class="back-small">UDSTEDT ${esc(issued.toUpperCase())}</div>
@@ -74,18 +74,17 @@ export function sheets(g, photo, qrSvg, t) {
       <div class="airline">${esc(g.airline)}</div>${emblem(g)}
       <div class="title">${esc(t.coverTitle)}</div><div class="sub">${esc(t.coverSub)}</div><div class="name">${esc(g.recipient)}</div>
     </div>
-    <div class="sheet-label">ARK 1 · FORSIDE</div>
   </div>
-  <div class="sheet">
+  <div class="sheet" data-label="Ark 1 · bagside (inderside af passet)">
     <div class="pp pp-inner">${guilloche(t.pattern, t.colors.foil)}
       <div class="content">
         <div class="pp-head"><b>${esc(t.coverTitle)}</b><span>${esc(g.airline.toUpperCase())}</span></div>
         <div class="person"><div class="photo">${img}</div><div>
-          ${pf("Navn / Name", g.recipient)}${pf(t.companion, g.giver)}
-          ${g.recipientAge ? pf("Alder / Age", `${g.recipientAge} år`) : ""}
-          ${t.codes ? pf("Pasnummer / Passport no.", g.passportNumber, true) : ""}${pf("Udstedt / Issued", issued)}${pf("Gyldig til / Valid until", longDate(g.homeDate))}
+          ${pf("Navn", g.recipient)}${pf(t.companion, g.giver)}
+          ${g.recipientAge ? pf("Alder", `${g.recipientAge} år`) : ""}
+          ${t.codes ? pf("Pasnr.", g.passportNumber, true) : ""}${pf("Udstedt", issued)}${pf("Gyldig til", longDate(g.homeDate))}
         </div></div>
-        <div class="signature">${esc(g.recipient)}</div><div class="signature-label">Underskrift / Signature</div>
+        <div class="signature">${esc(g.recipient)}</div><div class="signature-label">Underskrift</div>
       </div>
       <div class="ghost">${img}</div><div class="seal">✦</div>
       ${t.codes ? `<div class="mrz">${esc(mrz1)}\n${esc(mrz2)}</div>` : ""}
@@ -109,9 +108,8 @@ export function sheets(g, photo, qrSvg, t) {
         }).join("")}</div>
       </div>
     </div>
-    <div class="sheet-label">ARK 1 · BAGSIDE</div>
   </div>
-  <div class="sheet single">
+  <div class="sheet single" data-label="Ark 2 · billet" data-note="✂ Klip billetten ud langs den stiplede linje">
     <div class="bpp">
       <div class="bpp-main">
         <div class="bpp-head"><span class="a">${esc(g.airline)}</span><span class="t">${g.tc && t.classes ? `${esc(t.classes[g.tc - 1].toUpperCase())} · ` : ""}${esc(t.ticketEn)}</span></div>
@@ -134,8 +132,6 @@ export function sheets(g, photo, qrSvg, t) {
         ${t.codes ? `<div><label>Booking</label><b>${esc(g.bookingNumber)}</b></div>` : `<div><label>${esc(t.holder)}</label><b>${esc(g.recipient.toUpperCase())}</b></div>`}
       </div>
     </div>
-    <div class="cut" style="top:47mm;left:23.5mm">✂ KLIP LANGS DEN STIPLEDE LINJE</div>
-    <div class="sheet-label">ARK 2</div>
   </div>`;
 }
 

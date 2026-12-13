@@ -2,7 +2,7 @@
 export const THEMES = {
   fly: {
     g: { providerDef: "flyselskabet", providerGen: "Flyselskabets", providerYour: "Dit flyselskab", seatDef: "sædet", seatYour: "Dit sæde", passDef: "passet", ticketDef: "boardingpasset", cardDef: "boardingkortet", toDef: "destinationen", stayDef: "hotellet" },
-    companion: "Rejsemakker / Companion", portrait: "pasfoto", portraitDef: "pasfotoet", photoTitle: "Pasfoto", booking: "booking", bookingStep: "Rejse",
+    companion: "Rejsemakker", portrait: "pasfoto", portraitDef: "pasfotoet", photoTitle: "Pasfoto", booking: "booking", bookingStep: "Rejse",
     done: "CHECKET IND", doneShare: "Jeg er checket ind!", details: "Rejsedetaljer",
     footer: ["Rejseinfo", "Bagage<br>Check-in<br>Lufthavne", "Fiktivt flyselskab"],
     id: "fly", name: "Flyrejse", icon: "✈",
@@ -26,7 +26,7 @@ export const THEMES = {
     classes: ["Economy", "Business", "First Class", "Drømmeklasse"],
     stay: "Hotel", stayPh: ["Casa do Rio", "Boutiquehotel i Alfama"],
     highlights: "Fire seværdigheder", highlightsPh: ["Belém-tårnet", "Sporvogn 28", "Alfama", "São Jorge-borgen"],
-    stampTitle: "VISA", stampWord: "ANKOMST", stampSub: "ANKOMST / ARRIVAL", stampGuide: "Stemplerne i dit pas",
+    stampTitle: "VISA", stampWord: "ANKOMST", stampSub: "ANKOMST", stampGuide: "Stemplerne i dit pas",
     hintsPh: ["Byen ligger på syv bakker", "Her blev fado født", "Hjemby for pastel de nata"],
     passwordsPh: "Fx Lisboa, Lisbon", packingPh: "Gode sko\nVarm jakke\nSolbriller",
     infoBoxes: [["Håndbagage", "1 taske, maks. 8 kg"], ["Væsker", "Maks. 100 ml pr. beholder"], ["Gate", "Lukker 20 min. før afgang"]],
@@ -36,7 +36,7 @@ export const THEMES = {
   },
   oplevelse: {
     g: { providerDef: "arrangøren", providerGen: "Arrangørens", providerYour: "Din arrangør", seatDef: "pladsen", seatYour: "Din plads", passDef: "VIP-passet", ticketDef: "billetten", cardDef: "billetten", toDef: "oplevelsen", stayDef: "stedet" },
-    companion: "Ledsager / Companion", portrait: "portræt", portraitDef: "portrættet", photoTitle: "Gæstefoto", booking: "billet", bookingStep: "Bestilling",
+    companion: "Ledsager", portrait: "portræt", portraitDef: "portrættet", photoTitle: "Gæstefoto", booking: "billet", bookingStep: "Bestilling",
     done: "BILLET INDLØST", doneShare: "Min billet er indløst!", details: "Detaljer",
     footer: ["Praktisk", "Garderobe<br>Indgang<br>Adgang", "Fiktiv arrangør"],
     id: "oplevelse", name: "Oplevelse", icon: "★",
@@ -60,7 +60,7 @@ export const THEMES = {
     classes: ["VIP", "Backstage", "Æresgæst", "Forreste række"],
     stay: "Sted", stayPh: ["Den Blå Sal", "Koncertsal i centrum"],
     highlights: "Fire højdepunkter", highlightsPh: ["Middag", "Koncert", "Drinks i baren", "Overnatning"],
-    stampTitle: "ADGANG", stampWord: "ADGANG", stampSub: "ADGANG / ENTRY", stampGuide: "Stemplerne i dit VIP-pas",
+    stampTitle: "ADGANG", stampWord: "ADGANG", stampSub: "ADGANG", stampGuide: "Stemplerne i dit VIP-pas",
     hintsPh: ["Der bliver musik", "Tag pænt tøj på", "Du har lyttet til dem i årevis"],
     passwordsPh: "Fx koncert, middag", packingPh: "Pænt tøj\nØrepropper\nGodt humør",
     infoBoxes: [["Garderobe", "Inkluderet i billetten"], ["Dresscode", "Pænt tøj"], ["Indgang", "Åbner 30 min. før start"]],
@@ -70,7 +70,7 @@ export const THEMES = {
   },
   spa: {
     g: { providerDef: "spa'et", providerGen: "Spa'ets", providerYour: "Dit spa", seatDef: "værelset", seatYour: "Dit værelse", passDef: "wellness-passet", ticketDef: "wellness-billetten", cardDef: "wellness-billetten", toDef: "stedet", stayDef: "overnatningen" },
-    companion: "Ledsager / Companion", portrait: "portræt", portraitDef: "portrættet", photoTitle: "Gæstefoto", booking: "booking", bookingStep: "Booking",
+    companion: "Ledsager", portrait: "portræt", portraitDef: "portrættet", photoTitle: "Gæstefoto", booking: "booking", bookingStep: "Booking",
     done: "CHECKET IND", doneShare: "Jeg er checket ind!", details: "Opholdet",
     footer: ["Opholdet", "Behandlinger<br>Check-in<br>Faciliteter", "Fiktivt spa"],
     id: "spa", name: "Spa-ophold", icon: "❀",
@@ -94,7 +94,7 @@ export const THEMES = {
     classes: ["Deluxe", "Royal", "Forkælelse", "Suite"],
     stay: "Overnatning", stayPh: ["Havudsigt-suiten", "Dobbeltværelse med terrasse"],
     highlights: "Fire behandlinger", highlightsPh: ["Massage", "Sauna", "Ansigtsbehandling", "Tre-retters middag"],
-    stampTitle: "BEHANDLINGER", stampWord: "WELLNESS", stampSub: "BEHANDLINGER / TREATMENTS", stampGuide: "Stemplerne i dit wellness-pas",
+    stampTitle: "BEHANDLINGER", stampWord: "WELLNESS", stampSub: "BEHANDLINGER", stampGuide: "Stemplerne i dit wellness-pas",
     hintsPh: ["Du kan høre bølgerne", "Tag badetøj med", "Byen er kendt for sit lys"],
     passwordsPh: "Fx Skagen, havbadet", packingPh: "Badetøj\nSandaler\nEn god bog",
     infoBoxes: [["Medbring", "Badetøj og sandaler"], ["Kåbe", "Ligger klar på værelset"], ["Ankomst", "Check-in fra kl. 15"]],

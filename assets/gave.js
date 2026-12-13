@@ -2,6 +2,7 @@ import { CONFIG } from "./config.js";
 import { theme, applyColors, designed, cleanDesign } from "./themes.js";
 import { sheets } from "./sheets.js";
 import { cleanStamp } from "./motifs.js";
+import { SILHOUETTE } from "./examples.js";
 import { imageRef, extrasOf, IMAGE_ID_RE, giftHash, callFunction, derivedNumbers, packGift, hashAnswer, DEFAULT_PHOTO_TASK, randomCode, shortDate, longDate, boardingTime, esc, safeUrl, DRAFT_KEY, PHOTO_KEY, RESULT_KEY, STAMP_KEY, imageSrc } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -133,7 +134,8 @@ async function main() {
       <button class="btn btn-ghost" id="reset">Start en ny gave</button>
     </div>
     <h3 style="margin-top:40px">Forhåndsvisning af printfilen</h3>`;
-  $("#sheets").innerHTML = sheets(g, photo, qr.svg, t);
+  $("#sheets").innerHTML = sheets(g, photo || SILHOUETTE, qr.svg, t);
+  frameSheets($("#sheets"));
   $("#sheets").dataset.modules = qr.modules;
   $("#sheets").dataset.version = qr.version;
   $("#print").onclick = () => print();
@@ -147,6 +149,26 @@ async function main() {
 }
 
 main().catch((e) => fail("Noget gik galt", esc(e.message)));
+
+// Hvert ark tegnes i fast størrelse og skaleres som et billede efter containerens bredde.
+// Etiketter og klippetekst står uden for arket, så de aldrig dækker designet og ikke kommer med i print.
+const SHEET_W = 1123, SHEET_H = 794;
+function frameSheets(root) {
+  root.querySelectorAll(".sheet").forEach((sh) => {
+    const fig = document.createElement("figure");
+    fig.className = "sheet-fig";
+    fig.innerHTML = `<figcaption class="sheet-label">${esc(sh.dataset.label || "")}</figcaption><div class="sheet-box"></div>${sh.dataset.note ? `<p class="sheet-note">${esc(sh.dataset.note)}</p>` : ""}`;
+    sh.replaceWith(fig);
+    fig.querySelector(".sheet-box").append(sh);
+  });
+  const fit = () => root.querySelectorAll(".sheet-box").forEach((box) => {
+    const k = Math.min(1, box.clientWidth / SHEET_W);
+    box.style.height = `${SHEET_H * k}px`;
+    box.firstElementChild.style.transform = `scale(${k})`;
+  });
+  fit();
+  new ResizeObserver(fit).observe(root);
+}
 
 function loadScript(src) {
   return new Promise((res, rej) => {

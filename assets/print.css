@@ -1,23 +1,24 @@
 :root { --t-main: #1e2a44; --t-accent: #b5482a; --t-cover: #5b1f2b; --t-gold: #e9b44c; --t-foil: #d6b25e; --t-display: "DM Serif Display", Georgia, serif; --t-serif: "Cormorant Garamond", Georgia, serif; }
 @page { size: A4 landscape; margin: 0; }
 .print-root { background: #d9d4ca; padding: 24px 0 60px; }
-.print-bar { max-width: 297mm; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: .9rem; color: #3b4357; flex-wrap: wrap; padding: 0 12px; }
-.sheet { width: 297mm; height: 210mm; margin: 0 auto 24px; background: #fff; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: grid; grid-template-columns: 1fr 1fr; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.print-bar { max-width: 1123px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: .9rem; color: #3b4357; flex-wrap: wrap; padding: 0 12px; }
+/* Hvert ark tegnes i fast størrelse (A4 liggende, 1123 × 794 px) og skaleres som et billede efter
+   containerens bredde (gave.js). Så skalerer tekst og felter altid med, også på mobil. */
+.sheet { width: 1123px; height: 794px; background: #fff; position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .sheet.single { display: flex; align-items: center; justify-content: center; }
-.sheet-label { position: absolute; left: 8mm; bottom: 5mm; font: 7pt "Space Mono", monospace; color: #aaa; letter-spacing: .1em; }
+.sheet-fig { max-width: 1123px; margin: 0 auto 28px; padding: 0 12px; }
+.sheet-label, .sheet-note { font: 600 .78rem var(--sans, Inter, sans-serif); letter-spacing: .06em; color: #5d6678; margin: 0 0 8px; }
+.sheet-note { margin: 8px 0 0; font-weight: 500; letter-spacing: 0; }
+.sheet-box { position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.18); background: #fff; }
+.sheet-box .sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 @media print {
   .print-root { background: none; padding: 0; }
-  .print-bar, .no-print { display: none !important; }
+  .print-bar, .no-print, .sheet-label, .sheet-note { display: none !important; }
   .wizard { display: none; }
-  .sheet { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
-  .sheet-label { display: none; }
+  .sheet-fig { margin: 0; padding: 0; max-width: none; }
+  .sheet-box { box-shadow: none; overflow: visible; height: auto !important; }
+  .sheet-box .sheet { position: relative; transform: none !important; width: 297mm; height: 210mm; page-break-after: always; break-after: page; }
   body { background: #fff; }
-}
-@media screen and (max-width: 1150px) {
-  .print-root { zoom: .6; }
-}
-@media screen and (max-width: 700px) {
-  .print-root { zoom: .32; }
 }
 
 /* Pas: fælles */
@@ -37,7 +38,7 @@
 .pp-cover .sub { font-size: 11pt; letter-spacing: .45em; }
 .pp-cover .name { margin-top: 16mm; font-size: 16pt; letter-spacing: .25em; text-transform: uppercase; font-weight: 600; }
 .pp-cover .back-text { max-width: 95mm; font-size: 11.5pt; line-height: 1.5; font-style: italic; }
-.pp-cover .back-small { position: absolute; bottom: 22mm; font: 8pt "Space Mono", monospace; letter-spacing: .15em; }
+.pp-cover .back-small { position: absolute; bottom: 22mm; left: 18mm; right: 18mm; text-align: center; font: 8pt "Space Mono", monospace; letter-spacing: .12em; white-space: normal; overflow-wrap: anywhere; }
 
 /* Inderside */
 .pp-inner { background: #fbf7ef; color: #3a2a2e; overflow: hidden; }
@@ -55,7 +56,7 @@
 .pf b { font: 600 14pt var(--t-serif); color: var(--t-main); letter-spacing: .04em; }
 .pf b.mono { font: 700 11.5pt "Space Mono", monospace; }
 .ghost { position: absolute; left: 22mm; bottom: 42mm; width: 26mm; height: 33mm; opacity: .16; overflow: hidden; border-radius: 50% / 45%; }
-.ghost img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.ghost .photo-img { width: 100%; height: 100%; background-size: cover; background-position: center; filter: grayscale(1); }
 .seal { position: absolute; right: 16mm; bottom: 42mm; width: 20mm; height: 20mm; border-radius: 50%; border: 1px solid #c9a96a; display: grid; place-items: center; color: #b08d45; font-size: 14pt; background: radial-gradient(circle, rgba(214,178,94,.25), transparent 70%); }
 .signature { margin-top: auto; margin-left: 40mm; font-style: italic; font-size: 20pt; color: var(--t-main); border-bottom: 1px solid #c9a96a; width: 62mm; padding-bottom: 1mm; }
 .signature-label { margin-left: 40mm; margin-top: 1.5mm; font: 6.5pt "Space Mono", monospace; letter-spacing: .14em; color: #8a92a3; text-transform: uppercase; }
@@ -89,11 +90,10 @@
 .bpp-stub { border-left: 1.5px dashed #9aa3b5; background: #fbf7ef; padding: 4mm 6mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
 .bpp-stub .qr { width: 62mm; height: 62mm; background: #fff; padding: 3mm; }
 .bpp-stub .qr svg { width: 100%; height: 100%; display: block; }
-.cut { position: absolute; font: 7pt "Space Mono", monospace; color: #9aa3b5; letter-spacing: .1em; }
 .bpp-code.txt { font: 700 17pt "Space Mono", monospace; max-width: 70mm; line-height: 1.15; padding-top: 3mm; }
 
-.print-root.capturing { zoom: 1 !important; }
-.print-root.capturing .sheet { box-shadow: none; }
+.print-root.capturing .sheet-box { height: auto !important; overflow: visible; }
+.print-root.capturing .sheet-box .sheet { position: relative; transform: none !important; }
 .bpp-note { font-family: var(--t-display); font-weight: 400; font-size: 10pt; letter-spacing: 0; text-transform: none; color: var(--t-main); }
 .stamp .sym .motif { width: 10mm; height: 10mm; display: block; margin: 0.6mm auto; }
 .stamp.photo { width: 46mm; height: 46mm; border-radius: 50%; opacity: 1; padding: 0; }

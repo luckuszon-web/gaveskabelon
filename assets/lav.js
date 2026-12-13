@@ -389,8 +389,13 @@ function bind() {
     $("#photoInput").onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      photo = await downscale(file, 1200, 0.85);
-      try { localStorage.setItem(PHOTO_KEY, photo); } catch {}
+      // Pasfotoet skal gemmes, ellers mangler det i printfilen. Er browserens lager fuldt, gemmes en mindre udgave.
+      photo = "";
+      for (const [max, q] of [[1200, 0.85], [800, 0.8], [600, 0.75]]) {
+        const url = await downscale(file, max, q);
+        try { localStorage.setItem(PHOTO_KEY, url); photo = url; break; } catch {}
+      }
+      if (!photo) { error = "Fotoet kunne ikke gemmes i browseren. Fjern nogle stempelfotos, eller prøv et andet billede."; render(); return; }
       await measurePhoto();
       render();
     };
@@ -525,8 +530,7 @@ async function sheetHtml(t, g, bw, bh) {
   tmp.innerHTML = sheets(g, photo || SILHOUETTE, await placeholderQr(), t);
   if (pvTab === "billet") { const w = 262 * MM, h = 104 * MM; return scaled(tmp.querySelector(".bpp").outerHTML, w, h, fit(w, h, bw, bh)); }
   const sh = tmp.querySelectorAll(".sheet")[pvSide === "inde" ? 1 : 0];
-  sh.querySelector(".sheet-label")?.remove();
-  const w = 297 * MM, h = 210 * MM;
+  const w = 1123, h = 794;
   return scaled(sh.outerHTML, w, h, fit(w, h, bw, bh));
 }
 
