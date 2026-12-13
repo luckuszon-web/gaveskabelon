@@ -45,10 +45,10 @@ function emblem(g) {
 }
 
 const STAMPS = [
-  { num: "I", sym: "✈", color: "#1e2a44", rot: -12, x: 6, y: 4, rect: false },
-  { num: "II", sym: "⌖", color: "#b5482a", rot: 9, x: 62, y: 18, rect: true },
-  { num: "III", sym: "♥", color: "#5b1f2b", rot: 6, x: 10, y: 92, rect: true },
-  { num: "IV", sym: "☀", color: "#2f6b5a", rot: -8, x: 68, y: 98, rect: false },
+  { num: "I", sym: "✈", color: "#1e2a44", rot: -12, x: 4, y: 6, rect: false },
+  { num: "II", sym: "⌖", color: "#b5482a", rot: 9, x: 62, y: 40, rect: true },
+  { num: "III", sym: "♥", color: "#5b1f2b", rot: 6, x: 6, y: 92, rect: true },
+  { num: "IV", sym: "☀", color: "#2f6b5a", rot: -8, x: 66, y: 108, rect: false },
 ];
 
 function sheets(g, photo, qrSvg) {
@@ -80,13 +80,13 @@ function sheets(g, photo, qrSvg) {
           ${g.recipientAge ? pf("Alder / Age", `${g.recipientAge} år`) : ""}
           ${pf("Pasnummer / Passport no.", g.passportNumber, true)}${pf("Udstedt / Issued", issued)}${pf("Gyldig til / Valid until", longDate(g.homeDate))}
         </div></div>
-        <div class="signature">${esc(g.recipient)}</div>
+        <div class="signature">${esc(g.recipient)}</div><div class="signature-label">Underskrift / Signature</div>
       </div>
       <div class="ghost">${img}</div><div class="seal">✦</div>
       <div class="mrz">${esc(mrz1)}\n${esc(mrz2)}</div>
     </div>
     <div class="pp pp-inner">${guilloche()}
-      <div class="content">
+      <div class="content stamp-page">
         <div class="pp-head"><b>VISA</b><span>ANKOMST / ARRIVAL</span></div>
         <div class="stamps">${STAMPS.map((s, i) => `
           <div class="stamp${s.rect ? " rect" : ""}" style="color:${s.color};left:${s.x}mm;top:${s.y}mm;transform:rotate(${s.rot}deg)">

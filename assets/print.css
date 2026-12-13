@@ -41,26 +41,28 @@
 /* Inderside */
 .pp-inner { background: #fbf7ef; color: #3a2a2e; overflow: hidden; }
 .pp-inner .guilloche { position: absolute; inset: 0; opacity: .5; }
-.pp-inner .content { position: relative; padding: 16mm 13mm; height: 100%; display: flex; flex-direction: column; }
+.pp-inner .content { position: relative; padding: 16mm 13mm 36mm; height: 100%; display: flex; flex-direction: column; }
+.pp-inner .content.stamp-page { padding-bottom: 12mm; }
 .pp-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #c9a96a; padding-bottom: 3mm; margin-bottom: 7mm; }
 .pp-head b { font-size: 14pt; letter-spacing: .25em; color: #5b1f2b; }
 .pp-head span { font: 7.5pt "Space Mono", monospace; letter-spacing: .12em; color: #7a6a5a; }
-.person { display: grid; grid-template-columns: 38mm 1fr; gap: 7mm; }
-.person .photo { width: 38mm; height: 48mm; background: #e9e1d2; border: 1px solid #c9a96a; overflow: hidden; }
+.person { display: grid; grid-template-columns: 48mm 1fr; gap: 8mm; margin-top: 4mm; }
+.person .photo { width: 48mm; height: 62mm; background: #e9e1d2; border: 1px solid #c9a96a; overflow: hidden; }
 .person .photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); }
-.pf { margin-bottom: 3.2mm; }
-.pf label { display: block; font: 6.5pt "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a7a68; }
-.pf b { font: 600 12.5pt "Cormorant Garamond", Georgia, serif; color: #1e2a44; letter-spacing: .04em; }
-.pf b.mono { font: 700 10.5pt "Space Mono", monospace; }
-.ghost { position: absolute; right: 13mm; top: 86mm; width: 22mm; height: 28mm; opacity: .16; overflow: hidden; border-radius: 50% / 45%; }
+.pf { margin-bottom: 5mm; }
+.pf label { display: block; font: 7pt "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a7a68; }
+.pf b { font: 600 14pt "Cormorant Garamond", Georgia, serif; color: #1e2a44; letter-spacing: .04em; }
+.pf b.mono { font: 700 11.5pt "Space Mono", monospace; }
+.ghost { position: absolute; left: 22mm; bottom: 42mm; width: 26mm; height: 33mm; opacity: .16; overflow: hidden; border-radius: 50% / 45%; }
 .ghost img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
-.seal { position: absolute; right: 16mm; top: 128mm; width: 20mm; height: 20mm; border-radius: 50%; border: 1px solid #c9a96a; display: grid; place-items: center; color: #b08d45; font-size: 14pt; background: radial-gradient(circle, rgba(214,178,94,.25), transparent 70%); }
-.signature { margin-top: 6mm; font-style: italic; font-size: 16pt; color: #1e2a44; border-bottom: 1px solid #c9a96a; width: 60mm; padding-bottom: 1mm; }
+.seal { position: absolute; right: 16mm; bottom: 42mm; width: 20mm; height: 20mm; border-radius: 50%; border: 1px solid #c9a96a; display: grid; place-items: center; color: #b08d45; font-size: 14pt; background: radial-gradient(circle, rgba(214,178,94,.25), transparent 70%); }
+.signature { margin-top: auto; margin-left: 40mm; font-style: italic; font-size: 20pt; color: #1e2a44; border-bottom: 1px solid #c9a96a; width: 62mm; padding-bottom: 1mm; }
+.signature-label { margin-left: 40mm; margin-top: 1.5mm; font: 6.5pt "Space Mono", monospace; letter-spacing: .14em; color: #8a92a3; text-transform: uppercase; }
 .mrz { position: absolute; left: 0; right: 0; bottom: 10mm; background: #fff; padding: 3mm 9mm; font: 700 9.4pt "Space Mono", monospace; letter-spacing: .14em; color: #1e2a44; white-space: pre; line-height: 1.5; overflow: hidden; }
 
 .stamps { position: relative; flex: 1; }
-.stamp { position: absolute; width: 46mm; height: 46mm; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1.2mm solid currentColor; outline: 1px solid currentColor; outline-offset: -3.2mm; font-family: "Space Mono", monospace; opacity: .85; }
-.stamp.rect { border-radius: 4mm; width: 52mm; height: 36mm; }
+.stamp { position: absolute; width: 50mm; height: 50mm; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1.2mm solid currentColor; outline: 1px solid currentColor; outline-offset: -3.2mm; font-family: "Space Mono", monospace; opacity: .85; }
+.stamp.rect { border-radius: 4mm; width: 56mm; height: 40mm; }
 .stamp .num { font: 700 24pt "Cormorant Garamond", Georgia, serif; line-height: 1; }
 .stamp .sym { font-size: 16pt; line-height: 1.2; }
 .stamp .t { font-size: 6.5pt; letter-spacing: .22em; }
