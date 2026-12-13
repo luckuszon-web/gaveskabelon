@@ -196,7 +196,7 @@ function render() {
     <div class="err" id="err">${esc(error)}</div>
     <div class="wiz-nav">
       ${step > 0 ? `<button type="button" class="btn btn-ghost" id="back">Tilbage</button>` : "<span></span>"}
-      ${last ? `<button type="button" class="btn btn-primary" id="pay" ${confirmed.photo && confirmed.hints ? "" : "disabled"}>${CONFIG.paymentLink && !CONFIG.skipPayment ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven (testtilstand)`}</button>`
+      ${last ? `<button type="button" class="btn btn-primary" id="pay">${CONFIG.paymentLink && !CONFIG.skipPayment ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven (testtilstand)`}</button>`
         : `<button type="button" class="btn btn-primary" id="next">Næste</button>`}
     </div>`;
   bind();
@@ -225,7 +225,7 @@ function bind() {
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } });
     box.querySelectorAll("[data-chip-del]").forEach((b) => (b.onclick = () => { f[k].splice(Number(b.dataset.chipDel), 1); save(); render(); }));
   });
-  panel.querySelectorAll("[data-confirm]").forEach((c) => (c.onchange = () => { confirmed[c.dataset.confirm] = c.checked; render(); }));
+  panel.querySelectorAll("[data-confirm]").forEach((c) => (c.onchange = () => { confirmed[c.dataset.confirm] = c.checked; }));
   const pb = $("#photoBox");
   if (pb) {
     pb.onclick = () => $("#photoInput").click();
@@ -262,6 +262,11 @@ function next() {
 }
 
 function pay() {
+  if (!CONFIG.skipPayment && !(confirmed.photo && confirmed.hints)) {
+    error = "Kryds de to punkter om spoilere af ovenfor, før du går videre.";
+    render();
+    return;
+  }
   for (let s = 0; s < 6; s++) {
     const e = validate(s);
     if (e) { step = s; error = e; render(); return; }
