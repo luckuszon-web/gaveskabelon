@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lav din gave · Hemmelig Afgang</title>
+<meta name="theme-color" content="#1e2a44">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a href="./" class="logo"><span class="logo-mark">✈</span>Hemmelig Afgang</a>
+  <span class="mono muted" style="font-size:.85rem" id="price"></span>
+</div></nav>
+<div class="wizard">
+  <div class="notice warn" id="cancelNote" hidden>Betalingen blev annulleret. Dine oplysninger er gemt, så du kan prøve igen.</div>
+  <div class="step-label" id="stepLabel"></div>
+  <div class="progress" id="progress"></div>
+  <div class="panel" id="panel"></div>
+</div>
+<script type="module" src="assets/lav.js"></script>
+</body>
+</html>

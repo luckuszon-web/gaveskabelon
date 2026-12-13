@@ -1,0 +1,89 @@
+@page { size: A4 landscape; margin: 0; }
+.print-root { background: #d9d4ca; padding: 24px 0 60px; }
+.print-bar { max-width: 297mm; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: .9rem; color: #3b4357; flex-wrap: wrap; padding: 0 12px; }
+.sheet { width: 297mm; height: 210mm; margin: 0 auto 24px; background: #fff; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: grid; grid-template-columns: 1fr 1fr; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet.single { display: flex; align-items: center; justify-content: center; }
+.sheet-label { position: absolute; left: 8mm; bottom: 5mm; font: 7pt "Space Mono", monospace; color: #aaa; letter-spacing: .1em; }
+@media print {
+  .print-root { background: none; padding: 0; }
+  .print-bar, .no-print { display: none !important; }
+  .wizard { display: none; }
+  .sheet { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  .sheet-label { display: none; }
+  body { background: #fff; }
+}
+@media screen and (max-width: 1150px) {
+  .print-root { zoom: .6; }
+}
+@media screen and (max-width: 700px) {
+  .print-root { zoom: .32; }
+}
+
+/* Pas: fælles */
+.pp { position: relative; width: 148.5mm; height: 210mm; font-family: "Cormorant Garamond", Georgia, serif; }
+.pp-cover { background: #5b1f2b; color: #d6b25e; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background-image: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px), radial-gradient(rgba(0,0,0,.08) 1px, transparent 1.2px);
+  background-size: 3px 3px, 5px 5px; }
+.pp-cover .frame { position: absolute; inset: 9mm; border: 1.2mm double #d6b25e; border-radius: 3mm; }
+.pp-cover .frame2 { position: absolute; inset: 13mm; border: 1px dotted rgba(214,178,94,.7); border-radius: 2mm; }
+.pp-cover .corner { position: absolute; width: 9mm; height: 9mm; border: 1px solid #d6b25e; }
+.pp-cover .c1 { top: 15mm; left: 15mm; border-right: 0; border-bottom: 0; }
+.pp-cover .c2 { top: 15mm; right: 15mm; border-left: 0; border-bottom: 0; }
+.pp-cover .c3 { bottom: 15mm; left: 15mm; border-right: 0; border-top: 0; }
+.pp-cover .c4 { bottom: 15mm; right: 15mm; border-left: 0; border-top: 0; }
+.pp-cover .airline { font-size: 15pt; letter-spacing: .35em; text-transform: uppercase; font-weight: 600; margin-bottom: 14mm; }
+.pp-cover .title { font-size: 34pt; letter-spacing: .5em; font-weight: 700; margin: 10mm 0 2mm 0.5em; }
+.pp-cover .sub { font-size: 11pt; letter-spacing: .45em; }
+.pp-cover .name { margin-top: 16mm; font-size: 16pt; letter-spacing: .25em; text-transform: uppercase; font-weight: 600; }
+.pp-cover .back-text { max-width: 95mm; font-size: 11.5pt; line-height: 1.5; font-style: italic; }
+.pp-cover .back-small { position: absolute; bottom: 22mm; font: 8pt "Space Mono", monospace; letter-spacing: .15em; }
+
+/* Inderside */
+.pp-inner { background: #fbf7ef; color: #3a2a2e; overflow: hidden; }
+.pp-inner .guilloche { position: absolute; inset: 0; opacity: .5; }
+.pp-inner .content { position: relative; padding: 16mm 13mm; height: 100%; display: flex; flex-direction: column; }
+.pp-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #c9a96a; padding-bottom: 3mm; margin-bottom: 7mm; }
+.pp-head b { font-size: 14pt; letter-spacing: .25em; color: #5b1f2b; }
+.pp-head span { font: 7.5pt "Space Mono", monospace; letter-spacing: .12em; color: #7a6a5a; }
+.person { display: grid; grid-template-columns: 38mm 1fr; gap: 7mm; }
+.person .photo { width: 38mm; height: 48mm; background: #e9e1d2; border: 1px solid #c9a96a; overflow: hidden; }
+.person .photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); }
+.pf { margin-bottom: 3.2mm; }
+.pf label { display: block; font: 6.5pt "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a7a68; }
+.pf b { font: 600 12.5pt "Cormorant Garamond", Georgia, serif; color: #1e2a44; letter-spacing: .04em; }
+.pf b.mono { font: 700 10.5pt "Space Mono", monospace; }
+.ghost { position: absolute; right: 13mm; top: 86mm; width: 22mm; height: 28mm; opacity: .16; overflow: hidden; border-radius: 50% / 45%; }
+.ghost img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.seal { position: absolute; right: 16mm; top: 128mm; width: 20mm; height: 20mm; border-radius: 50%; border: 1px solid #c9a96a; display: grid; place-items: center; color: #b08d45; font-size: 14pt; background: radial-gradient(circle, rgba(214,178,94,.25), transparent 70%); }
+.signature { margin-top: 6mm; font-style: italic; font-size: 16pt; color: #1e2a44; border-bottom: 1px solid #c9a96a; width: 60mm; padding-bottom: 1mm; }
+.mrz { position: absolute; left: 0; right: 0; bottom: 10mm; background: #fff; padding: 3mm 9mm; font: 700 9.4pt "Space Mono", monospace; letter-spacing: .14em; color: #1e2a44; white-space: pre; line-height: 1.5; overflow: hidden; }
+
+.stamps { position: relative; flex: 1; }
+.stamp { position: absolute; width: 46mm; height: 46mm; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1.2mm solid currentColor; outline: 1px solid currentColor; outline-offset: -3.2mm; font-family: "Space Mono", monospace; opacity: .85; }
+.stamp.rect { border-radius: 4mm; width: 52mm; height: 36mm; }
+.stamp .num { font: 700 24pt "Cormorant Garamond", Georgia, serif; line-height: 1; }
+.stamp .sym { font-size: 16pt; line-height: 1.2; }
+.stamp .t { font-size: 6.5pt; letter-spacing: .22em; }
+.stamp .d { font-size: 7.5pt; font-weight: 700; letter-spacing: .1em; }
+
+/* Boardingpas */
+.bpp { width: 262mm; height: 104mm; display: grid; grid-template-columns: 1fr 82mm; border: 1px dashed #9aa3b5; border-radius: 4mm; overflow: hidden; font-family: Inter, sans-serif; color: #1e2a44; position: relative; }
+.bpp-main { display: flex; flex-direction: column; }
+.bpp-head { background: #1e2a44; color: #fff; padding: 4mm 7mm; display: flex; justify-content: space-between; align-items: center; }
+.bpp-head .a { font: 18pt "DM Serif Display", Georgia, serif; }
+.bpp-head .t { font: 700 8pt "Space Mono", monospace; letter-spacing: .25em; color: #e9b44c; }
+.bpp-route { display: flex; align-items: center; padding: 5mm 7mm 2mm; gap: 6mm; }
+.bpp-code { font: 700 32pt "Space Mono", monospace; line-height: 1; }
+.bpp-code.q { color: #b5482a; }
+.bpp-city { font-size: 8.5pt; color: #5d6678; }
+.bpp-line { flex: 1; position: relative; text-align: center; color: #e9b44c; font-size: 16pt; }
+.bpp-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.2px dashed #c8cdd8; }
+.bpp-line span { position: relative; background: #fff; padding: 0 3mm; }
+.bpp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 5mm; padding: 2mm 7mm 4mm; }
+.bpp-grid label, .bpp-stub label { display: block; font: 6.5pt "Space Mono", monospace; letter-spacing: .15em; color: #5d6678; text-transform: uppercase; }
+.bpp-grid b, .bpp-stub b { font: 700 11pt "Space Mono", monospace; }
+.bpp-foot { margin-top: auto; background: #f2eee7; padding: 2.5mm 7mm; font: 7pt "Space Mono", monospace; letter-spacing: .12em; color: #5d6678; display: flex; justify-content: space-between; }
+.bpp-stub { border-left: 1.5px dashed #9aa3b5; background: #fbf7ef; padding: 4mm 6mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.bpp-stub .qr { width: 62mm; height: 62mm; background: #fff; padding: 3mm; }
+.bpp-stub .qr svg { width: 100%; height: 100%; display: block; }
+.cut { position: absolute; font: 7pt "Space Mono", monospace; color: #9aa3b5; letter-spacing: .1em; }

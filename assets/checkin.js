@@ -1,0 +1,292 @@
+import { DEFAULT_PHOTO_TASK, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
+
+const $ = (s) => document.querySelector(s);
+const ORDER = ["login", "trip", "security", "photo", "seat", "dest", "reveal"];
+const STEPPER = [["Log ind", ["login"]], ["Rejse", ["trip"]], ["Sikkerhed", ["security", "photo"]], ["Sæde", ["seat"]], ["Boardingkort", ["dest", "reveal"]]];
+const ROMAN = ["I", "II", "III", "IV"];
+const SYMBOLS = ["✈", "⌖", "♥", "☀"];
+
+let g, sealed, reveal = null;
+const st = { stage: "login", tries: 0, err: "", secQ: 0, manual: false, photo: "", seat: "", hints: 0, busy: false, shareMsg: "" };
+
+function shell() {
+  document.title = `${g.airline} · Online check-in`;
+  $("#ci").innerHTML = `
+    <div class="ci-top"><div class="in"><span>Dansk</span><span>DKK</span><span>${esc(g.airline)} Club</span></div></div>
+    <header class="ci-head"><div class="in"><div class="ci-logo"><i>✈</i>${esc(g.airline)}</div>
+      <nav class="ci-menu"><span>Book</span><span>Mine rejser</span><span>Check-in</span><span>Hjælp</span></nav></div></header>
+    <div class="ci-steps"><div class="in" id="stepper"></div></div>
+    <div class="ci-info"><div class="in">Online check-in for fly ${esc(g.flightNo)} den ${longDate(g.outDate)} er nu åben.</div></div>
+    <main class="ci-main" id="main"></main>
+    <footer class="ci-foot"><div class="in">
+      <div><b>${esc(g.airline)}</b>Om os<br>Presse<br>Karriere</div>
+      <div><b>Rejseinfo</b>Bagage<br>Check-in<br>Lufthavne</div>
+      <div><b>Kundeservice</b>Kontakt<br>Hjælp<br>♡ ✈ ◎</div>
+      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(g.airline)}</span><span>Fiktivt flyselskab</span></div>
+    </div></footer>
+    <input type="file" accept="image/*" capture="user" hidden id="file">`;
+  $("#file").onchange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    st.photo = await fileToDataUrl(file);
+    render();
+  };
+}
+
+function wait(msg, next, ms = 1400) {
+  const w = document.createElement("div");
+  w.className = "ci-wait";
+  w.innerHTML = `<div class="ci-spin"></div>${esc(msg)}`;
+  document.body.appendChild(w);
+  setTimeout(() => {
+    w.remove();
+    Object.assign(st, { tries: 0, err: "", manual: false, stage: next });
+    render();
+    scrollTo({ top: 0, behavior: "smooth" });
+  }, ms);
+}
+
+const flightGrid = (items) => `<div class="g">${items.map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
+
+function view() {
+  switch (st.stage) {
+    case "login": return `
+      <form class="ci-card" id="form">
+        <h2>Online check-in</h2><p>Log ind med bookingnummeret fra dit boardingpas.</p>
+        <div class="ci-field"><label>Bookingnummer</label><input class="code" id="in" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></div>
+        <button class="ci-btn">Find min booking</button>
+        ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
+        ${st.tries >= 3 ? `<div class="ci-help"><b>Hjælp:</b> Bookingnummeret står på dit boardingpas, under QR-koden og nederst til højre. Det består af bogstaver og tal.</div>` : ""}
+      </form>`;
+    case "trip": return `
+      <div class="ci-card">
+        <h2>Din rejse</h2><p>Hej ${esc(g.recipient)}. Bekræft venligst, at dette er din rejse.</p>
+        <div class="flight">
+          <div class="r"><div><div class="c">${esc(g.fromCode)}</div><div class="ct">${esc(g.fromCity)}</div></div>
+            <div class="pl"><span>✈</span></div>
+            <div style="text-align:right"><div class="c q">???</div><div class="ct">Afsløres efter check-in</div></div></div>
+          ${flightGrid([["Fly", g.flightNo], ["Afgang", `${shortDate(g.outDate)} ${g.outTime}`], ["Hjemrejse", `${shortDate(g.homeDate)} ${g.homeTime}`],
+            ["Passager", g.recipient.toUpperCase()], ["Boarding", boardingTime(g.outTime)], ["Klasse", "Business"]])}
+        </div>
+        <button class="ci-btn" id="ok">Ja, det er min rejse</button>
+      </div>`;
+    case "security": return `
+      <form class="ci-card" id="form">
+        <h2>Sikkerhedstjek</h2><p>Af sikkerhedshensyn skal du besvare to spørgsmål. Spørgsmål ${st.secQ + 1} af 2.</p>
+        ${!st.manual ? `
+          <div class="ci-field"><label>${st.secQ === 0 ? "Hvem rejser du med?" : "Hvad er dit pasnummer?"}</label>
+            <input id="in" ${st.secQ === 1 ? 'class="code"' : ""} autocomplete="off" placeholder="${st.secQ === 0 ? "Fornavn" : "Står i dit pas"}"></div>
+          <button class="ci-btn">Bekræft</button>
+          ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
+          ${st.secQ === 1 && st.tries >= 1 ? `<div class="ci-help">Tip: Pasnummeret står på personsiden i dit pas.</div>` : ""}`
+        : `<div class="ci-ok"><b>En medarbejder har godkendt dig manuelt.</b> Du kan fortsætte din check-in.</div>
+           <button type="button" class="ci-btn" id="cont">Fortsæt</button>`}
+      </form>`;
+    case "photo": return `
+      <div class="ci-card">
+        <h2>Pasfoto</h2><p>${esc(g.photoTask)}</p>
+        <div class="selfie" data-pick style="cursor:pointer">${st.photo ? `<img src="${st.photo}" alt="Dit pasfoto">` : "📷 Tryk for at tage et foto"}</div>
+        <p style="font-size:.8rem;text-align:center">Fotoet bliver på din telefon og bruges kun på dit boardingkort.</p>
+        ${st.photo ? `<button class="ci-btn" id="use">Brug dette foto</button><button class="ci-btn sec" data-pick>Tag et nyt</button>`
+          : `<button class="ci-btn" data-pick>Tag foto</button><button class="ci-btn sec" id="skip">Spring over</button>`}
+      </div>`;
+    case "seat": {
+      const initial = g.giver.charAt(0).toUpperCase();
+      let cells = "";
+      for (let r = 1; r <= 6; r++) {
+        ["A", "B", "C", "D", "E", "F"].forEach((l, li) => {
+          if (li === 3) cells += `<div class="aisle">${r}</div>`;
+          const id = `${r}${l}`;
+          const free = id === g.seat, giver = id === g.giverSeat;
+          const cls = free ? (st.seat === id ? "seat free sel" : "seat free") : giver ? "seat giver" : "seat";
+          cells += `<button type="button" class="${cls}" ${free ? `data-seat="${id}"` : "disabled"} ${giver ? `title="Optaget af ${esc(g.giver)}"` : ""}>${giver ? esc(initial) : free ? id : ""}</button>`;
+        });
+      }
+      return `
+      <div class="ci-card">
+        <h2>Vælg sæde</h2><p>Flyet er næsten fuldt. Der er én ledig plads tilbage.</p>
+        <div class="seatmap">${cells}</div>
+        <div class="legend"><span><i style="background:#fff;border:2px solid #2f7d4f"></i>Ledig</span><span><i style="background:#d7d2c7"></i>Optaget</span><span><i style="background:#1e2a44"></i>${esc(g.giver)}</span></div>
+        ${st.seat ? `<div class="ci-ok">Sæde ${esc(st.seat)} er valgt. Du sidder ved siden af ${esc(g.giver)} på ${esc(g.giverSeat)}.</div>` : ""}
+        <button class="ci-btn" id="ok" ${st.seat ? "" : "disabled"}>Bekræft sæde</button>
+      </div>`;
+    }
+    case "dest": return `
+      <form class="ci-card" id="form">
+        <h2>Sidste trin: destinationen</h2>
+        <p>For at udstede dit boardingkort skal du bekræfte din destination. Hvor tror du, rejsen går hen?</p>
+        <div class="ci-field"><label>Destination (by)</label><input id="in" autocomplete="off" placeholder="Skriv byen"></div>
+        <button class="ci-btn" ${st.busy ? "disabled" : ""}>${st.busy ? "Tjekker…" : "Lås destinationen op"}</button>
+        ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
+        ${g.hints.slice(0, st.hints).map((h, i) => `<div class="hint"><b>HINT ${i + 1}</b>${esc(h)}</div>`).join("")}
+        ${st.hints < g.hints.length ? `<button type="button" class="ci-btn sec" id="hint">${st.hints === 0 ? "Giv mig et hint" : "Giv mig et hint mere"}</button>` : ""}
+      </form>`;
+    case "reveal": {
+      const r = reveal;
+      const gallery = (list, alt) => list.length ? `<div class="gallery">${list.map((u, i) => `<img src="${esc(safeUrl(u))}" alt="${esc(alt)} ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>` : "";
+      return `
+      <div class="reveal-hero"><div class="eyebrow">DU SKAL TIL</div><h1>${esc(r.dy)}!</h1>
+        <p style="color:#5d6678">${longDate(g.outDate)} – ${longDate(g.homeDate)}</p></div>
+      <div class="bcard">
+        <div class="bcard-h"><span>${esc(g.airline)}</span><span>BOARDING PASS</span></div>
+        <div class="bcard-b">
+          <div><div class="bcard-r"><span class="c">${esc(g.fromCode)}</span><span style="color:#e9b44c">✈</span><span class="c d">${esc(r.dc)}</span></div>
+            <div style="font-size:.82rem;color:#5d6678">${esc(g.fromCity)} → ${esc(r.dy)}</div></div>
+          <div class="bcard-photo" ${st.photo ? "" : "data-pick"}>${st.photo ? `<img src="${st.photo}" alt="">` : ""}</div>
+        </div>
+        <div class="bcard-g">${[["PASSAGER", g.recipient.toUpperCase()], ["FLY", g.flightNo], ["AFGANG", `${shortDate(g.outDate)} ${g.outTime}`], ["SÆDE", st.seat || g.seat]]
+          .map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join("")}</div>
+      </div>
+      ${st.photo ? "" : `<div class="ci-card"><h2>Mangler: dit pasfoto</h2><p>${esc(g.photoTask)} Så kommer det med på dit boardingkort.</p><button class="ci-btn" data-pick>Tag foto</button></div>`}
+      <div class="ci-card"><button class="ci-btn" style="margin-top:0" id="share">Send boardingkort til ${esc(g.giver)}</button>
+        ${st.shareMsg ? `<div class="ci-ok">${esc(st.shareMsg)}</div>` : ""}</div>
+      <div class="ci-card"><h2>Et brev til dig</h2><div class="letter">${esc(r.l)}</div></div>
+      <div class="ci-card"><h2>Rejsedetaljer</h2>
+        <div class="flight" style="margin-bottom:0">${flightGrid([["Udrejse", `${shortDate(g.outDate)} ${g.outTime}`], ["Hjemrejse", `${shortDate(g.homeDate)} ${g.homeTime}`], ["Rejsemakker", g.giver.toUpperCase()]]).replace('class="g"', 'class="g" style="margin-top:0;padding-top:0;border-top:0"')}</div>
+        <h3 style="font:1.2rem 'DM Serif Display',Georgia,serif;margin:18px 0 4px">${esc(r.hn)}</h3>
+        ${r.hd ? `<p>${esc(r.hd)}</p>` : ""}${gallery(r.hi, r.hn)}
+      </div>
+      ${r.ci.length ? `<div class="ci-card"><h2>${esc(r.dy)}</h2>${gallery(r.ci, r.dy)}</div>` : ""}
+      <div class="ci-card"><h2>Stemplerne i dit pas</h2><p>Nu kan du se, hvad de fire stempler står for.</p>
+        <div class="stampguide">${r.s.map((s, i) => `<div><b>${ROMAN[i]}</b><span>${SYMBOLS[i]} ${esc(s)}</span></div>`).join("")}</div></div>
+      ${r.p.length ? `<div class="ci-card"><h2>Pakkeliste</h2><ul class="packing">${r.p.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : ""}`;
+    }
+  }
+}
+
+function render() {
+  const idx = ORDER.indexOf(st.stage);
+  $("#stepper").innerHTML = STEPPER.map(([label, stages], i) => {
+    const first = ORDER.indexOf(stages[0]), last = ORDER.indexOf(stages[stages.length - 1]);
+    const cls = idx > last || st.stage === "reveal" ? "done" : idx >= first ? "on" : "";
+    return `<div class="ci-step ${cls}"><div class="dot">${cls === "done" ? "✓" : i + 1}</div>${label}</div>`;
+  }).join("");
+  $("#main").innerHTML = view() + (st.stage !== "reveal"
+    ? `<div class="ci-boxes"><div><b>Håndbagage</b>1 taske, maks. 8 kg</div><div><b>Væsker</b>Maks. 100 ml pr. beholder</div><div><b>Gate</b>Lukker 20 min. før afgang</div></div>` : "");
+  bind();
+}
+
+function bind() {
+  const form = $("#form");
+  if (form) form.onsubmit = (e) => { e.preventDefault(); submit($("#in")?.value || ""); };
+  document.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => $("#file").click()));
+  document.querySelectorAll("[data-seat]").forEach((b) => (b.onclick = () => { st.seat = b.dataset.seat; render(); }));
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on("#ok", () => wait(st.stage === "trip" ? "Forbereder sikkerhedstjek…" : "Reserverer sæde…", st.stage === "trip" ? "security" : "dest"));
+  on("#cont", afterManual);
+  on("#use", () => wait("Gemmer pasfoto…", "seat"));
+  on("#skip", () => wait("Henter sædekort…", "seat", 900));
+  on("#hint", () => { st.hints++; render(); });
+  on("#share", shareCard);
+}
+
+const matches = async (answer, hashes) => hashes.includes(await hashAnswer(g.salt, answer));
+
+async function submit(val) {
+  if (!val.trim()) return;
+  if (st.stage === "login") {
+    if (await matches(val, [g.hb])) return wait("Henter din booking…", "trip");
+    st.tries++; st.err = "Vi kan ikke finde en booking med det nummer."; return render();
+  }
+  if (st.stage === "security") {
+    if (await matches(val, st.secQ === 0 ? g.hw : [g.hp])) {
+      if (st.secQ === 0) { Object.assign(st, { secQ: 1, tries: 0, err: "" }); return render(); }
+      return wait("Bekræfter din identitet…", "photo");
+    }
+    st.tries++;
+    if (st.tries >= 3) { st.manual = true; st.err = ""; } else st.err = "Svaret stemmer ikke med vores oplysninger. Prøv igen.";
+    return render();
+  }
+  if (st.stage === "dest") {
+    st.busy = true; render();
+    const r = await openReveal(sealed, val);
+    st.busy = false;
+    if (r) { reveal = r; return wait("Udsteder boardingkort…", "reveal", 2200); }
+    st.tries++; st.err = "Det er desværre ikke destinationen.";
+    if (st.tries >= 3) st.hints = Math.max(st.hints, Math.min(g.hints.length, st.tries - 2));
+    render();
+    $("#in").value = val;
+  }
+}
+
+function afterManual() {
+  if (st.secQ === 0) { Object.assign(st, { secQ: 1, tries: 0, manual: false }); render(); }
+  else wait("Bekræfter din identitet…", "photo");
+}
+
+async function fileToDataUrl(file, max = 1400) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImg(url);
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+function loadImg(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+
+async function shareCard() {
+  const r = reveal;
+  const W = 1080, H = 1350, cx = 70, cy = 120, cw = W - 140, ch = H - 240;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#f4f1ea"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#fff"; x.beginPath(); x.roundRect(cx, cy, cw, ch, 40); x.fill();
+  x.save(); x.beginPath(); x.roundRect(cx, cy, cw, 170, [40, 40, 0, 0]); x.clip(); x.fillStyle = "#1e2a44"; x.fillRect(cx, cy, cw, 170); x.restore();
+  x.fillStyle = "#fff"; x.font = "56px 'DM Serif Display', Georgia, serif"; x.fillText(g.airline, cx + 50, cy + 105);
+  x.fillStyle = "#e9b44c"; x.font = "bold 26px 'Space Mono', monospace"; x.textAlign = "right"; x.fillText("BOARDING PASS", cx + cw - 50, cy + 100); x.textAlign = "left";
+  x.fillStyle = "#1e2a44"; x.font = "bold 120px 'Space Mono', monospace"; x.fillText(g.fromCode, cx + 50, cy + 340);
+  x.fillStyle = "#b5482a"; x.textAlign = "right"; x.fillText(r.dc, cx + cw - 50, cy + 340);
+  x.fillStyle = "#5d6678"; x.font = "32px Inter, sans-serif"; x.fillText(r.dy, cx + cw - 50, cy + 390); x.textAlign = "left"; x.fillText(g.fromCity, cx + 50, cy + 390);
+  x.fillStyle = "#e9b44c"; x.font = "60px sans-serif"; x.textAlign = "center"; x.fillText("✈", W / 2, cy + 320); x.textAlign = "left";
+  const py = cy + 450;
+  if (st.photo) {
+    try {
+      const img = await loadImg(st.photo);
+      const pw = 420, ph = 520, s = Math.max(pw / img.width, ph / img.height), sw = pw / s, sh = ph / s;
+      x.save(); x.beginPath(); x.roundRect(W / 2 - pw / 2, py, pw, ph, 28); x.clip();
+      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, W / 2 - pw / 2, py, pw, ph); x.restore();
+    } catch {}
+  }
+  const fy = st.photo ? py + 600 : py + 40;
+  [["PASSAGER", g.recipient.toUpperCase()], ["DATO", shortDate(g.outDate)], ["AFGANG", g.outTime], ["SÆDE", st.seat || g.seat]].forEach(([l, v], i) => {
+    const fx = cx + 50 + i * ((cw - 100) / 4);
+    x.fillStyle = "#8a92a3"; x.font = "22px 'Space Mono', monospace"; x.fillText(l, fx, fy);
+    x.fillStyle = "#1e2a44"; x.font = "bold 34px 'Space Mono', monospace"; x.fillText(v, fx, fy + 46);
+  });
+  x.fillStyle = "#2f7d4f"; x.font = "bold 30px Inter, sans-serif"; x.textAlign = "center"; x.fillText("✓ CHECKET IND", W / 2, cy + ch - 50);
+  const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+  if (!blob) return;
+  const file = new File([blob], "boardingkort.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Mit boardingkort", text: `Jeg er checket ind! ✈ ${r.dy}` }); st.shareMsg = "Sendt!"; } catch {}
+  } else {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "boardingkort.png"; a.click();
+    st.shareMsg = `Billedet er gemt. Send det til ${g.giver}.`;
+  }
+  render();
+}
+
+(async () => {
+  try {
+    const data = location.hash.slice(1);
+    if (!data) throw new Error("tom");
+    const { pub: p, sealed: s } = await unpackGift(data);
+    sealed = s;
+    const [recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints, task, salt, hb, hp, hw] = p;
+    g = { recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints,
+      photoTask: task || DEFAULT_PHOTO_TASK, salt, hb, hp, hw };
+    shell();
+    render();
+  } catch {
+    $("#ci").innerHTML = `<div style="padding:80px 24px;text-align:center"><h2 style="font-family:'DM Serif Display',serif">Check-in kunne ikke åbnes</h2>
+      <p style="color:#5d6678">Linket er ufuldstændigt. Scan QR-koden på dit boardingpas igen.</p></div>`;
+  }
+})();

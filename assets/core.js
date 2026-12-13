@@ -1,0 +1,141 @@
+// Fælles kode: normalisering, hashing, kryptering og pakning af gaven i et link.
+
+export function normalize(s) {
+  return String(s)
+    .toLowerCase()
+    .replace(/æ/g, "\u0001").replace(/ø/g, "\u0002").replace(/å/g, "\u0003")
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/\u0001/g, "æ").replace(/\u0002/g, "ø").replace(/\u0003/g, "å")
+    .replace(/[^a-z0-9æøå]/g, "");
+}
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+export function randomCode(len, alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") {
+  const b = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(b, (x) => alphabet[x % alphabet.length]).join("");
+}
+
+async function sha256Hex(text) {
+  const d = await crypto.subtle.digest("SHA-256", enc.encode(text));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Kort hash (40 bit) for at holde QR-koden lille
+export async function hashAnswer(salt, answer) {
+  return (await sha256Hex(`${salt}:${normalize(answer)}`)).slice(0, 10);
+}
+
+async function streamBytes(bytes, transform) {
+  const s = new Blob([bytes]).stream().pipeThrough(transform);
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+const deflate = (b) => streamBytes(b, new CompressionStream("deflate-raw"));
+const inflate = (b) => streamBytes(b, new DecompressionStream("deflate-raw"));
+
+// Linket kodes med QR-kodens alfanumeriske tegn (41 tegn uden mellemrum og %),
+// som fylder ca. 25 % mindre i QR-koden end base64.
+const ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*+-./:";
+function toAlnum(bytes) {
+  let n = BigInt("0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(""));
+  let out = "";
+  const base = BigInt(ALNUM.length);
+  while (n > 0n) { out = ALNUM[Number(n % base)] + out; n /= base; }
+  return out;
+}
+function fromAlnum(str) {
+  let n = 0n;
+  const base = BigInt(ALNUM.length);
+  for (const ch of str) {
+    const v = ALNUM.indexOf(ch);
+    if (v < 0) throw new Error("Ugyldigt tegn");
+    n = n * base + BigInt(v);
+  }
+  let hex = n.toString(16);
+  if (hex.length % 2) hex = "0" + hex;
+  return Uint8Array.from(hex.match(/../g), (h) => parseInt(h, 16));
+}
+
+async function deriveBits(password, salt) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(normalize(password)), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, base, 128));
+}
+const xor = (a, b) => a.map((v, i) => v ^ b[i]);
+
+// Format: [2][2 længde][offentlig del, deflate][12 salt][12 iv][1 antal][antal × 16 indpakket nøgle][krypteret afsløring]
+export async function packGift(pub, reveal, passwords) {
+  const pubBytes = await deflate(enc.encode(JSON.stringify(pub)));
+  const salt = crypto.getRandomValues(new Uint8Array(12));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const raw = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, await deflate(enc.encode(JSON.stringify(reveal)))));
+  const uniq = [...new Set(passwords.map(normalize).filter(Boolean))].slice(0, 8);
+  const wrapped = [];
+  for (const p of uniq) wrapped.push(xor(raw, await deriveBits(p, salt)));
+  const parts = [new Uint8Array([2, pubBytes.length >> 8, pubBytes.length & 255]), pubBytes, salt, iv, new Uint8Array([uniq.length]), ...wrapped, ct];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return toAlnum(out);
+}
+
+export async function unpackGift(str) {
+  const b = fromAlnum(decodeURIComponent(str));
+  if (b[0] !== 2) throw new Error("Ukendt format");
+  let o = 3;
+  const len = (b[1] << 8) | b[2];
+  const pub = JSON.parse(dec.decode(await inflate(b.slice(o, o + len))));
+  o += len;
+  const salt = b.slice(o, o + 12); o += 12;
+  const iv = b.slice(o, o + 12); o += 12;
+  const n = b[o]; o += 1;
+  const wrapped = [];
+  for (let i = 0; i < n; i++) { wrapped.push(b.slice(o, o + 16)); o += 16; }
+  return { pub, sealed: { salt, iv, wrapped, ct: b.slice(o) } };
+}
+
+// Returnerer afsløringen eller null ved forkert kodeord
+export async function openReveal(sealed, password) {
+  if (!normalize(password)) return null;
+  const bits = await deriveBits(password, sealed.salt);
+  for (const w of sealed.wrapped) {
+    try {
+      const key = await crypto.subtle.importKey("raw", xor(w, bits), "AES-GCM", false, ["decrypt"]);
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: sealed.iv }, key, sealed.ct);
+      return JSON.parse(dec.decode(await inflate(new Uint8Array(pt))));
+    } catch { /* næste variant */ }
+  }
+  return null;
+}
+
+export const DEFAULT_PHOTO_TASK = "Tag et billede af dig selv, gerne et sted der betyder noget for dig.";
+
+const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const MONTHS_LONG = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
+export function shortDate(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  return y && m && d ? `${String(d).padStart(2, "0")} ${MONTHS[m - 1].toUpperCase()}` : iso;
+}
+export function longDate(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  return y && m && d ? `${d}. ${MONTHS_LONG[m - 1]} ${y}` : iso;
+}
+export function boardingTime(t) {
+  const [h, m] = String(t).split(":").map(Number);
+  if (isNaN(h)) return t;
+  const x = (h * 60 + m - 30 + 1440) % 1440;
+  return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+}
+export function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+// Kun http(s)-billedlinks
+export function safeUrl(u) {
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; }
+}
+
+export const DRAFT_KEY = "gave-kladde-v2";
+export const PHOTO_KEY = "gave-pasfoto-v2";
+export const RESULT_KEY = "gave-resultat-v2";
