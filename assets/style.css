@@ -177,3 +177,15 @@ section.dark .eyebrow { color: var(--gold); }
 .cards3 .card.tpl-card { display: flex; flex-direction: column; }
 .tpl-card .ic { color: #fff; }
 .tpl-card .btn { margin-top: 18px; align-self: flex-start; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.compare ul { list-style: none; padding: 0; margin: 14px 0 0; }
+.compare li { padding: 10px 0 10px 30px; border-top: 1px solid var(--line); position: relative; }
+.compare li::before { position: absolute; left: 0; top: 10px; font-weight: 700; }
+.compare-old { background: transparent; }
+.compare-old h3, .compare-old li { color: #7a7f8c; }
+.compare-old li::before { content: "✕"; color: #a9adb6; }
+.compare-new { border-color: var(--terra); box-shadow: 0 12px 30px rgba(0,0,0,.06); }
+.compare-new li::before { content: "✓"; color: var(--terra); }
+.compare-punch { font-family: "DM Serif Display", serif; font-size: 1.6rem; text-align: center; margin: 44px auto 0; max-width: 760px; text-wrap: balance; }
+@media (max-width: 760px) { .compare { grid-template-columns: 1fr; } .compare-punch { font-size: 1.3rem; } }
