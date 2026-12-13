@@ -17,7 +17,7 @@ function initial() {
     hotelImages: ["", "", ""], cityImages: ["", "", ""],
     photoTask: DEFAULT_PHOTO_TASK,
     design: [0, 0, 0, 0, 0],
-    ticketClass: 0, ticketNote: "", passBack: "", revealHead: 0, revealFx: 0, stampArt: ["", "", "", ""],
+    ticketClass: 0, ticketNote: "", passBack: "", revealHead: 0, revealFx: 0, stampArt: ["", "", "", ""], giftDate: "",
   };
 }
 
@@ -109,7 +109,8 @@ function validate(s) {
       need(f.travelWith.length, "Tilføj mindst ét svar på “Hvem skal du afsted med?”.");
     case 2: return need(f.airline.trim(), `Giv ${t.g.providerDef} et navn.`) || (t.codes ? need(/^[A-Z]{3}$/i.test(f.fromCode), "Lufthavnskoden skal være 3 bogstaver, fx CPH.") : "") ||
       need(f.fromCity.trim(), `Udfyld “${t.from}”.`) || need(f.outDate && f.outTime, `Udfyld dato og tid for ${t.out.toLowerCase()}.`) ||
-      need(f.homeDate && f.homeTime, `Udfyld dato og tid for ${t.home.toLowerCase()}.`) || need(f.homeDate >= f.outDate, `${t.home} ligger før ${t.out.toLowerCase()}.`);
+      need(f.homeDate && f.homeTime, `Udfyld dato og tid for ${t.home.toLowerCase()}.`) || need(f.homeDate >= f.outDate, `${t.home} ligger før ${t.out.toLowerCase()}.`) ||
+      need(!f.giftDate || f.giftDate <= f.outDate, `Gaven gives efter ${t.out.toLowerCase()}. Ret datoen under “Hvornår giver du gaven?”.`);
     case 3: return (t.codes ? need(/^[A-Z]{3}$/i.test(f.destCode), "Destinationens lufthavnskode skal være 3 bogstaver, fx LIS.") : "") ||
       need(f.destCity.trim(), `Udfyld “${t.to}”.`) || need(f.hints.every((h) => h.trim()), "Skriv alle tre hints.");
     case 4: return need(f.hotelName.trim(), `Udfyld “${t.stay}”.`) || need(f.letter.trim().length > 20, "Skriv et brev til modtageren.") ||
@@ -264,7 +265,7 @@ function stepHtml() {
       <h2>Hvem er gaven til?</h2>
       <p class="muted">Navnene står på ${t.g.ticketDef}, ${t.g.passDef} og check-in-siden. Skriv dem præcis, som de skal stå.</p>
       <div class="row2">${field("Modtagerens fornavn", input("recipient", { ph: "Sofie" }))}${field("Dit fornavn", input("giver", { ph: "Emil" }))}</div>
-      ${field("Modtagerens alder (valgfri)", input("recipientAge", { ph: "29", max: 3, style: "max-width:140px" }), `Står på ${t.g.passDef}s personside.`)}
+      <div class="row2">${field("Modtagerens alder (valgfri)", input("recipientAge", { ph: "29", max: 3 }), `Står på ${t.g.passDef}s personside.`)}${field("Hvornår giver du gaven?", input("giftDate", { type: "date" }), `Står som udstedelsesdato på ${t.g.passDef}. Tomt felt giver dagens dato.`)}</div>
       ${field("Svar på sikkerhedsspørgsmålet “Hvem skal du afsted med?”", chips("travelWith", "Fx dit navn eller kælenavn"), "Tilføj alle de svar, der skal godkendes, fx “Emil” og “Emse”. Store/små bogstaver er ligegyldige.")}`;
     case 2: return `
       <h2>${t.codes ? "Rejsens detaljer" : "Tid og sted"}</h2>

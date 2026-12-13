@@ -32,7 +32,7 @@ export function previewModel(e) {
     recipient: e.recipient.trim(), giver: e.giver.trim(), airline: e.airline.trim(), flightNo: n.flightNo,
     recipientAge: e.recipientAge, passportNumber: n.passportNumber, bookingNumber: n.bookingNumber,
     fromCode: e.fromCode.toUpperCase(), fromCity: e.fromCity.trim(), outDate: e.outDate, outTime: e.outTime,
-    homeDate: e.homeDate, homeTime: e.homeTime, seat: n.seat, giverSeat: n.giverSeat, issued: new Date().toISOString().slice(0, 10),
+    homeDate: e.homeDate, homeTime: e.homeTime, seat: n.seat, giverSeat: n.giverSeat, issued: e.giftDate || new Date().toISOString().slice(0, 10),
     template: e.template, hints: e.hints, photoTask: e.photoTask || DEFAULT_PHOTO_TASK, ...extrasOf(e),
     stampArt: (e.stampArt || []).map(cleanStamp),
   };

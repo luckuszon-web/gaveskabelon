@@ -88,7 +88,7 @@ async function main() {
     recipient: f.recipient.trim(), giver: f.giver.trim(), airline: f.airline.trim(), flightNo: result.flightNo,
     recipientAge: f.recipientAge, passportNumber: n.passportNumber, bookingNumber: n.bookingNumber,
     fromCode: f.fromCode.toUpperCase(), fromCity: f.fromCity.trim(), outDate: f.outDate, outTime: f.outTime,
-    homeDate: f.homeDate, homeTime: f.homeTime, seat: n.seat, issued: result.issued,
+    homeDate: f.homeDate, homeTime: f.homeTime, seat: n.seat, issued: f.giftDate || result.issued,
     template: f.template || "fly", ...extrasOf(f),
     stampArt: (f.stampArt || []).map(cleanStamp), stampImgs: stampImages(f),
   };

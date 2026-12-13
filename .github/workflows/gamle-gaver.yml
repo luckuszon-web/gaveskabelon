@@ -9,6 +9,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Versionsnumre på CSS og JS er opdateret
+        run: python3 tools/version.py --check
       - uses: actions/setup-node@v4
         with:
           node-version: 20
