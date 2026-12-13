@@ -521,11 +521,55 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#pvLight").hidden) closeLight(); });
 
 // Editoren følger det, der vises i previewet: kun valg, man kan se effekten af, vises.
-function miniThumb(c, tab) {
-  if (tab === "pas") return `<span class="mt mt-pas" style="--m:${c.cover};--f:${c.foil}"><i class="fr"></i><i class="em"></i><i class="ln"></i></span>`;
-  if (tab === "checkin") return `<span class="mt mt-ci" style="--m:${c.main};--a:${c.accent};--g:${c.gold}"><i class="hd"></i><i class="bn"></i><i class="tt"></i><i class="cd"></i><i class="bt"></i></span>`;
-  return `<span class="mt mt-bil" style="--m:${c.main};--a:${c.accent};--g:${c.gold}"><i class="hd"></i><i class="q">???</i><i class="l1"></i><i class="l2"></i><i class="st"></i></span>`;
+// Farveprøverne er ægte miniaturer: billet og pas tegnes med sheets(), check-in kopieres fra telefonen.
+const cssVars = (t) => {
+  const c = t.colors, q = (x) => x.replace(/"/g, "'");
+  return `--t-main:${c.main};--t-accent:${c.accent};--t-cover:${c.cover};--t-gold:${c.gold};--t-foil:${c.foil};--navy:${c.main};--terra:${c.accent};--t-display:${q(t.font.display)};--t-serif:${q(t.font.serif)}`;
+};
+const NATIVE = { billet: [262 * MM, 104 * MM], pas: [148.5 * MM, 210 * MM], checkin: [390, 560] };
+
+function miniThumb(tt, tab, g) {
+  const [w, h] = NATIVE[tab];
+  let inner = "";
+  if (tab !== "checkin") {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = sheets(g, SILHOUETTE, pvQr, tt);
+    inner = tab === "pas" ? tmp.querySelectorAll(".pp-cover")[1].outerHTML : tmp.querySelector(".bpp").outerHTML;
+  }
+  return `<span class="mt-real mt-${tab}" data-w="${w}" data-h="${h}" style="${cssVars(tt)}"><span class="mt-in" style="width:${w}px;height:${h}px">${inner}</span></span>`;
 }
+
+let ciSheet = null;
+async function checkinSheet() {
+  if (ciSheet) return ciSheet;
+  const css = await (await fetch("assets/checkin.css")).text();
+  ciSheet = new CSSStyleSheet();
+  ciSheet.replaceSync(css + ".ci{min-height:0!important;width:390px}.ci-menu{display:none!important}.ci-boxes{grid-template-columns:1fr!important}");
+  return ciSheet;
+}
+// Kopierer den viste check-in-side ind i hver farveprøve (isoleret i shadow DOM, så stylesne ikke blander sig).
+async function fillCheckinThumbs() {
+  const hosts = document.querySelectorAll("#pvEditor .mt-checkin .mt-in");
+  const src = document.querySelector("#pvPhone iframe")?.contentDocument?.getElementById("ci");
+  if (!hosts.length || !src?.innerHTML) return;
+  const sheet = await checkinSheet();
+  const html = src.innerHTML;
+  hosts.forEach((el) => {
+    const root = el.shadowRoot || el.attachShadow({ mode: "open" });
+    root.adoptedStyleSheets = [sheet];
+    root.innerHTML = `<div class="ci">${html}</div>`;
+  });
+}
+function sizeThumbs() {
+  document.querySelectorAll("#pvEditor .mt-real").forEach((el) => {
+    const k = el.clientWidth / Number(el.dataset.w);
+    el.style.height = `${Number(el.dataset.h) * k}px`;
+    el.firstElementChild.style.transform = `scale(${k})`;
+  });
+}
+addEventListener("message", (e) => {
+  if (e.origin === location.origin && e.data?.type === "preview-rendered" && pvTab === "checkin") fillCheckinThumbs();
+});
 
 function renderEditor(t) {
   const d = f.design;
@@ -536,14 +580,16 @@ function renderEditor(t) {
   const what = { billet: t.ticket.toLowerCase(), pas: t.pass.toLowerCase(), checkin: "check-in-siden" }[tab];
   const sample = tab === "pas" ? g.recipient : tab === "checkin" ? `${reveal.dy || reveal.hn}!` : g.airline;
   const fonts = FONTS.map((fo, i) => opt(1, i, `<span class="fs" style="font-family:${fo.display.replace(/"/g, "'")}">${esc(sample)}</span><span class="nm">${esc(fo.name)}</span>`, fo.name, "pv-font")).join("");
-  const pals = PALETTES.map((p, i) => opt(0, i, `${miniThumb(i ? p : base.colors, tab)}<span class="nm">${esc(p.name)}</span>`, p.name, "pv-pal")).join("");
+  const pals = PALETTES.map((p, i) => opt(0, i, `${miniThumb(designed(base, [i, d[1], 0, 0, d[4]]), tab, g)}<span class="nm">${esc(p.name)}</span>`, p.name, "pv-pal")).join("");
   const pats = tab === "pas" ? `<div class="pv-row"><label>Mønster på indersiden</label><div class="pv-opts pv-grid pv-grid5">${PATTERNS.map((pn, i) => opt(4, i, `<span class="mt mt-pat">${guilloche(i, t.colors.foil)}</span><span class="nm">${esc(pn)}</span>`, pn, "pv-pal")).join("")}</div></div>` : "";
   $("#pvEditor").innerHTML = `
     <h3>Tilpas ${esc(what)}</h3>
     <p class="pv-hint">Farver og skrift gælder hele gaven. Skift fane ovenfor for at se resten.</p>
-    <div class="pv-row"><label>Farver</label><div class="pv-opts pv-grid">${pals}</div></div>
+    <div class="pv-row"><label>Farver</label><div class="pv-opts ${tab === "billet" ? "pv-grid2" : "pv-grid"}">${pals}</div></div>
     <div class="pv-row"><label>Skrifttype</label><div class="pv-opts pv-grid2">${fonts}</div></div>
     ${pats}`;
+  sizeThumbs();
+  if (tab === "checkin") fillCheckinThumbs();
   $("#pvEditor").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
     const i = Number(b.dataset.d);
     f.design[i] = Number(b.dataset.v);

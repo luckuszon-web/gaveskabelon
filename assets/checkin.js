@@ -307,6 +307,7 @@ function previewMode() {
     Object.assign(st, { stage: "reveal", photo: d.photo || "", seat: g.seat });
     shell(); render();
     scrollTo(0, y);
+    parent.postMessage({ type: "preview-rendered" }, location.origin);
   });
   parent.postMessage({ type: "preview-ready" }, location.origin);
 }
