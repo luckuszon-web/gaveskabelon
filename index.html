@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=da09a2c8">
-<link rel="stylesheet" href="assets/print.css?v=da09a2c8">
+<link rel="stylesheet" href="assets/style.css?v=bbd77431">
+<link rel="stylesheet" href="assets/print.css?v=bbd77431">
 </head>
 <body>
 <nav class="nav">
@@ -51,14 +51,10 @@
             </ul>
           </div>
 
-          <div class="hero-visual">
-            <div class="hv" id="heroStage" role="img" aria-label="Eksempel på gavebillet, pas og check-in-side"></div>
-            <p class="hv-note">Eksempel. Billet og pas er pynt til indpakningen, ikke gyldige billetter eller rejsedokumenter.</p>
-            <div class="hv-switch" id="heroSwitch" role="tablist" aria-label="Vælg skabelon i eksemplet">
-              <button type="button" role="tab" data-hv="fly" class="on" aria-selected="true">✈ Flyrejse</button>
-              <button type="button" role="tab" data-hv="oplevelse" aria-selected="false">★ Oplevelse</button>
-              <button type="button" role="tab" data-hv="spa" aria-selected="false">❀ Spa-ophold</button>
-            </div>
+          <div class="hero-visual hero-photo">
+            <img src="assets/img/hero-1400.webp" srcset="assets/img/hero-800.webp 800w, assets/img/hero-1400.webp 1400w"
+              sizes="(max-width: 900px) 100vw, 560px" width="1400" height="1120" fetchpriority="high"
+              alt="Kvinde åbner en kuvert med en gavebillet foran juletræet og bliver glad overrasket">
           </div>
         </div>
       </header>
@@ -102,6 +98,16 @@
             <h2>Vælg, hvad du pakker ind</h2>
             <p class="muted">Samme spændende forløb, tre forskellige udtryk. Du vælger skabelonen i første trin.</p>
           </div>
+          <div class="demo">
+            <div class="hv" id="heroStage" role="img" aria-label="Eksempel på gavebillet, pas og check-in-side"></div>
+            <p class="hv-note">Eksempel. Billet og pas er pynt til indpakningen, ikke gyldige billetter eller rejsedokumenter.</p>
+            <div class="hv-switch" id="heroSwitch" role="tablist" aria-label="Vælg skabelon i eksemplet">
+              <button type="button" role="tab" data-hv="fly" class="on" aria-selected="true">✈ Flyrejse</button>
+              <button type="button" role="tab" data-hv="oplevelse" aria-selected="false">★ Oplevelse</button>
+              <button type="button" role="tab" data-hv="spa" aria-selected="false">❀ Spa-ophold</button>
+            </div>
+          </div>
+
           <div class="cards3">
             <div class="card tpl-card">
               <div class="ic" style="background:#1e2a44">✈</div>
@@ -325,21 +331,21 @@
 <script type="importmap">
 {
  "imports": {
-  "./assets/checkin.js": "./assets/checkin.js?v=da09a2c8",
-  "./assets/config.js": "./assets/config.js?v=da09a2c8",
-  "./assets/core.js": "./assets/core.js?v=da09a2c8",
-  "./assets/examples.js": "./assets/examples.js?v=da09a2c8",
-  "./assets/gave.js": "./assets/gave.js?v=da09a2c8",
-  "./assets/home.js": "./assets/home.js?v=da09a2c8",
-  "./assets/lav.js": "./assets/lav.js?v=da09a2c8",
-  "./assets/motifs.js": "./assets/motifs.js?v=da09a2c8",
-  "./assets/sheets.js": "./assets/sheets.js?v=da09a2c8",
-  "./assets/themes.js": "./assets/themes.js?v=da09a2c8"
+  "./assets/checkin.js": "./assets/checkin.js?v=bbd77431",
+  "./assets/config.js": "./assets/config.js?v=bbd77431",
+  "./assets/core.js": "./assets/core.js?v=bbd77431",
+  "./assets/examples.js": "./assets/examples.js?v=bbd77431",
+  "./assets/gave.js": "./assets/gave.js?v=bbd77431",
+  "./assets/home.js": "./assets/home.js?v=bbd77431",
+  "./assets/lav.js": "./assets/lav.js?v=bbd77431",
+  "./assets/motifs.js": "./assets/motifs.js?v=bbd77431",
+  "./assets/sheets.js": "./assets/sheets.js?v=bbd77431",
+  "./assets/themes.js": "./assets/themes.js?v=bbd77431"
  }
 }
 </script>
 <!-- version:end -->
-<script src="assets/qrcode.js?v=da09a2c8"></script>
-<script type="module" src="assets/home.js?v=da09a2c8"></script>
+<script src="assets/qrcode.js?v=bbd77431"></script>
+<script type="module" src="assets/home.js?v=bbd77431"></script>
 </body>
 </html>
