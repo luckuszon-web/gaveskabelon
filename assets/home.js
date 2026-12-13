@@ -64,7 +64,7 @@ async function show(id) {
 }
 
 // Skifter automatisk mellem skabelonerne. Vælger man selv, bliver valget stående lidt længere.
-const STEP = 6000, HOLD = 12000;
+const STEP = 3500, HOLD = 8000;
 function cycle(first = STEP) {
   clearTimeout(timer);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
