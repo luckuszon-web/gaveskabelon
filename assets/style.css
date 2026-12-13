@@ -49,7 +49,7 @@ p { margin: 0 0 1em; }
 @media (max-width: 720px) { .nav-links a:not(.btn) { display: none; } }
 
 /* Hero */
-.hero { padding: 64px 0 88px; overflow: hidden; }
+.hero { padding: 56px 0 60px; overflow: hidden; }
 .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
 .hero p.lead { font-size: 1.18rem; color: var(--muted); max-width: 33em; text-wrap: pretty; }
 .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; align-items: center; }
@@ -366,9 +366,46 @@ body.lb-open { overflow: hidden; }
 @media (max-width: 560px) { .st-rows { grid-template-columns: 1fr; } }
 
 /* Scroll-hint i check-in-telefonen */
-.pv-phone { position: relative; }
+.pv-phone:not(.hv-phone) { position: relative; }
 .pv-scroll { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 7px 14px; white-space: nowrap; font: 600 .74rem var(--sans); color: #fff; background: rgba(20, 28, 45, .9); border-radius: 999px; box-shadow: 0 6px 16px rgba(0, 0, 0, .25); pointer-events: none; transition: opacity .3s; }
 .pv-scroll span { display: inline-block; animation: pv-bob 1.4s ease-in-out infinite; }
 .pv-phone.scrolled .pv-scroll { opacity: 0; }
 @keyframes pv-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @media (max-width: 1100px) { body:not(.pv-show) .pv-scroll { display: none; } }
+
+/* Kompakt forside: sektionerne efter hero'en er mindre og tættere */
+section.block { padding: 56px 0; }
+section.block h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+section.block h3 { font-size: 1.15rem; }
+section.block .section-head { margin-bottom: 26px; max-width: 600px; }
+section.block .section-head p { font-size: .95rem; margin: 0; }
+section.block .eyebrow { margin-bottom: 8px; font-size: .72rem; }
+.cards3 { gap: 16px; }
+.card { padding: 20px 22px; border-radius: 16px; }
+.card p { font-size: .92rem; }
+.card .ic { width: 40px; height: 40px; margin-bottom: 12px; font-size: 1.15rem; }
+.ic-line svg { width: 22px; height: 22px; }
+.tpl-card .btn { margin-top: 16px; padding: 11px 20px; font-size: .92rem; }
+.compare { gap: 16px; }
+.compare h3 { margin-bottom: 4px; }
+.compare li { padding: 7px 0 7px 26px; font-size: .92rem; }
+.compare li::before { top: 7px; }
+.compare-punch { font-size: 1.3rem; margin-top: 28px; }
+.journey { gap: 14px; }
+.journey li { padding: 18px; }
+.journey li b { font-size: 1.08rem; }
+.journey li span { font-size: .88rem; }
+.steps3 { gap: 24px; }
+.steps3 .n { font-size: 2.2rem; margin-bottom: 6px; }
+.steps3 p { font-size: .92rem; margin: 0; }
+.price { gap: 32px; }
+.price-card { padding: 26px 28px; border-radius: 18px; }
+.price-amount { font-size: 3.2rem; }
+.checklist { margin: 16px 0 20px; }
+.checklist li { padding: 6px 0 6px 30px; font-size: .93rem; }
+.checklist li::before { top: 6px; }
+.faq details { padding: 12px 0; }
+.faq summary { font-size: .98rem; }
+.faq details p { font-size: .93rem; margin-top: 8px; }
+.footer { padding: 28px 0; }
+@media (max-width: 720px) { section.block { padding: 40px 0; } }
