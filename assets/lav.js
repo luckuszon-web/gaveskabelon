@@ -38,7 +38,7 @@ if (THEMES[qs.get("skabelon")]) setTemplate(qs.get("skabelon"));
 f.design = cleanDesign(f.design);
 f.design[2] = 0; f.design[3] = 0; // ikon og stempler kan ikke længere vælges i editoren
 const T = () => designed(theme(f.template), f.design);
-const steps = () => ["Skabelon", "Jer to", T().codes ? "Rejsen" : "Tid og sted", T().to, "Afsløringen", "Billeder", "Tjek og betal"];
+const steps = () => ["Skabelon", "Jer to", T().codes ? "Rejsen" : "Tid og sted", T().to, "Afsløring og billeder", "Tjek og betal"];
 
 function save() {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(f)); } catch {}
@@ -111,8 +111,8 @@ function validate(s) {
       need(f.destCity.trim(), `Udfyld “${t.to}”.`) || need(f.hints.every((h) => h.trim()), "Skriv alle tre hints.");
     case 4: return need(f.hotelName.trim(), `Udfyld “${t.stay}”.`) || need(f.letter.trim().length > 20, "Skriv et brev til modtageren.") ||
       need(f.sights.every((s) => s.trim()), `Skriv ${t.highlights.toLowerCase()} til stemplerne.`) ||
-      need(f.letter.length <= 600, "Brevet må højst være 600 tegn, så QR-koden kan scannes.");
-    case 5: return need(!uploading.size, "Vent et øjeblik, til billederne er uploadet.") || need(photo, `Tilføj et ${t.portrait} af modtageren.`);
+      need(f.letter.length <= 600, "Brevet må højst være 600 tegn, så QR-koden kan scannes.") ||
+      need(!uploading.size, "Vent et øjeblik, til billederne er uploadet.") || need(photo, `Tilføj et ${t.portrait} af modtageren.`);
     default: return "";
   }
 }
@@ -219,14 +219,13 @@ function stepHtml() {
       ${field("Hint 3 (nemmest)", input("hints.2", { ph: t.hintsPh[2] }))}
       <div class="help">Hints vises ét ad gangen, så modtageren aldrig sidder fast.</div>`;
     case 4: return `
-      <h2>Afsløringen</h2>
-      <p class="muted">Det her ser modtageren først, når gåden er løst.</p>
+      <h2>Afsløring og billeder</h2>
+      <p class="muted">Det her ser modtageren først, når gåden er løst. Billedet af modtageren bruges i passet.</p>
       <div class="row2">${field(t.stay, input("hotelName", { ph: t.stayPh[0] }))}${field(`Kort om ${t.g.stayDef}`, input("hotelDesc", { ph: t.stayPh[1] }))}</div>
       ${field("Dit brev", `<textarea data-k="letter" maxlength="600" style="min-height:180px" placeholder="Kære ${esc(f.recipient || "…")},">${esc(f.letter)}</textarea>`, "Dine egne ord, højst 600 tegn. Hele gaven gemmes i QR-koden, så kort er bedst.")}
       ${field("Pakkeliste (én ting pr. linje)", `<textarea data-k="packing" placeholder="${esc(t.packingPh).replace(/\n/g, "&#10;")}">${esc(f.packing)}</textarea>`)}
-      ${field(`${t.highlights} (stempler I–IV)`, `<div class="row2">${[0, 1, 2, 3].map((i) => input(`sights.${i}`, { ph: t.highlightsPh[i] })).join("")}</div>`, "Stemplerne viser kun romertal og neutrale symboler. Navnene afsløres efter check-in.")}`;
-    case 5: return `
-      <h2>Billeder</h2>
+      ${field(`${t.highlights} (stempler I–IV)`, `<div class="row2">${[0, 1, 2, 3].map((i) => input(`sights.${i}`, { ph: t.highlightsPh[i] })).join("")}</div>`, "Stemplerne viser kun romertal og neutrale symboler. Navnene afsløres efter check-in.")}
+      <h3 class="form-sub">Billeder</h3>
       <div class="field"><label>${t.portrait[0].toUpperCase() + t.portrait.slice(1)} af modtageren</label>
         <div class="photo-pick">
           <div class="ph" id="photoBox" style="cursor:pointer">${photo ? `<img src="${photo}" alt="Foto">` : "+ Vælg foto"}</div>
@@ -238,7 +237,7 @@ function stepHtml() {
       ${gallery("hotelImages", `Billeder af ${t.g.stayDef} (valgfri)`, `Vises ved afsløringen sammen med navnet på ${t.g.stayDef}.`)}
       ${gallery("cityImages", `Billeder af ${t.g.toDef} (valgfri)`, "Giv modtageren et indtryk af det, der venter. Billederne vises først, når hemmeligheden er gættet.")}
       ${field("Foto-opgaven under check-in", input("photoTask"), `Modtageren tager et foto under check-in. Det kommer med på ${t.g.cardDef} og bliver på telefonen.`)}`;
-    case 6: {
+    case 5: {
       const sp = spoilers();
       const row = (a, b) => `<tr><td>${a}</td><td>${String(b).trim() ? b : '<span class="muted">–</span>'}</td></tr>`;
       const when = (d, tm) => [d ? longDate(d) : "", tm ? `kl. ${esc(tm)}` : ""].filter(Boolean).join(" ");
@@ -282,7 +281,7 @@ function render() {
   $("#cancelNote").hidden = !(cancelled && step === 0);
   const last = step === s.length - 1;
   $("#panel").innerHTML = (CONFIG.testMode ? `<div class="notice warn" style="margin-bottom:18px">Testtilstand: du kan springe alle felter over. Tomme felter fyldes med eksempler, når gaven laves.</div>` : "") + stepHtml() + `
-    <div class="err" id="err">${esc(error || (step === 5 ? uploadErr : ""))}</div>
+    <div class="err" id="err">${esc(error || (step === 4 ? uploadErr : ""))}</div>
     <div class="wiz-nav">
       ${step > 0 ? `<button type="button" class="btn btn-ghost" id="back">Tilbage</button>` : "<span></span>"}
       ${last ? `<button type="button" class="btn btn-primary" id="pay">${CONFIG.paymentLink && !CONFIG.skipPayment ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven (testtilstand)`}</button>`
@@ -412,7 +411,7 @@ async function placeholderQr() {
 }
 
 function previewForStep() {
-  const want = ["billet", "billet", "billet", "checkin", "checkin", "pas", "billet"][step];
+  const want = ["billet", "pas", "billet", "checkin", "checkin", "billet"][step];
   if (lastStepTab !== step) { lastStepTab = step; pvTab = want; if (want === "pas") pvSide = "inde"; }
   renderPreview();
 }
@@ -574,7 +573,7 @@ addEventListener("message", (e) => {
 });
 
 // Editoren skifter efter trinnet: design på første side, personlige tilvalg på resten.
-const ED_TAB = { 1: "billet", 2: "billet", 3: "checkin", 4: "checkin", 5: "pas" };
+const ED_TAB = { 1: "pas", 2: "billet", 3: "checkin", 4: "checkin" };
 function renderEditor(t) {
   const ed = $("#pvEditor");
   // Skriver kunden i et felt i editoren, må den ikke tegnes om (så mister feltet fokus).
@@ -596,25 +595,25 @@ function renderEditor(t) {
       <p class="pv-hint">Gælder hele gaven. Skift fane ovenfor for at se billet, pas og check-in.</p>
       ${row("Farver", `<div class="pv-opts ${tab === "billet" ? "pv-grid2" : "pv-grid"}">${pals}</div>`)}
       ${row("Skrifttype", `<div class="pv-opts pv-grid2">${fonts}</div>`)}`;
-  } else if (step === 1 || step === 2) {
-    html = `<h3>Gør ${esc(t.g.ticketDef)} personlig</h3>
+  } else if (step === 1) {
+    html = `<h3>Gør ${esc(t.g.passDef)} personligt</h3>
+      ${row("Mønster på indersiden", `<div class="pv-opts pv-grid pv-grid5">${PATTERNS.map((pn, i) => opt(4, i, `<span class="mt mt-pat">${guilloche(i, t.colors.foil)}</span><span class="nm">${esc(pn)}</span>`, pn, "pv-pal")).join("")}</div>`)}
+      ${row("Tekst på bagsiden", `<textarea class="pv-in" data-text="passBack" maxlength="160" rows="3" placeholder="${esc(t.passText)}">${esc(f.passBack)}</textarea>`, "Skriv en personlig tekst, eller lad standardteksten stå. Højst 160 tegn.")}`;
+  } else if (step === 2) {
+    html = `<h3>Gør ${esc(t.g.ticketDef)} personlig${/et$/.test(t.g.ticketDef) ? "t" : ""}</h3>
       ${row(`Klasse på ${esc(t.g.ticketDef)}`, `<div class="pv-opts">${pick("ticketClass", 0, `<span class="nm">Ingen</span>`, "Ingen")}${t.classes.map((c, i) => pick("ticketClass", i + 1, `<span class="nm">${esc(c)}</span>`, c)).join("")}</div>`, "Står øverst på billetten og på check-in-siden.")}
       ${row("Hilsen på billetten", `<input class="pv-in" data-text="ticketNote" maxlength="40" value="${esc(f.ticketNote)}" placeholder="Fx God tur, skat!">`, "Står i bunden af billetten. Højst 40 tegn, og den må ikke afsløre noget.")}`;
   } else if (step === 3 || step === 4) {
     html = `<h3>Gør afsløringen personlig</h3>
       ${row("Overskrift", `<div class="pv-list">${t.eyebrows.map((e, i) => pick("revealHead", i, `<span class="pv-eb">${esc(e)}</span><span class="pv-dest">${esc(reveal.dy || "…")}!</span>`, e, "pv-line")).join("")}</div>`)}
       ${row("Effekt, når hemmeligheden afsløres", `<div class="pv-opts">${EFFECTS.map((e, i) => pick("revealFx", i, `<span class="nm">${["", "🎉 ", "♥ ", "★ "][i]}${esc(e)}</span>`, e)).join("")}</div>`, "Vælg en effekt for at se den i telefonen.")}`;
-  } else if (step === 5) {
-    html = `<h3>Gør ${esc(t.g.passDef)} personligt</h3>
-      ${row("Mønster på indersiden", `<div class="pv-opts pv-grid pv-grid5">${PATTERNS.map((pn, i) => opt(4, i, `<span class="mt mt-pat">${guilloche(i, t.colors.foil)}</span><span class="nm">${esc(pn)}</span>`, pn, "pv-pal")).join("")}</div>`)}
-      ${row("Tekst på bagsiden", `<textarea class="pv-in" data-text="passBack" maxlength="160" rows="3" placeholder="${esc(t.passText)}">${esc(f.passBack)}</textarea>`, "Skriv en personlig tekst, eller lad standardteksten stå. Højst 160 tegn.")}`;
   } else {
     const fx = Number(f.revealFx) || 0, cls = Number(f.ticketClass) || 0;
     const recap = [
       ["Farver", PALETTES[d[0]].name, 0], ["Skrift", FONTS[d[1]].name, 0],
-      ["Klasse", cls ? t.classes[cls - 1] : "Ingen", 1], ["Hilsen", f.ticketNote.trim() || "Ingen", 1],
+      ["Klasse", cls ? t.classes[cls - 1] : "Ingen", 2], ["Hilsen", f.ticketNote.trim() || "Ingen", 2],
       ["Overskrift", t.eyebrows[Number(f.revealHead) || 0], 3], ["Effekt", EFFECTS[fx], 3],
-      ["Mønster", PATTERNS[d[4]], 5], ["Bagside", f.passBack.trim() ? "Egen tekst" : "Standard", 5],
+      ["Mønster", PATTERNS[d[4]], 1], ["Bagside", f.passBack.trim() ? "Egen tekst" : "Standard", 1],
     ];
     html = `<h3>Dit design</h3>
       <table class="pv-recap">${recap.map(([a, v, s]) => `<tr><td>${a}</td><td>${esc(v)}</td><td><button type="button" class="pv-link" data-goto="${s}">Ret</button></td></tr>`).join("")}</table>`;

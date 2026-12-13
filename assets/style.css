@@ -341,3 +341,4 @@ body.lb-open { overflow: hidden; }
 .pv-link { border: 0; background: none; color: var(--terra); font: 600 .82rem var(--sans); cursor: pointer; padding: 0; }
 .pv-link:hover { text-decoration: underline; }
 .hv-note { text-align: center; font-size: .78rem; color: var(--muted); margin: 10px auto 0; max-width: 34em; }
+.form-sub { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; margin: 26px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); }
