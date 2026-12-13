@@ -286,7 +286,7 @@ export default function Wizard() {
         );
       case 3:
         return (
-          need(/^[A-Z]{3}$/i.test(f.destCode), "Destinationens lufthavnskode skal være 3 bogstaver, fx FCO.") ||
+          need(/^[A-Z]{3}$/i.test(f.destCode), "Destinationens lufthavnskode skal være 3 bogstaver, fx LIS.") ||
           need(!!f.destCity.trim(), "Skriv destinationens by.") ||
           need(f.passwords.length > 0 || !!f.destCity.trim(), "Tilføj mindst ét kodeord.") ||
           need(f.hints.every((h) => h.trim()), "Skriv alle tre hints.")
@@ -417,11 +417,11 @@ export default function Wizard() {
               <div className="row2">
                 <div className="field">
                   <label>Modtagerens fornavn</label>
-                  <input value={f.recipient} onChange={(e) => set("recipient", e.target.value)} placeholder="Celina" />
+                  <input value={f.recipient} onChange={(e) => set("recipient", e.target.value)} placeholder="Sofie" />
                 </div>
                 <div className="field">
                   <label>Dit fornavn</label>
-                  <input value={f.giver} onChange={(e) => set("giver", e.target.value)} placeholder="Lucas" />
+                  <input value={f.giver} onChange={(e) => set("giver", e.target.value)} placeholder="Emil" />
                 </div>
               </div>
               <div className="field">
@@ -438,7 +438,7 @@ export default function Wizard() {
               <div className="field">
                 <label>Svar på sikkerhedsspørgsmålet “Hvem rejser du med?”</label>
                 <ChipInput values={f.travelWith} onChange={(v) => set("travelWith", v)} placeholder="Fx dit navn eller kælenavn" />
-                <div className="help">Tilføj alle de svar, der skal godkendes, fx “Lucas” og “Luke”. Store/små bogstaver er ligegyldige.</div>
+                <div className="help">Tilføj alle de svar, der skal godkendes, fx “Emil” og “Emse”. Store/små bogstaver er ligegyldige.</div>
               </div>
               <div className="field">
                 <label>Din e-mail</label>
@@ -454,7 +454,7 @@ export default function Wizard() {
               <p className="muted">Flyselskabet er fiktivt og personligt. Brug aldrig et rigtigt flyselskabs navn.</p>
               <div className="field">
                 <label>Flyselskabets navn</label>
-                <input value={f.airline} onChange={(e) => set("airline", e.target.value)} placeholder="Lukes Airways" />
+                <input value={f.airline} onChange={(e) => set("airline", e.target.value)} placeholder="Emils Airways" />
               </div>
               <div className="row2">
                 <div className="field">
@@ -528,16 +528,16 @@ export default function Wizard() {
               <div className="row3">
                 <div className="field">
                   <label>Destination (kode)</label>
-                  <input className="mono" value={f.destCode} maxLength={3} placeholder="FCO" onChange={(e) => set("destCode", e.target.value.toUpperCase())} />
+                  <input className="mono" value={f.destCode} maxLength={3} placeholder="LIS" onChange={(e) => set("destCode", e.target.value.toUpperCase())} />
                 </div>
                 <div className="field" style={{ gridColumn: "span 2" }}>
                   <label>Destination (by)</label>
-                  <input value={f.destCity} placeholder="Rom" onChange={(e) => set("destCity", e.target.value)} />
+                  <input value={f.destCity} placeholder="Lissabon" onChange={(e) => set("destCity", e.target.value)} />
                 </div>
               </div>
               <div className="field">
                 <label>Kodeord, der låser destinationen op</label>
-                <ChipInput values={f.passwords} onChange={(v) => set("passwords", v)} placeholder="Fx Rom, Roma, Rome" />
+                <ChipInput values={f.passwords} onChange={(v) => set("passwords", v)} placeholder="Fx Lissabon, Lisboa, Lisbon" />
                 <div className="help">Modtageren skal gætte byen. Tilføj alle stavemåder, der skal godkendes.</div>
               </div>
               {[0, 1, 2].map((i) => (
@@ -546,7 +546,7 @@ export default function Wizard() {
                   <input
                     value={f.hints[i]}
                     onChange={(e) => setAt("hints", i, e.target.value)}
-                    placeholder={["Byen blev ikke bygget på én dag", "Alle veje fører hertil", "Læs “amor” baglæns"][i]}
+                    placeholder={["Byen ligger på syv bakker", "Her blev fado født", "Hjemby for pastel de nata"][i]}
                   />
                 </div>
               ))}
@@ -561,11 +561,11 @@ export default function Wizard() {
               <div className="row2">
                 <div className="field">
                   <label>Hotellets navn</label>
-                  <input value={f.hotelName} onChange={(e) => set("hotelName", e.target.value)} placeholder="Palazzo Baj" />
+                  <input value={f.hotelName} onChange={(e) => set("hotelName", e.target.value)} placeholder="Casa do Rio" />
                 </div>
                 <div className="field">
                   <label>Kort om hotellet</label>
-                  <input value={f.hotelDesc} onChange={(e) => set("hotelDesc", e.target.value)} placeholder="Boutiquehotel i Trastevere" />
+                  <input value={f.hotelDesc} onChange={(e) => set("hotelDesc", e.target.value)} placeholder="Boutiquehotel i Alfama" />
                 </div>
               </div>
               <div className="field">
@@ -575,13 +575,13 @@ export default function Wizard() {
               </div>
               <div className="field">
                 <label>Pakkeliste (én ting pr. linje)</label>
-                <textarea value={f.packing} onChange={(e) => set("packing", e.target.value)} placeholder={"Gode sko\nVarm jakke\nEn mønt til fontænen"} />
+                <textarea value={f.packing} onChange={(e) => set("packing", e.target.value)} placeholder={"Gode sko\nVarm jakke\nSolbriller"} />
               </div>
               <div className="field">
                 <label>Fire seværdigheder (passets stempler I–IV)</label>
                 <div className="row2">
                   {[0, 1, 2, 3].map((i) => (
-                    <input key={i} value={f.sights[i]} onChange={(e) => setAt("sights", i, e.target.value)} placeholder={["Trevi-fontænen", "Colosseum", "Pantheon", "Vatikanet"][i]} />
+                    <input key={i} value={f.sights[i]} onChange={(e) => setAt("sights", i, e.target.value)} placeholder={["Belém-tårnet", "Sporvogn 28", "Alfama", "São Jorge-borgen"][i]} />
                   ))}
                 </div>
                 <div className="help">Stemplerne viser kun romertal og neutrale symboler. Navnene afsløres efter check-in.</div>

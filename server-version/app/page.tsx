@@ -45,7 +45,7 @@ export default function Home() {
             <div className="bp">
               <div className="bp-main">
                 <div className="bp-head">
-                  <span className="air">Lukes Airways</span>
+                  <span className="air">Emils Airways</span>
                   <span className="tag">BOARDING PASS</span>
                 </div>
                 <div className="bp-route">
@@ -64,15 +64,15 @@ export default function Home() {
                 <div className="bp-grid">
                   <div>
                     <label>Passager</label>
-                    <b>CELINA</b>
+                    <b>SOFIE</b>
                   </div>
                   <div>
                     <label>Dato</label>
-                    <b>21 JAN</b>
+                    <b>14 MAR</b>
                   </div>
                   <div>
                     <label>Afgang</label>
-                    <b>18:05</b>
+                    <b>09:40</b>
                   </div>
                   <div>
                     <label>Sæde</label>
@@ -83,7 +83,7 @@ export default function Home() {
               <div className="bp-stub">
                 <small>SCAN FOR CHECK-IN</small>
                 <div className="qr" />
-                <small>LK2101</small>
+                <small>EM4827</small>
               </div>
             </div>
             <div className="passport-mini">
@@ -266,7 +266,7 @@ export default function Home() {
             </details>
             <details>
               <summary>Bruger I rigtige flyselskaber?</summary>
-              <p>Nej. Flyselskabet er altid fiktivt og personligt, fx “Lukes Airways”. Du vælger selv navnet.</p>
+              <p>Nej. Flyselskabet er altid fiktivt og personligt, fx “Emils Airways”. Du vælger selv navnet.</p>
             </details>
             <details>
               <summary>Hvad med billederne?</summary>

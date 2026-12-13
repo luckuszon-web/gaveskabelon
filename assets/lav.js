@@ -90,7 +90,7 @@ function validate(s) {
     case 2: return need(/^[A-Z]{3}$/i.test(f.fromCode), "Lufthavnskoden skal være 3 bogstaver, fx CPH.") ||
       need(f.fromCity.trim(), "Skriv byen, I flyver fra.") || need(f.outDate && f.outTime, "Udfyld dato og tid for udrejse.") ||
       need(f.homeDate && f.homeTime, "Udfyld dato og tid for hjemrejse.") || need(f.homeDate >= f.outDate, "Hjemrejsen ligger før udrejsen.");
-    case 3: return need(/^[A-Z]{3}$/i.test(f.destCode), "Destinationens lufthavnskode skal være 3 bogstaver, fx FCO.") ||
+    case 3: return need(/^[A-Z]{3}$/i.test(f.destCode), "Destinationens lufthavnskode skal være 3 bogstaver, fx LIS.") ||
       need(f.destCity.trim(), "Skriv destinationens by.") || need(f.hints.every((h) => h.trim()), "Skriv alle tre hints.");
     case 4: return need(f.hotelName.trim(), "Skriv hotellets navn.") || need(f.letter.trim().length > 20, "Skriv et brev til modtageren.") ||
       need(f.sights.every((s) => s.trim()), "Skriv fire seværdigheder til stemplerne.") ||
@@ -106,13 +106,13 @@ function stepHtml() {
     case 0: return `
       <h2>Hvem er gaven til?</h2>
       <p class="muted">Navnene står på boardingpas, pas og check-in-siden. Skriv dem præcis, som de skal stå.</p>
-      <div class="row2">${field("Modtagerens fornavn", input("recipient", { ph: "Celina" }))}${field("Dit fornavn", input("giver", { ph: "Lucas" }))}</div>
+      <div class="row2">${field("Modtagerens fornavn", input("recipient", { ph: "Sofie" }))}${field("Dit fornavn", input("giver", { ph: "Emil" }))}</div>
       ${field("Modtagerens alder (valgfri)", input("recipientAge", { ph: "29", max: 3, style: "max-width:140px" }), "Står på passets personside.")}
-      ${field("Svar på sikkerhedsspørgsmålet “Hvem rejser du med?”", chips("travelWith", "Fx dit navn eller kælenavn"), "Tilføj alle de svar, der skal godkendes, fx “Lucas” og “Luke”. Store/små bogstaver er ligegyldige.")}`;
+      ${field("Svar på sikkerhedsspørgsmålet “Hvem rejser du med?”", chips("travelWith", "Fx dit navn eller kælenavn"), "Tilføj alle de svar, der skal godkendes, fx “Emil” og “Emse”. Store/små bogstaver er ligegyldige.")}`;
     case 1: return `
       <h2>Dit flyselskab</h2>
       <p class="muted">Flyselskabet er fiktivt og personligt. Brug aldrig et rigtigt flyselskabs navn.</p>
-      ${field("Flyselskabets navn", input("airline", { ph: "Lukes Airways" }))}
+      ${field("Flyselskabets navn", input("airline", { ph: "Emils Airways" }))}
       <div class="row2">
         ${field("Bookingnummer", input("bookingNumber", { cls: "mono", upper: 1 }), "Står på boardingpasset. Bruges til at logge ind.")}
         ${field("Pasnummer", input("passportNumber", { cls: "mono", upper: 1 }), "Står kun i passet. Er et sikkerhedsspørgsmål, så passet skal gives samtidig.")}
@@ -130,19 +130,19 @@ function stepHtml() {
     case 3: return `
       <h2>Den hemmelige destination</h2>
       <div class="notice">🔒 Alt fra nu af krypteres i din browser med kodeordet. Ingen andre kan se destinationen.</div>
-      <div class="row3">${field("Destination (kode)", input("destCode", { cls: "mono", upper: 1, max: 3, ph: "FCO" }))}${field("Destination (by)", input("destCity", { ph: "Rom" }), "", "grid-column:span 2")}</div>
-      ${field("Ekstra stavemåder, der også skal godkendes", chips("passwords", "Fx Roma, Rome"), "Byens navn fra feltet ovenfor godkendes altid. Tilføj andre stavemåder her.")}
-      ${field("Hint 1 (sværest)", input("hints.0", { ph: "Byen blev ikke bygget på én dag" }))}
-      ${field("Hint 2", input("hints.1", { ph: "Alle veje fører hertil" }))}
-      ${field("Hint 3 (nemmest)", input("hints.2", { ph: "Læs “amor” baglæns" }))}
+      <div class="row3">${field("Destination (kode)", input("destCode", { cls: "mono", upper: 1, max: 3, ph: "LIS" }))}${field("Destination (by)", input("destCity", { ph: "Lissabon" }), "", "grid-column:span 2")}</div>
+      ${field("Ekstra stavemåder, der også skal godkendes", chips("passwords", "Fx Lisboa, Lisbon"), "Byens navn fra feltet ovenfor godkendes altid. Tilføj andre stavemåder her.")}
+      ${field("Hint 1 (sværest)", input("hints.0", { ph: "Byen ligger på syv bakker" }))}
+      ${field("Hint 2", input("hints.1", { ph: "Her blev fado født" }))}
+      ${field("Hint 3 (nemmest)", input("hints.2", { ph: "Hjemby for pastel de nata" }))}
       <div class="help">Hints vises ét ad gangen, så modtageren aldrig sidder fast.</div>`;
     case 4: return `
       <h2>Afsløringen</h2>
       <p class="muted">Det her ser modtageren først, når destinationen er gættet.</p>
-      <div class="row2">${field("Hotellets navn", input("hotelName", { ph: "Palazzo Baj" }))}${field("Kort om hotellet", input("hotelDesc", { ph: "Boutiquehotel i Trastevere" }))}</div>
+      <div class="row2">${field("Hotellets navn", input("hotelName", { ph: "Casa do Rio" }))}${field("Kort om hotellet", input("hotelDesc", { ph: "Boutiquehotel i Alfama" }))}</div>
       ${field("Dit brev", `<textarea data-k="letter" maxlength="600" style="min-height:180px" placeholder="Kære ${esc(f.recipient || "…")},">${esc(f.letter)}</textarea>`, "Dine egne ord, højst 600 tegn. Hele gaven gemmes i QR-koden, så kort er bedst.")}
-      ${field("Pakkeliste (én ting pr. linje)", `<textarea data-k="packing" placeholder="Gode sko&#10;Varm jakke&#10;En mønt til fontænen">${esc(f.packing)}</textarea>`)}
-      ${field("Fire seværdigheder (passets stempler I–IV)", `<div class="row2">${[0, 1, 2, 3].map((i) => input(`sights.${i}`, { ph: ["Trevi-fontænen", "Colosseum", "Pantheon", "Vatikanet"][i] })).join("")}</div>`, "Stemplerne viser kun romertal og neutrale symboler. Navnene afsløres efter check-in.")}`;
+      ${field("Pakkeliste (én ting pr. linje)", `<textarea data-k="packing" placeholder="Gode sko&#10;Varm jakke&#10;Solbriller">${esc(f.packing)}</textarea>`)}
+      ${field("Fire seværdigheder (passets stempler I–IV)", `<div class="row2">${[0, 1, 2, 3].map((i) => input(`sights.${i}`, { ph: ["Belém-tårnet", "Sporvogn 28", "Alfama", "São Jorge-borgen"][i] })).join("")}</div>`, "Stemplerne viser kun romertal og neutrale symboler. Navnene afsløres efter check-in.")}`;
     case 5: return `
       <h2>Billeder</h2>
       <div class="field"><label>Pasfoto af modtageren</label>
