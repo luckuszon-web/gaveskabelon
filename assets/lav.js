@@ -120,7 +120,17 @@ function stepHtml() {
       <div class="templates">${Object.values(THEMES).map((x) => `
         <button type="button" class="tpl ${x.id === f.template ? "on" : ""}" data-tpl="${x.id}" style="--c:${x.colors.main};--a:${x.colors.accent}">
           <span class="tpl-ic">${x.icon}</span><b>${x.name}</b><span>${x.pitch}</span>
-        </button>`).join("")}</div>`;
+        </button>`).join("")}</div>
+      <div class="tpl-preview">
+        <h3>Sådan ser gaven ud: ${esc(t.name.toLowerCase())}</h3>
+        <div class="pv-grid">
+          <figure class="pv-pas"><a href="assets/preview/${t.id}-pas.jpg" target="_blank" rel="noopener"><img src="assets/preview/${t.id}-pas.jpg" alt="Eksempel på ${t.g.passDef}" loading="lazy"></a>
+            <figcaption><b>${t.g.passDef[0].toUpperCase() + t.g.passDef.slice(1)}</b> printes på A4 og foldes. Med modtagerens foto og fire stempler.</figcaption></figure>
+          <figure class="pv-phone"><a href="assets/preview/${t.id}-checkin.jpg" target="_blank" rel="noopener"><img src="assets/preview/${t.id}-checkin.jpg" alt="Eksempel på check-in-siden" loading="lazy"></a>
+            <figcaption><b>Check-in-siden</b> til sidst, når hemmeligheden er afsløret.</figcaption></figure>
+        </div>
+        <p class="help">Eksempler med opdigtede navne. Din gave får dine egne navne, datoer og tekster. ${t.g.ticketDef[0].toUpperCase() + t.g.ticketDef.slice(1)} følger også med.</p>
+      </div>`;
     case 1: return `
       <h2>Hvem er gaven til?</h2>
       <p class="muted">Navnene står på ${t.g.ticketDef}, ${t.g.passDef} og check-in-siden. Skriv dem præcis, som de skal stå.</p>
