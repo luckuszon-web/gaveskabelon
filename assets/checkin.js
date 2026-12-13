@@ -1,9 +1,9 @@
 import { theme, applyColors } from "./themes.js";
-import { DEFAULT_PHOTO_TASK, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
+import { DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
 const ORDER = ["login", "trip", "security", "photo", "seat", "dest", "reveal"];
-const stepper = () => [["Log ind", ["login"]], [t.codes ? "Rejse" : "Booking", ["trip"]], ["Sikkerhed", ["security", "photo"]], [t.seat, ["seat"]], [t.card[0].toUpperCase() + t.card.slice(1), ["dest", "reveal"]]];
+const stepper = () => [["Log ind", ["login"]], [t.bookingStep, ["trip"]], ["Sikkerhed", ["security", "photo"]], ...(t.codes ? [[t.seat, ["seat"]]] : []), [t.card[0].toUpperCase() + t.card.slice(1), ["dest", "reveal"]]];
 const ROMAN = ["I", "II", "III", "IV"];
 const SYMBOLS = ["✈", "⌖", "♥", "☀"];
 
@@ -11,19 +11,19 @@ let g, t, sealed, reveal = null;
 const st = { stage: "login", tries: 0, err: "", secQ: 0, manual: false, photo: "", seat: "", hints: 0, busy: false, shareMsg: "" };
 
 function shell() {
-  document.title = `${g.airline} · Online check-in`;
+  document.title = `${g.airline} · ${t.checkin}`;
   $("#ci").innerHTML = `
     <div class="ci-top"><div class="in"><span>Dansk</span><span>DKK</span><span>${esc(g.airline)} Club</span></div></div>
     <header class="ci-head"><div class="in"><div class="ci-logo"><i>${t.icon}</i>${esc(g.airline)}</div>
       <nav class="ci-menu">${t.menu.map((m) => `<span>${m}</span>`).join("")}</nav></div></header>
     <div class="ci-steps"><div class="in" id="stepper"></div></div>
-    <div class="ci-info"><div class="in">${esc(t.checkin)} for ${esc(t.number.toLowerCase())} ${esc(g.flightNo)} den ${longDate(g.outDate)} er nu åben.</div></div>
+    <div class="ci-info"><div class="in">${esc(t.checkin)} ${t.codes ? `for ${esc(t.number.toLowerCase())} ${esc(g.flightNo)}` : `hos ${esc(g.airline)}`} den ${longDate(g.outDate)} er nu åben.</div></div>
     <main class="ci-main" id="main"></main>
     <footer class="ci-foot"><div class="in">
       <div><b>${esc(g.airline)}</b>Om os<br>Presse<br>Karriere</div>
-      <div><b>Rejseinfo</b>Bagage<br>Check-in<br>Lufthavne</div>
+      <div><b>${t.footer[0]}</b>${t.footer[1]}</div>
       <div><b>Kundeservice</b>Kontakt<br>Hjælp<br>♡ ${t.icon} ◎</div>
-      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(g.airline)}</span><span>Fiktivt flyselskab</span></div>
+      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(g.airline)}</span><span>${t.footer[2]}</span></div>
     </div></footer>
     <input type="file" accept="image/*" capture="user" hidden id="file">`;
   $("#file").onchange = async (e) => {
@@ -54,27 +54,29 @@ function view() {
   switch (st.stage) {
     case "login": return `
       <form class="ci-card" id="form">
-        <h2>${esc(t.checkin)}</h2><p>Log ind med bookingnummeret fra ${esc(t.g.ticketDef)}.</p>
-        <div class="ci-field"><label>Bookingnummer</label><input class="code" id="in" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></div>
-        <button class="ci-btn">Find min booking</button>
+        <h2>${esc(t.checkin)}</h2>${t.codes ? `<p>Log ind med bookingnummeret fra ${esc(t.g.ticketDef)}.</p>
+        <div class="ci-field"><label>Bookingnummer</label><input class="code" id="in" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></div>`
+        : `<p>Skriv dit fornavn, som det står på ${esc(t.g.ticketDef)}.</p>
+        <div class="ci-field"><label>Fornavn</label><input id="in" autocomplete="off" placeholder="Dit fornavn"></div>`}
+        <button class="ci-btn">Find min ${t.booking}</button>
         ${st.err ? `<div class="ci-err">${st.err}</div>` : ""}
-        ${st.tries >= 3 ? `<div class="ci-help"><b>Hjælp:</b> Bookingnummeret står på ${esc(t.g.ticketDef)}, under QR-koden og nederst til højre. Det består af bogstaver og tal.</div>` : ""}
+        ${st.tries >= 3 && t.codes ? `<div class="ci-help"><b>Hjælp:</b> Bookingnummeret står på ${esc(t.g.ticketDef)}, under QR-koden og nederst til højre. Det består af bogstaver og tal.</div>` : ""}
       </form>`;
     case "trip": return `
       <div class="ci-card">
-        <h2>Din booking</h2><p>Hej ${esc(g.recipient)}. Bekræft venligst, at dette er din booking.</p>
+        <h2>Din ${t.booking}</h2><p>Hej ${esc(g.recipient)}. Bekræft venligst, at dette er din ${t.booking}.</p>
         <div class="flight">
           <div class="r"><div><div class="c${t.codes ? "" : " txt"}">${esc(t.codes ? g.fromCode : g.fromCity)}</div><div class="ct">${esc(t.codes ? g.fromCity : t.from)}</div></div>
             <div class="pl"><span>${t.icon}</span></div>
             <div style="text-align:right"><div class="c q">???</div><div class="ct">${esc(t.afterCheckin)}</div></div></div>
-          ${flightGrid([[t.number, g.flightNo], [t.outTime, `${shortDate(g.outDate)} ${g.outTime}`], [t.home, `${shortDate(g.homeDate)} ${g.homeTime}`],
+          ${flightGrid([t.codes ? [t.number, g.flightNo] : ["Sammen med", g.giver.toUpperCase()], [t.outTime, `${shortDate(g.outDate)} ${g.outTime}`], [t.home, `${shortDate(g.homeDate)} ${g.homeTime}`],
             [t.holder, g.recipient.toUpperCase()], [t.early, boardingTime(g.outTime)], t.klasse])}
         </div>
-        <button class="ci-btn" id="ok">Ja, det er min booking</button>
+        <button class="ci-btn" id="ok">Ja, det er min ${t.booking}</button>
       </div>`;
     case "security": return `
       <form class="ci-card" id="form">
-        <h2>Sikkerhedstjek</h2><p>Af sikkerhedshensyn skal du besvare to spørgsmål. Spørgsmål ${st.secQ + 1} af 2.</p>
+        <h2>Sikkerhedstjek</h2><p>${t.codes ? `Af sikkerhedshensyn skal du besvare to spørgsmål. Spørgsmål ${st.secQ + 1} af 2.` : "Af sikkerhedshensyn skal du besvare et spørgsmål."}</p>
         ${!st.manual ? `
           <div class="ci-field"><label>${st.secQ === 0 ? "Hvem skal du afsted med?" : "Hvad er dit pasnummer?"}</label>
             <input id="in" ${st.secQ === 1 ? 'class="code"' : ""} autocomplete="off" placeholder="${st.secQ === 0 ? "Fornavn" : "Står i dit pas"}"></div>
@@ -86,8 +88,8 @@ function view() {
       </form>`;
     case "photo": return `
       <div class="ci-card">
-        <h2>Pasfoto</h2><p>${esc(g.photoTask)}</p>
-        <div class="selfie" data-pick style="cursor:pointer">${st.photo ? `<img src="${st.photo}" alt="Dit pasfoto">` : "📷 Tryk for at tage et foto"}</div>
+        <h2>${t.photoTitle}</h2><p>${esc(g.photoTask)}</p>
+        <div class="selfie" data-pick style="cursor:pointer">${st.photo ? `<img src="${st.photo}" alt="Dit foto">` : "📷 Tryk for at tage et foto"}</div>
         <p style="font-size:.8rem;text-align:center">Fotoet bliver på din telefon og bruges kun på ${esc(t.g.cardDef)}.</p>
         ${st.photo ? `<button class="ci-btn" id="use">Brug dette foto</button><button class="ci-btn sec" data-pick>Tag et nyt</button>`
           : `<button class="ci-btn" data-pick>Tag foto</button><button class="ci-btn sec" id="skip">Spring over</button>`}
@@ -95,7 +97,8 @@ function view() {
     case "seat": {
       const initial = g.giver.charAt(0).toUpperCase();
       let cells = "";
-      for (let r = 1; r <= 6; r++) {
+      const start = Math.max(1, (parseInt(g.seat, 10) || 1) - 2);
+      for (let r = start; r < start + 6; r++) {
         ["A", "B", "C", "D", "E", "F"].forEach((l, li) => {
           if (li === 3) cells += `<div class="aisle">${r}</div>`;
           const id = `${r}${l}`;
@@ -128,29 +131,29 @@ function view() {
       const gallery = (list, alt) => list.length ? `<div class="gallery">${list.map((u, i) => `<img src="${esc(safeUrl(u))}" alt="${esc(alt)} ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>` : "";
       return `
       <div class="reveal-hero"><div class="eyebrow">${esc(t.revealEyebrow)}</div><h1>${esc(r.dy)}!</h1>
-        <p style="color:#5d6678">${longDate(g.outDate)} – ${longDate(g.homeDate)}</p></div>
+        <p style="color:#5d6678">${g.outDate === g.homeDate ? `${longDate(g.outDate)} kl. ${esc(g.outTime)}` : `${longDate(g.outDate)} til ${longDate(g.homeDate)}`}</p></div>
       <div class="bcard">
         <div class="bcard-h"><span>${esc(g.airline)}</span><span>${esc(t.ticketEn)}</span></div>
         <div class="bcard-b">
           <div>${t.codes ? `<div class="bcard-r"><span class="c">${esc(g.fromCode)}</span><span style="color:var(--t-gold)">${t.icon}</span><span class="c d">${esc(r.dc)}</span></div>` : `<div class="bcard-r"><span class="c d txt">${esc(r.dy)}</span></div>`}
-            <div style="font-size:.82rem;color:#5d6678">${esc(g.fromCity)} → ${esc(r.dy)}</div></div>
+            <div style="font-size:.82rem;color:#5d6678">${t.codes ? `${esc(g.fromCity)} → ${esc(r.dy)}` : esc(r.hn)}</div></div>
           <div class="bcard-photo" ${st.photo ? "" : "data-pick"}>${st.photo ? `<img src="${st.photo}" alt="">` : ""}</div>
         </div>
-        <div class="bcard-g">${[[t.holder.toUpperCase(), g.recipient.toUpperCase()], [t.number.toUpperCase(), g.flightNo], [t.outTime.toUpperCase(), `${shortDate(g.outDate)} ${g.outTime}`], [t.seat.toUpperCase(), st.seat || g.seat]]
+        <div class="bcard-g">${[[t.holder.toUpperCase(), g.recipient.toUpperCase()], ...(t.codes ? [[t.number.toUpperCase(), g.flightNo]] : [["MED", g.giver.toUpperCase()]]), [t.outTime.toUpperCase(), `${shortDate(g.outDate)} ${g.outTime}`], t.codes ? [t.seat.toUpperCase(), st.seat || g.seat] : [t.home.toUpperCase(), shortDate(g.homeDate)]]
           .map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join("")}</div>
       </div>
-      ${st.photo ? "" : `<div class="ci-card"><h2>Mangler: dit pasfoto</h2><p>${esc(g.photoTask)} Så kommer det med på ${esc(t.g.cardDef)}.</p><button class="ci-btn" data-pick>Tag foto</button></div>`}
+      ${st.photo ? "" : `<div class="ci-card"><h2>Mangler: dit foto</h2><p>${esc(g.photoTask)} Så kommer det med på ${esc(t.g.cardDef)}.</p><button class="ci-btn" data-pick>Tag foto</button></div>`}
       <div class="ci-card"><button class="ci-btn" style="margin-top:0" id="share">Send ${esc(t.card)} til ${esc(g.giver)}</button>
         ${st.shareMsg ? `<div class="ci-ok">${esc(st.shareMsg)}</div>` : ""}</div>
       <div class="ci-card"><h2>Et brev til dig</h2><div class="letter">${esc(r.l)}</div></div>
-      <div class="ci-card"><h2>Rejsedetaljer</h2>
+      <div class="ci-card"><h2>${esc(t.details)}</h2>
         <div class="flight" style="margin-bottom:0">${flightGrid([[t.out, `${shortDate(g.outDate)} ${g.outTime}`], [t.home, `${shortDate(g.homeDate)} ${g.homeTime}`], ["Med", g.giver.toUpperCase()]]).replace('class="g"', 'class="g" style="margin-top:0;padding-top:0;border-top:0"')}</div>
         <h3 style="font:1.2rem 'DM Serif Display',Georgia,serif;margin:18px 0 4px">${esc(r.hn)}</h3>
         ${r.hd ? `<p>${esc(r.hd)}</p>` : ""}${gallery(r.hi, r.hn)}
       </div>
       ${r.ci.length ? `<div class="ci-card"><h2>${esc(r.dy)}</h2>${gallery(r.ci, r.dy)}</div>` : ""}
       <div class="ci-card"><h2>${esc(t.stampGuide)}</h2><p>Nu kan du se, hvad de fire stempler står for.</p>
-        <div class="stampguide">${r.s.map((s, i) => `<div><b>${ROMAN[i]}</b><span>${SYMBOLS[i]} ${esc(s)}</span></div>`).join("")}</div></div>
+        <div class="stampguide">${r.s.map((s, i) => `<div><b>${ROMAN[i]}</b><span>${i === 0 ? t.icon : SYMBOLS[i]} ${esc(s)}</span></div>`).join("")}</div></div>
       ${r.p.length ? `<div class="ci-card"><h2>Pakkeliste</h2><ul class="packing">${r.p.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : ""}`;
     }
   }
@@ -176,8 +179,9 @@ function bind() {
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on("#ok", () => wait(st.stage === "trip" ? t.waits[1] : t.waits[4], st.stage === "trip" ? "security" : "dest"));
   on("#cont", afterManual);
-  on("#use", () => wait("Gemmer pasfoto…", "seat"));
-  on("#skip", () => wait(t.waits[3], "seat", 900));
+  const afterPhoto = t.codes ? "seat" : "dest";
+  on("#use", () => wait("Gemmer foto…", afterPhoto));
+  on("#skip", () => wait(t.codes ? t.waits[3] : "Gør klar til det sidste trin…", afterPhoto, 900));
   on("#hint", () => { st.hints++; render(); });
   on("#share", shareCard);
 }
@@ -187,12 +191,15 @@ const matches = async (answer, hashes) => hashes.includes(await hashAnswer(g.sal
 async function submit(val) {
   if (!val.trim()) return;
   if (st.stage === "login") {
-    if (await matches(val, [g.hb])) return wait(t.waits[0], "trip");
-    st.tries++; st.err = "Vi kan ikke finde en booking med det nummer."; return render();
+    const ok = t.codes ? await matches(val, [g.hb]) : normalize(val) === normalize(g.recipient);
+    if (ok) return wait(t.waits[0], "trip");
+    st.tries++;
+    if (!t.codes && st.tries >= 3) return wait(t.waits[0], "trip");
+    st.err = t.codes ? "Vi kan ikke finde en booking med det nummer." : "Vi kan ikke finde en billet i det navn. Tjek stavemåden."; return render();
   }
   if (st.stage === "security") {
     if (await matches(val, st.secQ === 0 ? g.hw : [g.hp])) {
-      if (st.secQ === 0) { Object.assign(st, { secQ: 1, tries: 0, err: "" }); return render(); }
+      if (st.secQ === 0 && t.codes) { Object.assign(st, { secQ: 1, tries: 0, err: "" }); return render(); }
       return wait(t.waits[2], "photo");
     }
     st.tries++;
@@ -212,7 +219,7 @@ async function submit(val) {
 }
 
 function afterManual() {
-  if (st.secQ === 0) { Object.assign(st, { secQ: 1, tries: 0, manual: false }); render(); }
+  if (st.secQ === 0 && t.codes) { Object.assign(st, { secQ: 1, tries: 0, manual: false }); render(); }
   else wait(t.waits[2], "photo");
 }
 
@@ -233,7 +240,7 @@ function loadImg(src) {
 
 async function shareCard() {
   const r = reveal;
-  const W = 1080, H = 1350, cx = 70, cy = 120, cw = W - 140, ch = H - 240;
+  const W = 1080, H = st.photo ? 1350 : 900, cx = 70, cy = 120, cw = W - 140, ch = H - 240;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -265,17 +272,17 @@ async function shareCard() {
     } catch {}
   }
   const fy = st.photo ? py + 600 : py + 40;
-  [[t.holder.toUpperCase(), g.recipient.toUpperCase()], ["DATO", shortDate(g.outDate)], [t.outTime.toUpperCase(), g.outTime], [t.seat.toUpperCase(), st.seat || g.seat]].forEach(([l, v], i) => {
+  [[t.holder.toUpperCase(), g.recipient.toUpperCase()], ["DATO", shortDate(g.outDate)], [t.outTime.toUpperCase(), g.outTime], t.codes ? [t.seat.toUpperCase(), st.seat || g.seat] : ["MED", g.giver.toUpperCase()]].forEach(([l, v], i) => {
     const fx = cx + 50 + i * ((cw - 100) / 4);
     x.fillStyle = "#8a92a3"; x.font = "22px 'Space Mono', monospace"; x.fillText(l, fx, fy);
     x.fillStyle = "#1e2a44"; x.font = "bold 34px 'Space Mono', monospace"; x.fillText(v, fx, fy + 46);
   });
-  x.fillStyle = "#2f7d4f"; x.font = "bold 30px Inter, sans-serif"; x.textAlign = "center"; x.fillText("✓ CHECKET IND", W / 2, cy + ch - 50);
+  x.fillStyle = "#2f7d4f"; x.font = "bold 30px Inter, sans-serif"; x.textAlign = "center"; x.fillText(`✓ ${t.done}`, W / 2, cy + ch - 50);
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
   if (!blob) return;
   const file = new File([blob], `${t.card}.png`, { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: `Min ${t.card}`, text: `Jeg er checket ind! ${t.icon} ${r.dy}` }); st.shareMsg = "Sendt!"; } catch {}
+    try { await navigator.share({ files: [file], title: `Min ${t.card}`, text: `${t.doneShare} ${t.icon} ${r.dy}` }); st.shareMsg = "Sendt!"; } catch {}
   } else {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `${t.card}.png`; a.click();

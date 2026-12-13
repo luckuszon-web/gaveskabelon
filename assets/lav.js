@@ -32,7 +32,7 @@ const cancelled = qs.has("annulleret");
 if (THEMES[qs.get("skabelon")]) setTemplate(qs.get("skabelon"));
 
 const T = () => theme(f.template);
-const steps = () => ["Skabelon", "Jer to", T().provider, T().codes ? "Rejsen" : "Tid og sted", T().to, "Afsløringen", "Billeder", "Tjek og betal"];
+const steps = () => ["Skabelon", "Jer to", T().codes ? "Rejsen" : "Tid og sted", T().to, "Afsløringen", "Billeder", "Tjek og betal"];
 
 function save() {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(f)); } catch {}
@@ -77,7 +77,7 @@ function spoilers() {
   });
   f.sights.forEach((s) => s.split(/[\s,/-]+/).map(normalize).filter((w) => w.length >= 5).forEach((w) => terms.add(w)));
   const visible = [
-    [`${T().g.providerGen} navn`, f.airline], ["Pasfoto-opgaven", f.photoTask], ["Modtagerens navn", f.recipient],
+    [`${T().g.providerGen} navn`, f.airline], ["Foto-opgaven", f.photoTask], ["Modtagerens navn", f.recipient],
     ["Giverens navn", f.giver], [T().from, `${f.fromCode} ${f.fromCity}`],
     ...f.hints.map((h, i) => [`Hint ${i + 1}`, h]),
   ];
@@ -96,16 +96,15 @@ function validate(s) {
   switch (s) {
     case 1: return need(f.recipient.trim(), "Skriv modtagerens navn.") || need(f.giver.trim(), "Skriv dit navn.") ||
       need(f.travelWith.length, "Tilføj mindst ét svar på “Hvem skal du afsted med?”.");
-    case 2: return need(f.airline.trim(), `Giv ${t.g.providerDef} et navn.`);
-    case 3: return (t.codes ? need(/^[A-Z]{3}$/i.test(f.fromCode), "Lufthavnskoden skal være 3 bogstaver, fx CPH.") : "") ||
+    case 2: return need(f.airline.trim(), `Giv ${t.g.providerDef} et navn.`) || (t.codes ? need(/^[A-Z]{3}$/i.test(f.fromCode), "Lufthavnskoden skal være 3 bogstaver, fx CPH.") : "") ||
       need(f.fromCity.trim(), `Udfyld “${t.from}”.`) || need(f.outDate && f.outTime, `Udfyld dato og tid for ${t.out.toLowerCase()}.`) ||
       need(f.homeDate && f.homeTime, `Udfyld dato og tid for ${t.home.toLowerCase()}.`) || need(f.homeDate >= f.outDate, `${t.home} ligger før ${t.out.toLowerCase()}.`);
-    case 4: return (t.codes ? need(/^[A-Z]{3}$/i.test(f.destCode), "Destinationens lufthavnskode skal være 3 bogstaver, fx LIS.") : "") ||
+    case 3: return (t.codes ? need(/^[A-Z]{3}$/i.test(f.destCode), "Destinationens lufthavnskode skal være 3 bogstaver, fx LIS.") : "") ||
       need(f.destCity.trim(), `Udfyld “${t.to}”.`) || need(f.hints.every((h) => h.trim()), "Skriv alle tre hints.");
-    case 5: return need(f.hotelName.trim(), `Udfyld “${t.stay}”.`) || need(f.letter.trim().length > 20, "Skriv et brev til modtageren.") ||
+    case 4: return need(f.hotelName.trim(), `Udfyld “${t.stay}”.`) || need(f.letter.trim().length > 20, "Skriv et brev til modtageren.") ||
       need(f.sights.every((s) => s.trim()), `Skriv ${t.highlights.toLowerCase()} til stemplerne.`) ||
       need(f.letter.length <= 600, "Brevet må højst være 600 tegn, så QR-koden kan scannes.");
-    case 6: return need(photo, "Tilføj et pasfoto af modtageren.") ||
+    case 5: return need(photo, `Tilføj et ${t.portrait} af modtageren.`) ||
       need([...f.hotelImages, ...f.cityImages].every((u) => !u.trim() || safeUrl(u.trim())), "Billedlinks skal starte med https://");
     default: return "";
   }
@@ -128,19 +127,14 @@ function stepHtml() {
       ${field("Modtagerens alder (valgfri)", input("recipientAge", { ph: "29", max: 3, style: "max-width:140px" }), `Står på ${t.g.passDef}s personside.`)}
       ${field("Svar på sikkerhedsspørgsmålet “Hvem skal du afsted med?”", chips("travelWith", "Fx dit navn eller kælenavn"), "Tilføj alle de svar, der skal godkendes, fx “Emil” og “Emse”. Store/små bogstaver er ligegyldige.")}`;
     case 2: return `
-      <h2>${t.g.providerYour}</h2>
-      <p class="muted">${t.providerHelp}</p>
-      ${field(`${t.g.providerGen} navn`, input("airline", { ph: t.providerPh }))}
-      <div class="notice">Bookingnummer, pasnummer og ${t.seat.toLowerCase()} laves automatisk ud fra navnene og datoen. Du skal ikke udfylde dem.</div>
-    </div>`;
-    case 3: return `
       <h2>${t.codes ? "Rejsens detaljer" : "Tid og sted"}</h2>
-      <p class="muted">Det her står på ${t.g.ticketDef}. ${t.g.toDef[0].toUpperCase() + t.g.toDef.slice(1)} kommer i næste trin og holdes hemmelig.</p>
+      <p class="muted">Det her står på ${t.g.ticketDef}. ${t.g.toDef[0].toUpperCase() + t.g.toDef.slice(1)} kommer i næste trin. Det holdes hemmeligt.</p>
+      ${field(`${t.g.providerGen} navn`, input("airline", { ph: t.providerPh }), "Laves automatisk ud fra dit navn. Ret det, hvis du vil.")}
       ${t.codes ? `<div class="row3">${field("Fra (kode)", input("fromCode", { cls: "mono", upper: 1, max: 3 }))}${field("Fra (by)", input("fromCity"), "", "grid-column:span 2")}</div>`
         : field(t.from, input("fromCity", { ph: t.fromPh[1] }), "Fx jeres by eller “Hjemme”. Må ikke afsløre noget.")}
       <div class="row2">${field(`${t.out}, dato`, input("outDate", { type: "date" }))}${field(`${t.out}, tidspunkt`, input("outTime", { type: "time" }))}</div>
       <div class="row2">${field(`${t.home}, dato`, input("homeDate", { type: "date" }))}${field(`${t.home}, tidspunkt`, input("homeTime", { type: "time" }))}</div>`;
-    case 4: return `
+    case 3: return `
       <h2>Det hemmelige: ${t.g.toDef}</h2>
       <div class="notice">🔒 Alt fra nu af krypteres i din browser med kodeordet. Ingen andre kan se det.</div>
       ${t.codes ? `<div class="row3">${field("Destination (kode)", input("destCode", { cls: "mono", upper: 1, max: 3, ph: t.toPh[0] }))}${field("Destination (by)", input("destCity", { ph: t.toPh[1] }), "", "grid-column:span 2")}</div>`
@@ -150,26 +144,26 @@ function stepHtml() {
       ${field("Hint 2", input("hints.1", { ph: t.hintsPh[1] }))}
       ${field("Hint 3 (nemmest)", input("hints.2", { ph: t.hintsPh[2] }))}
       <div class="help">Hints vises ét ad gangen, så modtageren aldrig sidder fast.</div>`;
-    case 5: return `
+    case 4: return `
       <h2>Afsløringen</h2>
       <p class="muted">Det her ser modtageren først, når gåden er løst.</p>
       <div class="row2">${field(t.stay, input("hotelName", { ph: t.stayPh[0] }))}${field(`Kort om ${t.g.stayDef}`, input("hotelDesc", { ph: t.stayPh[1] }))}</div>
       ${field("Dit brev", `<textarea data-k="letter" maxlength="600" style="min-height:180px" placeholder="Kære ${esc(f.recipient || "…")},">${esc(f.letter)}</textarea>`, "Dine egne ord, højst 600 tegn. Hele gaven gemmes i QR-koden, så kort er bedst.")}
       ${field("Pakkeliste (én ting pr. linje)", `<textarea data-k="packing" placeholder="${esc(t.packingPh).replace(/\n/g, "&#10;")}">${esc(f.packing)}</textarea>`)}
       ${field(`${t.highlights} (stempler I–IV)`, `<div class="row2">${[0, 1, 2, 3].map((i) => input(`sights.${i}`, { ph: t.highlightsPh[i] })).join("")}</div>`, "Stemplerne viser kun romertal og neutrale symboler. Navnene afsløres efter check-in.")}`;
-    case 6: return `
+    case 5: return `
       <h2>Billeder</h2>
-      <div class="field"><label>Pasfoto af modtageren</label>
+      <div class="field"><label>${t.portrait[0].toUpperCase() + t.portrait.slice(1)} af modtageren</label>
         <div class="photo-pick">
-          <div class="ph" id="photoBox" style="cursor:pointer">${photo ? `<img src="${photo}" alt="Pasfoto">` : "+ Vælg foto"}</div>
+          <div class="ph" id="photoBox" style="cursor:pointer">${photo ? `<img src="${photo}" alt="Foto">` : "+ Vælg foto"}</div>
           <div class="help" style="margin-top:0">Bruges kun i ${t.g.passDef} og forlader aldrig din computer. Et portræt, hvor ansigtet fylder godt, virker bedst. Billedet må ikke afsløre noget.</div>
         </div>
         <input type="file" accept="image/*" id="photoInput" hidden>
       </div>
       ${field(`Billeder af ${t.g.stayDef} (valgfri, links)`, [0, 1, 2].map((i) => input(`hotelImages.${i}`, { ph: "https://…/billede.jpg", style: "margin-bottom:8px" })).join(""), "Indsæt links til billeder fra fx en hjemmeside eller en fri billedbank. Højreklik på et billede og vælg “Kopiér billedadresse”.")}
       ${field(`Billeder af ${t.g.toDef} (valgfri, links)`, [0, 1, 2].map((i) => input(`cityImages.${i}`, { ph: "https://…/billede.jpg", style: "margin-bottom:8px" })).join(""))}
-      ${field("Pasfoto-opgaven under check-in", input("photoTask"), `Modtageren tager et foto under check-in. Det kommer med på ${t.g.cardDef} og bliver på telefonen.`)}`;
-    case 7: {
+      ${field("Foto-opgaven under check-in", input("photoTask"), `Modtageren tager et foto under check-in. Det kommer med på ${t.g.cardDef} og bliver på telefonen.`)}`;
+    case 6: {
       const sp = spoilers();
       const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
       const n = derivedNumbers(f);
@@ -180,7 +174,7 @@ function stepHtml() {
       ${sp.length ? `<div class="notice warn"><b>Mulige spoilere.</b> Det her ser modtageren før afsløringen:<ul style="margin:8px 0 0;padding-left:20px">${sp.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`
         : `<div class="notice ok">Automatisk spoiler-tjek: ingen tekster før afsløringen afslører hemmeligheden.</div>`}
       ${CONFIG.skipPayment ? "" : `<div class="field">
-        <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-confirm="photo" style="width:auto;margin-top:4px" ${confirmed.photo ? "checked" : ""}> Pasfotoet viser intet, der afslører hemmeligheden.</label>
+        <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-confirm="photo" style="width:auto;margin-top:4px" ${confirmed.photo ? "checked" : ""}> ${t.portraitDef[0].toUpperCase() + t.portraitDef.slice(1)} viser intet, der afslører hemmeligheden.</label>
         <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;margin-top:8px"><input type="checkbox" data-confirm="hints" style="width:auto;margin-top:4px" ${confirmed.hints ? "checked" : ""}> Det første hint er svært nok til, at det ikke afslører alt med det samme.</label>
       </div>`}
       <table class="summary"><tbody>
@@ -188,7 +182,7 @@ function stepHtml() {
         ${row("Modtager", esc(f.recipient) + (f.recipientAge ? `, ${esc(f.recipientAge)} år` : ""))}
         ${row("Giver", esc(f.giver))}
         ${row(t.provider, esc(f.airline))}
-        ${row("Booking / pas", `<span class="mono">${esc(n.bookingNumber)} / ${esc(n.passportNumber)}</span> <span class="muted">(automatisk)</span>`)}
+        ${t.codes ? row("Booking / pas / sæde", `<span class="mono">${esc(n.bookingNumber)} / ${esc(n.passportNumber)} / ${esc(n.seat)}</span> <span class="muted">(automatisk)</span>`) : ""}
         ${row(t.codes ? "Rute" : "Fra → til", `${route} <span class="muted">(hemmelig)</span>`)}
         ${row(t.out, `${longDate(f.outDate)} kl. ${esc(f.outTime)}`)}
         ${row(t.home, `${longDate(f.homeDate)} kl. ${esc(f.homeTime)}`)}
@@ -285,7 +279,7 @@ function pay() {
     render();
     return;
   }
-  for (let s = 1; s < 7; s++) {
+  for (let s = 1; s < 6; s++) {
     const e = validate(s);
     if (e) { step = s; error = e; render(); return; }
   }

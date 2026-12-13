@@ -32,7 +32,7 @@ function emblem(g) {
     leaves += `<ellipse cx="${26 + i * 0.6}" cy="${60 - i * 7}" rx="2.2" ry="4" fill="currentColor" transform="rotate(-30 ${26 + i * 0.6} ${60 - i * 7})"/>`;
     leaves += `<ellipse cx="${74 - i * 0.6}" cy="${60 - i * 7}" rx="2.2" ry="4" fill="currentColor" transform="rotate(30 ${74 - i * 0.6} ${60 - i * 7})"/>`;
   }
-  const ring = `${g.airline.toUpperCase()} · ${g.flightNo} · `.repeat(2);
+  const ring = `${g.airline.toUpperCase()} · ${g.flightNo || shortDate(g.outDate)} · `.repeat(2);
   return `<svg width="40mm" height="40mm" viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
     <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="0.8"/>
@@ -79,14 +79,14 @@ function sheets(g, photo, qrSvg) {
       <div class="content">
         <div class="pp-head"><b>${esc(t.coverTitle)}</b><span>${esc(g.airline.toUpperCase())}</span></div>
         <div class="person"><div class="photo">${img}</div><div>
-          ${pf("Navn / Name", g.recipient)}${pf("Rejsemakker / Companion", g.giver)}
+          ${pf("Navn / Name", g.recipient)}${pf(t.companion, g.giver)}
           ${g.recipientAge ? pf("Alder / Age", `${g.recipientAge} år`) : ""}
-          ${pf("Pasnummer / Passport no.", g.passportNumber, true)}${pf("Udstedt / Issued", issued)}${pf("Gyldig til / Valid until", longDate(g.homeDate))}
+          ${t.codes ? pf("Pasnummer / Passport no.", g.passportNumber, true) : ""}${pf("Udstedt / Issued", issued)}${pf("Gyldig til / Valid until", longDate(g.homeDate))}
         </div></div>
         <div class="signature">${esc(g.recipient)}</div><div class="signature-label">Underskrift / Signature</div>
       </div>
       <div class="ghost">${img}</div><div class="seal">✦</div>
-      <div class="mrz">${esc(mrz1)}\n${esc(mrz2)}</div>
+      ${t.codes ? `<div class="mrz">${esc(mrz1)}\n${esc(mrz2)}</div>` : ""}
     </div>
     <div class="pp pp-inner">${guilloche()}
       <div class="content stamp-page">
@@ -94,7 +94,7 @@ function sheets(g, photo, qrSvg) {
         <div class="stamps">${STAMPS.map((s, i) => `
           <div class="stamp${s.rect ? " rect" : ""}" style="color:${i === 0 ? t.colors.main : i === 1 ? t.colors.accent : i === 2 ? t.colors.cover : s.color};left:${s.x}mm;top:${s.y}mm;transform:rotate(${s.rot}deg)">
             <div class="t">${esc(t.stampWord)}</div><div class="num">${s.num}</div><div class="sym">${i === 0 ? t.icon : s.sym}</div>
-            <div class="d">${i === 0 ? shortDate(g.outDate) : esc(g.flightNo)}</div>
+            <div class="d">${i === 0 ? shortDate(g.outDate) : t.codes ? esc(g.flightNo) : i === 3 ? shortDate(g.homeDate) : i === 2 ? esc(g.homeTime) : esc(g.outTime)}</div>
           </div>`).join("")}</div>
       </div>
     </div>
@@ -110,15 +110,17 @@ function sheets(g, photo, qrSvg) {
           <div style="text-align:right"><div class="bpp-code q">???</div><div class="bpp-city">${esc(t.secret)}</div></div>
         </div>
         <div class="bpp-grid">
-          ${bf(t.holder, g.recipient.toUpperCase())}${bf(t.number, g.flightNo)}${bf("Dato", shortDate(g.outDate))}${bf(t.outTime, g.outTime)}
-          ${bf(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf(t.seat, g.seat)}${bf(t.early, boardingTime(g.outTime))}${bf("Booking", g.bookingNumber)}
+          ${t.codes ? `${bf(t.holder, g.recipient.toUpperCase())}${bf(t.number, g.flightNo)}${bf("Dato", shortDate(g.outDate))}${bf(t.outTime, g.outTime)}
+          ${bf(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf(t.seat, g.seat)}${bf(t.early, boardingTime(g.outTime))}${bf("Booking", g.bookingNumber)}`
+          : `${bf(t.holder, g.recipient.toUpperCase())}${bf("Sammen med", g.giver.toUpperCase())}${bf("Dato", shortDate(g.outDate))}${bf(t.outTime, g.outTime)}
+          ${bf(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf(t.early, boardingTime(g.outTime))}`}
         </div>
-        <div class="bpp-foot"><span>${esc(t.checkin.toUpperCase())} PÅKRÆVET · SCAN QR-KODEN</span><span>${esc(g.bookingNumber)}</span></div>
+        <div class="bpp-foot"><span>${esc(t.checkin.toUpperCase())} PÅKRÆVET · SCAN QR-KODEN</span><span>${esc(t.codes ? g.bookingNumber : shortDate(g.outDate))}</span></div>
       </div>
       <div class="bpp-stub">
         <div><label>${esc(t.checkin)}</label><b>Scan mig</b></div>
         <div class="qr">${qrSvg}</div>
-        <div><label>Booking</label><b>${esc(g.bookingNumber)}</b></div>
+        ${t.codes ? `<div><label>Booking</label><b>${esc(g.bookingNumber)}</b></div>` : `<div><label>${esc(t.holder)}</label><b>${esc(g.recipient.toUpperCase())}</b></div>`}
       </div>
     </div>
     <div class="cut" style="top:47mm;left:23.5mm">✂ KLIP LANGS DEN STIPLEDE LINJE</div>
@@ -137,7 +139,7 @@ async function build(f) {
     f.fromCode.toUpperCase(), f.fromCity.trim(), f.outDate, f.outTime, f.homeDate, f.homeTime,
     n.seat, n.giverSeat, f.hints.map((x) => x.trim()),
     task === DEFAULT_PHOTO_TASK ? 0 : task, salt,
-    await hashAnswer(salt, n.bookingNumber), await hashAnswer(salt, n.passportNumber),
+    n.bookingNumber ? await hashAnswer(salt, n.bookingNumber) : 0, n.passportNumber ? await hashAnswer(salt, n.passportNumber) : 0,
     await Promise.all(f.travelWith.map((a) => hashAnswer(salt, a))),
     f.template || "fly",
   ];
@@ -200,7 +202,7 @@ async function main() {
     <h1 style="font-size:2.6rem">Gaven til ${esc(g.recipient)} er klar</h1>
     <p class="muted">${esc(t.out)} ${longDate(g.outDate)} kl. ${esc(g.outTime)}. Gaven er gemt i denne browser. Download den som PDF, eller print den direkte.</p>
     <div class="panel" style="margin-top:24px">
-      <h3>1. Print ${esc(t.ticket.toLowerCase())} og ${esc(t.pass.toLowerCase())}</h3>
+      <h3>1. Download og print ${esc(t.g.ticketDef)} og ${esc(t.g.passDef)}</h3>
       <p class="muted">Tre A4-sider i liggende format. Print 100 % (faktisk størrelse), dobbeltsidet med “vend på kort kant”. Tag en prøveudskrift på almindeligt papir, og brug derefter tykt papir (160–200 g).</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-primary" id="pdf">Download PDF</button>
@@ -221,8 +223,8 @@ async function main() {
       <h3>3. Giv gaven</h3>
       <ul class="checklist" style="margin:8px 0 0">
         <li>Klip ${esc(t.g.ticketDef)} ud langs den stiplede linje.</li>
-        <li>Fold ${esc(t.g.passDef)} på midten, så personsiden med pasfotoet er første side.</li>
-        <li>Giv begge dele samtidig: pasnummeret er et af sikkerhedsspørgsmålene.</li>
+        <li>Fold ${esc(t.g.passDef)} på midten, så siden med ${t.portraitDef} er første side.</li>
+        <li>${t.codes ? "Giv begge dele samtidig: bookingnummeret og pasnummeret skal bruges ved check-in." : "Giv begge dele samtidig."}</li>
       </ul>
     </div>
     <div class="panel" style="margin-top:18px">

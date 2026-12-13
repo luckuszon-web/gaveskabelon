@@ -147,15 +147,22 @@ function letters(s) {
     .normalize("NFD").replace(/[^A-Z]/g, "");
 }
 export function derivedNumbers(f) {
+  // Kun flyrejsen har booking, pas, flynummer og sæde. De andre skabeloner bruger dem ikke.
+  if ((f.template || "fly") !== "fly") return { bookingNumber: "", passportNumber: "", flightNo: "", seat: "", giverSeat: "" };
   const r = letters(f.recipient).padEnd(2, "X");
   const g = letters(f.giver).padEnd(1, "X");
   const [y = "2000", m = "01", d = "01"] = String(f.outDate || "").split("-");
   const prov = (String(f.airline).match(/\b\p{L}/gu) || []).map(letters).join("").padEnd(2, "X").slice(0, 2);
+  // "Tilfældigt" sæde, men det samme hver gang for de samme navne og den samme dato
+  let h = 2166136261;
+  for (const ch of `${f.recipient}|${f.giver}|${f.outDate}`.toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const row = 3 + (h % 27);
+  const [a, b] = [["A", "B"], ["B", "C"], ["D", "E"], ["E", "F"]][(h >>> 8) % 4];
   return {
     bookingNumber: `${r[0]}${g[0]}${d}${m}`,
     passportNumber: `${r.slice(0, 2)}${y.slice(2)}${d}`,
     flightNo: `${prov} ${d}${m}`,
-    seat: "2A",
-    giverSeat: "2B",
+    seat: `${row}${a}`,
+    giverSeat: `${row}${b}`,
   };
 }
