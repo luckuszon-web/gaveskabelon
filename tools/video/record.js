@@ -118,7 +118,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms * S));
   await p.evaluate(() => cap('', ''));
   await fr.locator('.reveal-hero').waitFor({ timeout: 15000 });
   mark('afsløring');
-  await p.evaluate(() => cap('Afsløringen', 'Først nu ved hun,<br>hvad gaven er'));
+  await p.evaluate(() => cap('Afsløringen', 'Først nu ved hun/han,<br>hvad gaven er'));
   await sleep(2600);
   // Rul roligt ned gennem afsløringen med billederne
   await p.evaluate(() => cap('Billeder, brev og pakkeliste', 'Hele oplevelsen<br>på telefonen'));
