@@ -117,7 +117,9 @@ async function main() {
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="btn btn-ghost" href="${esc(result.url)}" target="_blank" rel="noopener">Prøv check-in</a>
         <button class="btn btn-ghost" id="copy">Kopiér link</button>
+        <a class="btn btn-ghost" id="mailMe" href="${esc(mailMe(g, result.url))}">Send linket til mig selv</a>
       </div>
+      <p class="muted" style="margin-top:12px;font-size:.88rem">Gaven ligger kun i denne browser. Send linket til dig selv, og gem PDF'en, så du ikke mister gaven, hvis du lukker siden.</p>
       <p class="muted" style="margin-top:12px;font-size:.88rem">Siden husker intet, så modtageren starter altid forfra, selvom du har prøvet den.</p>
     </div>
     <div class="panel" style="margin-top:18px">
@@ -177,6 +179,13 @@ function loadScript(src) {
     el.src = src; el.onload = res; el.onerror = () => rej(new Error("Kunne ikke hente " + src));
     document.head.appendChild(el);
   });
+}
+
+// Mail til giveren selv med check-in-linket. Intet sendes via os: mailen åbnes i brugerens eget mailprogram.
+function mailMe(g, url) {
+  const subject = `Check-in-link til gaven til ${g.recipient}`;
+  const body = `Her er check-in-linket til gaven til ${g.recipient}:\n\n${url}\n\nQR-koden på billetten fører til dette link. Del det kun med modtageren.\nGem også PDF'en med billet og pas. Den kan ikke hentes igen fra linket.`;
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 async function downloadPdf(g, t) {

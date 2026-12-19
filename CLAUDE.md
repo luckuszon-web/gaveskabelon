@@ -53,3 +53,8 @@ BASE=http://localhost:3200 node tests/gamle-gaver.js
 - Udfyld `company` i `config.js`. Sæt `skipPayment` og `testMode` til false, og indsæt live-betalingslinket fra Stripe.
 - Vælg en fast `checkinUrl` på eget domæne, og tilføj domænet til CORS i `upload-image`.
 - Overvej Supabase Pro, så projektet ikke pauses.
+- Skift domænet i `og:url` og `og:image` i `index.html`, når siden flytter fra GitHub Pages.
+
+## Demogaven
+`checkin.html#eksempel` åbner en rigtig, krypteret gave fra `assets/demo.js` uden betalingstjek.
+Billederne ligger i `assets/img/demo/` (refereres som `demo/navn.webp`). Lav gaven igen, hvis indholdet skal skiftes.

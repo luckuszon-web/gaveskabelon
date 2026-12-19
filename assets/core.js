@@ -144,8 +144,10 @@ export function extrasOf(e) {
   return { tc: Number(e.ticketClass) || 0, tn: String(e.ticketNote || "").trim(), pb: String(e.passBack || "").trim() };
 }
 export const IMAGE_ID_RE = /^[a-z0-9]{16}$/;
-export const imageRef = (x) => (IMAGE_ID_RE.test(String(x).trim()) ? String(x).trim() : safeUrl(String(x).trim()));
-export const imageSrc = (x, base) => (IMAGE_ID_RE.test(x) ? `${base}/${x}.jpg` : safeUrl(x));
+// Demogaven bruger sidens egne billeder (fx "demo/lissabon-bue.webp" i assets/img/).
+const DEMO_IMG_RE = /^demo\/[a-z-]+\.webp$/;
+export const imageRef = (x) => { const v = String(x).trim(); return IMAGE_ID_RE.test(v) || DEMO_IMG_RE.test(v) ? v : safeUrl(v); };
+export const imageSrc = (x, base) => (IMAGE_ID_RE.test(x) ? `${base}/${x}.jpg` : DEMO_IMG_RE.test(x) ? `assets/img/${x}` : safeUrl(x));
 
 export const DRAFT_KEY = "gave-kladde-v2";
 export const PHOTO_KEY = "gave-pasfoto-v2";

@@ -10,7 +10,7 @@
 @media (max-width: 640px) { .ci-menu { display: none; } }
 .ci-steps { background: #fff; border-bottom: 1px solid #e4dfd4; }
 .ci-steps .in { max-width: 920px; margin: 0 auto; padding: 12px 18px; display: flex; gap: 6px; overflow-x: auto; }
-.ci-step { flex: 1; min-width: 58px; text-align: center; font-size: .66rem; color: #8a92a3; }
+.ci-step { flex: 1; min-width: 58px; text-align: center; font-size: .66rem; color: #6b7282; }
 .ci-step .dot { width: 26px; height: 26px; margin: 0 auto 4px; border-radius: 50%; border: 2px solid #d7d2c7; display: grid; place-items: center; font: 700 .72rem "Space Mono", monospace; background: #fff; }
 .ci-step.on { color: var(--t-main); font-weight: 600; }
 .ci-step.on .dot { border-color: var(--t-accent); color: var(--t-accent); }
@@ -119,3 +119,8 @@
 .shake { animation: ci-shake .4s; }
 @keyframes ci-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @media (prefers-reduced-motion: reduce) { .shake, .ci-done, .ci-card.ci-loading { animation: none; } }
+
+/* Demogaven: koderne står øverst, så man kan prøve uden billet */
+.ci-demo { background: #1e2a44; color: #fff; font: 500 .85rem/1.4 Inter, sans-serif; text-align: center; padding: 9px 14px; }
+.ci-demo b { font-family: "Space Mono", monospace; color: #f5c76a; letter-spacing: .05em; }
+.ci-demo a { color: #fff; font-weight: 700; }

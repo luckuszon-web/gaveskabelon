@@ -6,9 +6,23 @@
 <title>Hemmelig Afgang · Lad spændingen starte før oplevelsen</title>
 <meta name="description" content="Pak en flyrejse, en oplevelse eller et spaophold ind med printet billet, personligt pas og en online check-in, der først afslører hemmeligheden til sidst. 149 kr.">
 <meta name="theme-color" content="#1e2a44">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="da_DK">
+<meta property="og:site_name" content="Hemmelig Afgang">
+<meta property="og:title" content="Hemmelig Afgang · Lad spændingen starte før oplevelsen">
+<meta property="og:description" content="Printet billet og pas med QR-kode. Modtageren checker ind, gætter og får gaven afsløret til sidst. 149 kr.">
+<meta property="og:url" content="https://luckuszon-web.github.io/gaveskabelon/">
+<meta property="og:image" content="https://luckuszon-web.github.io/gaveskabelon/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kvinde scanner QR-koden på sin gavebillet og bliver glad overrasket">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/fonts/base.css">
-<link rel="stylesheet" href="assets/style.css?v=cd8f9c4a">
-<link rel="stylesheet" href="assets/print.css?v=cd8f9c4a">
+<link rel="stylesheet" href="assets/style.css?v=a969d6b2">
+<link rel="stylesheet" href="assets/print.css?v=a969d6b2">
 </head>
 <body>
 <nav class="nav">
@@ -33,8 +47,8 @@
         <div class="hb-wrap">
           <div class="hb" id="hb" aria-roledescription="karrusel" aria-label="Hemmelig Afgang">
             <div class="hb-slide hb-photo on" aria-hidden="false">
-              <img src="assets/img/hero-wide-1600.webp" srcset="assets/img/hero-wide-900.webp 900w, assets/img/hero-wide-1600.webp 1600w"
-                sizes="(max-width: 900px) 100vw, 900px" width="1600" height="900" fetchpriority="high"
+              <img src="assets/img/hero-wide-1600.webp" srcset="assets/img/hero-wide-640.webp 640w, assets/img/hero-wide-900.webp 900w, assets/img/hero-wide-1600.webp 1600w"
+                sizes="(max-width: 900px) 60vw, 900px" width="1600" height="900" fetchpriority="high"
                 alt="Kvinde scanner QR-koden på sin gavebillet med telefonen foran juletræet og bliver glad overrasket">
               <div class="hb-text">
                 <div class="eyebrow">Kreativ gaveindpakning · Hemmeligt til sidst</div>
@@ -42,7 +56,7 @@
                 <p class="lead">Pak oplevelsesgaven ind som en interaktiv miniquiz med billeder af oplevelsen. Når QR-koden scannes, starter en check-in med gåder, og først til sidst afsløres, hvad gaven er.</p>
                 <div class="hero-cta">
                   <a href="lav.html" class="btn btn-primary">Lav din gave · 149 kr.</a>
-                  <button type="button" class="btn btn-glass" data-go="2">Se eksemplerne</button>
+                  <a href="checkin.html#eksempel" class="btn btn-glass">Prøv det som modtager</a>
                 </div>
               </div>
             </div>
@@ -152,6 +166,10 @@
               <span>Svaret står stort på skærmen med dine billeder, dit brev og alt det praktiske. Reaktionen sendes til dig med ét tryk.</span>
             </li>
           </ol>
+          <div class="journey-try">
+            <a href="checkin.html#eksempel" class="btn btn-light">Prøv check-in som modtager</a>
+            <span>Et eksempel på en flyrejse. Koderne står øverst på siden.</span>
+          </div>
         </div>
       </section>
 
@@ -328,22 +346,23 @@
 <script type="importmap">
 {
  "imports": {
-  "./assets/checkin.js": "./assets/checkin.js?v=cd8f9c4a",
-  "./assets/config.js": "./assets/config.js?v=cd8f9c4a",
-  "./assets/core.js": "./assets/core.js?v=cd8f9c4a",
-  "./assets/examples.js": "./assets/examples.js?v=cd8f9c4a",
-  "./assets/gave.js": "./assets/gave.js?v=cd8f9c4a",
-  "./assets/home.js": "./assets/home.js?v=cd8f9c4a",
-  "./assets/lav.js": "./assets/lav.js?v=cd8f9c4a",
-  "./assets/legal.js": "./assets/legal.js?v=cd8f9c4a",
-  "./assets/motifs.js": "./assets/motifs.js?v=cd8f9c4a",
-  "./assets/sheets.js": "./assets/sheets.js?v=cd8f9c4a",
-  "./assets/themes.js": "./assets/themes.js?v=cd8f9c4a"
+  "./assets/checkin.js": "./assets/checkin.js?v=a969d6b2",
+  "./assets/config.js": "./assets/config.js?v=a969d6b2",
+  "./assets/core.js": "./assets/core.js?v=a969d6b2",
+  "./assets/demo.js": "./assets/demo.js?v=a969d6b2",
+  "./assets/examples.js": "./assets/examples.js?v=a969d6b2",
+  "./assets/gave.js": "./assets/gave.js?v=a969d6b2",
+  "./assets/home.js": "./assets/home.js?v=a969d6b2",
+  "./assets/lav.js": "./assets/lav.js?v=a969d6b2",
+  "./assets/legal.js": "./assets/legal.js?v=a969d6b2",
+  "./assets/motifs.js": "./assets/motifs.js?v=a969d6b2",
+  "./assets/sheets.js": "./assets/sheets.js?v=a969d6b2",
+  "./assets/themes.js": "./assets/themes.js?v=a969d6b2"
  }
 }
 </script>
 <!-- version:end -->
-<script src="assets/qrcode.js?v=cd8f9c4a"></script>
-<script type="module" src="assets/home.js?v=cd8f9c4a"></script>
+<script src="assets/qrcode.js?v=a969d6b2"></script>
+<script type="module" src="assets/home.js?v=a969d6b2"></script>
 </body>
 </html>

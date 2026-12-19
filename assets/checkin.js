@@ -1,5 +1,6 @@
 import { theme, applyColors, designed } from "./themes.js";
 import { CONFIG } from "./config.js";
+import { DEMO } from "./demo.js";
 import { motifSvg, cleanStamp } from "./motifs.js";
 import { imageSrc, giftHash, callFunction, DEFAULT_PHOTO_TASK, normalize, unpackGift, openReveal, hashAnswer, shortDate, longDate, boardingTime, esc, safeUrl } from "./core.js";
 
@@ -334,9 +335,11 @@ function previewMode() {
 (async () => {
   if (new URLSearchParams(location.search).has("preview")) return previewMode();
   try {
-    const data = location.hash.slice(1);
+    let data = location.hash.slice(1);
     if (!data) throw new Error("tom");
-    if (!CONFIG.skipPayment && !(await registered(location.href))) {
+    const demo = data === "eksempel" || data === DEMO.gift;
+    if (demo) data = DEMO.gift;
+    if (!demo && !CONFIG.skipPayment && !(await registered(location.href))) {
       $("#ci").innerHTML = `<div style="padding:80px 24px;text-align:center"><h2 style="font-family:'DM Serif Display',serif">Gaven er ikke aktiveret</h2>
         <p style="color:#5d6678">Denne check-in er ikke registreret som betalt. Kontakt den, der gav dig gaven.</p></div>`;
       return;
@@ -349,6 +352,7 @@ function previewMode() {
     g = { recipient, giver, airline, flightNo, fromCode, fromCity, outDate, outTime, homeDate, homeTime, seat, giverSeat, hints,
       photoTask: task || DEFAULT_PHOTO_TASK, salt, hb, hp, hw, tc: ex?.[0] || 0, tn: ex?.[1] || "", pb: ex?.[2] || "" };
     shell();
+    if (demo) $("#ci").insertAdjacentHTML("afterbegin", `<div class="ci-demo">Eksempel · bookingnummer <b>${DEMO.booking}</b> · pasnummer <b>${DEMO.pass}</b> · <a href="lav.html">Lav din egen gave</a></div>`);
     render();
   } catch {
     $("#ci").innerHTML = `<div style="padding:80px 24px;text-align:center"><h2 style="font-family:'DM Serif Display',serif">Check-in kunne ikke åbnes</h2>
