@@ -458,8 +458,72 @@ function pay() {
   if (CONFIG.testMode) fillExamples();
   save();
   localStorage.removeItem(RESULT_KEY);
-  if (CONFIG.paymentLink && !CONFIG.skipPayment) location.href = CONFIG.paymentLink;
+  if (CONFIG.skipPayment) location.href = "gave.html?test=1";
+  else if (CONFIG.stripePublishableKey) payInForm();
+  else if (CONFIG.paymentLink) location.href = CONFIG.paymentLink;
   else location.href = "gave.html?test=1";
+}
+
+// Betaling i en formular på siden (Stripe Checkout, ui_mode "form"). Stripe.js hentes først her, direkte fra Stripe.
+// Efter betaling sender Stripe kunden til gave.html?betalt=<session>. Fejler noget, bruges betalingslinket.
+const STRIPE_JS = "https://js.stripe.com/dahlia/stripe.js";
+const APPEARANCE = {
+  theme: "stripe", labels: "auto", inputs: "spaced",
+  variables: { borderRadius: "4px", colorBackground: "#ffffff", colorDanger: "#df1b41", colorPrimary: "#0570de", colorSuccess: "#00c853",
+    colorText: "#30313d", fontFamily: "default", fontSizeBase: "16px", spacingUnit: "4px" },
+};
+function loadStripeJs() {
+  if (window.Stripe) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const el = document.createElement("script");
+    el.src = STRIPE_JS; el.onload = res; el.onerror = () => rej(new Error("Stripe.js kunne ikke hentes"));
+    document.head.appendChild(el);
+  });
+}
+async function payInForm() {
+  document.querySelector(".pay-modal")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="pay-modal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <div class="pay-box">
+        <button type="button" class="pay-x" aria-label="Luk betalingen">×</button>
+        <h2 id="payTitle">Betal ${CONFIG.priceKr} kr.</h2>
+        <p class="muted">Betalingen håndteres sikkert af Stripe. Bagefter laves gaven med det samme.</p>
+        <div id="checkout-form"><p class="muted pay-wait">Henter betalingsformularen…</p></div>
+      </div>
+    </div>`);
+  const modal = document.querySelector(".pay-modal");
+  const close = () => { modal.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = (e) => e.key === "Escape" && close();
+  modal.querySelector(".pay-x").onclick = close;
+  document.addEventListener("keydown", onKey);
+  modal.querySelector(".pay-x").focus();
+  try {
+    const clientSecret = fetch(`${CONFIG.supabaseFunctions}/create-checkout-session`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+      .then((r) => r.json())
+      .then((j) => { if (!j.client_secret) throw new Error(j.error || "Ingen betaling"); return j.client_secret; });
+    await loadStripeJs();
+    await clientSecret;
+    const stripe = window.Stripe(CONFIG.stripePublishableKey);
+    const checkout = stripe.initCheckoutFormSdk({ clientSecret, appearance: APPEARANCE });
+    modal.querySelector(".pay-wait")?.remove();
+    const form = checkout.createForm({ layout: "expanded" });
+    form.mount("#checkout-form");
+    const loadActionsResult = await checkout.loadActions();
+    if (loadActionsResult.type === "success") {
+      form.on("confirm", async (event) => {
+        try {
+          await loadActionsResult.actions.confirm({ formConfirmEvent: event });
+        } catch (err) {
+          console.error("Payment confirmation error:", err);
+        }
+      });
+    } else throw new Error("Betalingen kunne ikke startes");
+  } catch (e) {
+    console.error(e);
+    // Reserve: Stripes egen betalingsside via betalingslinket
+    if (CONFIG.paymentLink) location.href = CONFIG.paymentLink;
+    else modal.querySelector("#checkout-form").innerHTML = `<p class="err">Betalingen kunne ikke indlæses. Prøv igen om lidt.</p>`;
+  }
 }
 
 async function downscale(file, max, quality) {

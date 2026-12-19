@@ -15,6 +15,9 @@ export const CONFIG = {
   //   https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}
   // Tom = testtilstand, hvor betaling springes over.
   paymentLink: "https://buy.stripe.com/test_5kQeVcae4eSq6Vjf4j7bW04", // TESTlink (Nexter sandbox). Skift til live-link, når der sælges.
+  // Offentlig Stripe-nøgle (pk_test_... eller pk_live_...). Udfyldt = betalingen sker i en formular på siden
+  // (Supabase-funktionen create-checkout-session). Tom = kunden sendes til paymentLink ovenfor.
+  stripePublishableKey: "",
   // true = betaling springes over, mens siden bygges færdig. Sæt til false, når du sælger.
   skipPayment: true,
   // true = testtilstand: alle felter i formularen kan springes over (tomme felter fyldes med eksempler),

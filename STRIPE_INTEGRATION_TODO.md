@@ -2,10 +2,39 @@
 
 Denne fil er det eneste sted, hvor de resterende trin står.
 
-> **Vigtigt:** integrationen ligger i Next.js-udgaven i `server-version/`. Det var det eneste sted i repoet,
-> hvor der i forvejen blev oprettet en Checkout Session. Siden, der kører på https://nexter.dk/hemmelig-afgang/,
-> er den statiske udgave (roden af repoet). Den bruger stadig et Stripe Payment Link (`paymentLink` i
-> `assets/config.js`) og er ikke ændret.
+> **To udgaver.** Den statiske side på https://nexter.dk/hemmelig-afgang/ (roden af repoet) har nu også den
+> indlejrede formular, se afsnittet "Statisk side (nexter.dk)" nedenfor. Next.js-udgaven i `server-version/`
+> er beskrevet i resten af filen.
+
+## Statisk side (nexter.dk): det skal du gøre
+
+Formularen er bygget og deployet, men slukket, indtil disse 3 ting er gjort. Indtil da bruges betalingslinket.
+
+| # | Hvor | Hvad |
+|---|------|------|
+| 1 | Stripe Dashboard → Udviklere → API-nøgler → den begrænsede nøgle `rk_test_…2y07` | Sæt **Checkout Sessions** til **Write**. I dag kan den kun læse, og Stripe afviser med `more_permissions_required`. Alternativt: læg en anden nøgle i Supabase-hemmeligheden `STRIPE_SECRET_KEY`. |
+| 2 | [assets/config.js](assets/config.js) | Indsæt den offentlige nøgle i `stripePublishableKey` (pk_test_ nu, pk_live_ ved salg). Kør `python3 tools/version.py` og `bash tools/til-nexter.sh`. |
+| 3 | Stripe Dashboard → Betalingslinket | Sæt "After payment" til `https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}`. Bruges som reserve, hvis formularen fejler. |
+
+Ved salg: skift Supabase-hemmelighederne `STRIPE_SECRET_KEY` og `STRIPE_PRICE_ID` til live-værdier, og brug pk_live_.
+
+**Sådan virker det:**
+1. Kunden trykker "Betal 149 kr." i `lav.html`. Et vindue åbner, og `create-checkout-session` (Supabase) opretter en
+   session med `ui_mode: "form"`, prisen fra `STRIPE_PRICE_ID` og `metadata.product = "hemmelig-afgang"`.
+2. Stripe.js hentes først nu (ikke ved sidevisning) og monterer formularen. `confirm` gennemfører betalingen.
+3. Stripe sender kunden til `gave.html?betalt=<session>`. `verify-payment` godkender sessionen, fordi den har
+   `metadata.product = "hemmelig-afgang"` (eller kommer fra et link i `STRIPE_PAYMENT_LINKS`).
+4. Fejler noget undervejs, sendes kunden til `paymentLink` i stedet.
+
+| Fil | Ændring |
+|-----|---------|
+| [supabase/functions/create-checkout-session/index.ts](supabase/functions/create-checkout-session/index.ts) | Ny funktion, deployet. Samme Studio-parametre som nedenfor. |
+| [supabase/functions/verify-payment/index.ts](supabase/functions/verify-payment/index.ts) | Godkender også sessioner med `metadata.product`. Deployet. |
+| [assets/lav.js](assets/lav.js) | `payInForm()`: vinduet, Stripe.js og formularen. |
+| [assets/config.js](assets/config.js) | Ny `stripePublishableKey` (tom = slukket). |
+| [privatliv.html](privatliv.html) | Stripe-formularen hentes først, når kunden trykker "Betal". |
+
+Supabase-hemmelighed sat: `STRIPE_PRICE_ID` = `price_1Um9HxAZL9JNwbp2WFZRoVyo` (149 kr., testtilstand).
 
 ## Values to Replace
 
@@ -97,9 +126,6 @@ Fjernede parametre:
 
 ## Næste skridt
 
-- **Den statiske side på nexter.dk** bruger stadig Payment Link. Skal den også have den indlejrede formular, skal der
-  laves en ny Supabase-funktion, der opretter sessionen. `verify-payment` skal også rettes, for i dag godkender den
-  kun sessioner fra de betalingslinks, der står i `STRIPE_PAYMENT_LINKS`.
 - **Ordrer:** Next.js-udgaven tjekker betalingen, når kunden lander på `return_url`. Tilføj en webhook til
   `checkout.session.completed`, hvis betalingen også skal registreres, når kunden lukker fanen før omdirigeringen.
 - **Produkt:** opret evt. et fast produkt og en pris i Stripe, og brug `price` i stedet for `price_data`, så salget
