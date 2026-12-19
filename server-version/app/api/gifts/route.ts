@@ -101,7 +101,7 @@ export async function POST(req: Request) {
     const session = await createCheckout({ giftId: id, token, email: g.email, recipient: g.recipient, baseUrl: base });
     record.stripeSessionId = session.id;
     await saveGift(record);
-    return NextResponse.json({ redirect: session.url });
+    return NextResponse.json({ client_secret: session.clientSecret });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

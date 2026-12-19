@@ -14,6 +14,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="da">
       <head>
+        {/* Stripe.js skal hentes direkte fra Stripe (PCI). Dahlia kræves til initCheckoutFormSdk. */}
+        <script src="https://js.stripe.com/dahlia/stripe.js" async />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

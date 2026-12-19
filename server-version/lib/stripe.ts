@@ -11,6 +11,7 @@ async function stripe(pathname: string, init: { method?: string; body?: URLSearc
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      "Stripe-Version": "2026-03-25.dahlia",
     },
     body: init.body,
     cache: "no-store",
@@ -26,11 +27,18 @@ export async function createCheckout(opts: {
   email: string;
   recipient: string;
   baseUrl: string;
-}): Promise<{ id: string; url: string }> {
+}): Promise<{ id: string; clientSecret: string }> {
   const p = new URLSearchParams();
+  p.set("ui_mode", "form");
   p.set("mode", "payment");
-  p.set("success_url", `${opts.baseUrl}/bestilling/${opts.giftId}?k=${opts.token}&session_id={CHECKOUT_SESSION_ID}`);
-  p.set("cancel_url", `${opts.baseUrl}/lav?annulleret=1`);
+  p.set("return_url", `${opts.baseUrl}/bestilling/${opts.giftId}?k=${opts.token}&session_id={CHECKOUT_SESSION_ID}`);
+  p.set("billing_address_collection", "auto");
+  p.set("phone_number_collection[enabled]", "false");
+  p.set("automatic_tax[enabled]", "false");
+  p.set("submit_type", "auto");
+  p.set("name_collection[individual][enabled]", "true");
+  p.set("name_collection[individual][optional]", "true");
+  p.set("integration_identifier", "custom_embedded_web_0002");
   p.set("line_items[0][quantity]", "1");
   p.set("line_items[0][price_data][currency]", "dkk");
   p.set("line_items[0][price_data][unit_amount]", String(PRICE_ORE));
@@ -38,10 +46,9 @@ export async function createCheckout(opts: {
   p.set("line_items[0][price_data][product_data][description]", "Boardingpas, pas og personlig check-in-side");
   p.set("metadata[giftId]", opts.giftId);
   p.set("client_reference_id", opts.giftId);
-  p.set("locale", "da");
   if (opts.email) p.set("customer_email", opts.email);
   const s = await stripe("checkout/sessions", { method: "POST", body: p });
-  return { id: s.id, url: s.url };
+  return { id: s.id, clientSecret: s.client_secret };
 }
 
 export async function isSessionPaid(sessionId: string, giftId: string): Promise<boolean> {

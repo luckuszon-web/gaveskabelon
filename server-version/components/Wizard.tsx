@@ -184,6 +184,8 @@ export default function Wizard() {
   const [imgs, setImgs] = useState<Images>({ passportPhoto: "", hotelImages: [], cityImages: [] });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Betalingsformularen (Stripe Checkout, indlejret). Sættes, når serveren har oprettet sessionen.
+  const [clientSecret, setClientSecret] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [confirmed, setConfirmed] = useState({ photo: false, hints: false });
   const [cancelled, setCancelled] = useState(false);
@@ -374,12 +376,54 @@ export default function Wizard() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Noget gik galt. Prøv igen.");
-      window.location.href = json.redirect;
+      if (json.client_secret) setClientSecret(json.client_secret);
+      else window.location.href = json.redirect;
     } catch (e) {
       setError((e as Error).message);
       setSubmitting(false);
     }
   }
+
+  // Monterer Stripes betalingsformular, når sessionen er klar. Betalingen sender kunden til return_url.
+  useEffect(() => {
+    if (!clientSecret) return;
+    let form: { unmount?: () => void } | undefined;
+    (async () => {
+      const Stripe = (window as unknown as { Stripe?: (key: string) => any }).Stripe;
+      if (!Stripe) { setError("Betalingen kunne ikke indlæses. Genindlæs siden, og prøv igen."); setSubmitting(false); return; }
+      const stripe = Stripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "");
+      const appearance = {
+        theme: "stripe",
+        labels: "auto",
+        inputs: "spaced",
+        variables: {
+          borderRadius: "4px",
+          colorBackground: "#ffffff",
+          colorDanger: "#df1b41",
+          colorPrimary: "#0570de",
+          colorSuccess: "#00c853",
+          colorText: "#30313d",
+          fontFamily: "default",
+          fontSizeBase: "16px",
+          spacingUnit: "4px",
+        },
+      };
+      const checkout = stripe.initCheckoutFormSdk({ clientSecret: Promise.resolve(clientSecret), appearance });
+      form = checkout.createForm({ layout: "expanded" });
+      (form as any).mount("#checkout-form");
+      const loadActionsResult = await checkout.loadActions();
+      if (loadActionsResult.type === "success") {
+        (form as any).on("confirm", async (event: unknown) => {
+          try {
+            await loadActionsResult.actions.confirm({ formConfirmEvent: event });
+          } catch (err) {
+            console.error("Payment confirmation error:", err);
+          }
+        });
+      }
+    })();
+    return () => form?.unmount?.();
+  }, [clientSecret]);
 
   const photoRef = useRef<HTMLInputElement>(null);
 
@@ -682,6 +726,8 @@ export default function Wizard() {
 
           {error && <div className="err">{error}</div>}
 
+          {clientSecret && <div id="checkout-form" style={{ marginTop: 18 }} />}
+
           <div className="wiz-nav">
             {step > 0 ? (
               <button type="button" className="btn btn-ghost" onClick={() => { setError(""); setStep(step - 1); }}>
@@ -695,7 +741,7 @@ export default function Wizard() {
                 Næste
               </button>
             ) : (
-              <button type="button" className="btn btn-primary" disabled={submitting || !confirmed.photo || !confirmed.hints} onClick={submit}>
+              <button type="button" className="btn btn-primary" disabled={submitting || !!clientSecret || !confirmed.photo || !confirmed.hints} onClick={submit}>
                 {submitting ? "Genererer…" : `Betal ${PRICE_KR} kr. og generér`}
               </button>
             )}
