@@ -2,7 +2,9 @@
 
 Statisk side, der sælger en digital gaveindpakning til oplevelsesgaver: printbar gavebillet og pas med QR-kode,
 der fører til en online check-in med gåder, som afslører gaven til sidst. 149 kr. Skabeloner: fly, oplevelse, spa.
-Sælges på en underside af nexter.dk. GitHub Pages serverer branchen `claude/lucid-mayer-i0r46m`.
+Sælges på https://nexter.dk/hemmelig-afgang/. Dette repo er kilden: `bash tools/til-nexter.sh` kopierer siden ind i
+Nexter-repoet (mappen `hemmelig-afgang/`). Ret aldrig filerne direkte i Nexter. GitHub Pages serverer også branchen
+`claude/lucid-mayer-i0r46m` som testudgave.
 
 Følg også Nexters fælles erfaringer: luckuszon-web/nexter, filen `_erfaringer/ERFARINGER.md`.
 
@@ -51,9 +53,9 @@ BASE=http://localhost:3200 node tests/gamle-gaver.js
 
 ## Før første salg
 - Udfyld `company` i `config.js`. Sæt `skipPayment` og `testMode` til false, og indsæt live-betalingslinket fra Stripe.
-- Vælg en fast `checkinUrl` på eget domæne, og tilføj domænet til CORS i `upload-image`.
+- `checkinUrl` er låst til https://nexter.dk/hemmelig-afgang/checkin.html. CORS tillader nexter.dk.
+- Stripe Payment Link: sæt "After payment" til https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}.
 - Overvej Supabase Pro, så projektet ikke pauses.
-- Skift domænet i `og:url` og `og:image` i `index.html`, når siden flytter fra GitHub Pages.
 
 ## Demogaven
 `checkin.html#eksempel` åbner en rigtig, krypteret gave fra `assets/demo.js` uden betalingstjek.

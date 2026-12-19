@@ -12,7 +12,7 @@ export const CONFIG = {
   priceKr: 149,
   // Stripe Payment Link, fx "https://buy.stripe.com/xxxx".
   // Sæt "After payment" i Stripe til at sende kunden videre til:
-  //   https://luckuszon-web.github.io/gaveskabelon/gave.html?betalt={CHECKOUT_SESSION_ID}
+  //   https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}
   // Tom = testtilstand, hvor betaling springes over.
   paymentLink: "https://buy.stripe.com/test_5kQeVcae4eSq6Vjf4j7bW04", // TESTlink (Nexter sandbox). Skift til live-link, når der sælges.
   // true = betaling springes over, mens siden bygges færdig. Sæt til false, når du sælger.
@@ -24,7 +24,7 @@ export const CONFIG = {
   // når der er solgt gaver. Brug helst jeres eget domæne (fx https://gave.nexter.dk/checkin.html),
   // så siden kan flyttes til en anden udbyder uden at gamle QR-koder holder op med at virke.
   // Tom = samme mappe som formularen.
-  checkinUrl: "",
+  checkinUrl: "https://nexter.dk/hemmelig-afgang/checkin.html",
   // Supabase Edge Functions: verify-payment (efter betaling) og check-gift (ved check-in).
   // Bruges kun, når skipPayment er false.
   supabaseFunctions: "https://kybinczdnogiixenihkk.supabase.co/functions/v1",
