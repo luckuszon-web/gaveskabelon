@@ -4,7 +4,7 @@
 .print-bar { max-width: 1123px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: .9rem; color: #3b4357; flex-wrap: wrap; padding: 0 12px; }
 /* Hvert ark tegnes i fast størrelse (A4 liggende, 1123 × 794 px) og skaleres som et billede efter
    containerens bredde (gave.js). Så skalerer tekst og felter altid med, også på mobil. */
-.sheet { width: 1123px; height: 794px; background: #fff; position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-text-size-adjust: none; text-size-adjust: none; }
+.sheet { width: 1123px; height: 794px; background: #fff; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .sheet.single { display: flex; align-items: center; justify-content: center; }
 .sheet-fig { max-width: 1123px; margin: 0 auto 28px; padding: 0 12px; }
 .sheet-label, .sheet-note { font: 600 .78rem var(--sans, Inter, sans-serif); letter-spacing: .06em; color: #5d6678; margin: 0 0 8px; }
@@ -19,6 +19,31 @@
   .sheet-box { box-shadow: none; overflow: visible; height: auto !important; }
   .sheet-box .sheet { position: relative; transform: none !important; width: 297mm; height: 210mm; page-break-after: always; break-after: page; }
   body { background: #fff; }
+}
+
+/* Ægte størrelser: passet er tegnet som A5-sider (148,5 × 210 mm) og skaleres ned til pasformat
+   (88 × 125 mm, ID-3). Billetten skaleres til boardingkortformat (ca. 197 × 78 mm). Begge centreres,
+   så for- og bagside rammer hinanden ved dobbeltsidet print, uanset hvordan printeren vender arket.
+   Passet har 3 mm farve ud over skærelinjen, så en lille forskydning ved print ikke giver hvide kanter. */
+.spread { --k: .59259; --bl: 3mm; position: relative; flex: none; width: calc(297mm * var(--k) + 2 * var(--bl)); height: calc(210mm * var(--k) + 2 * var(--bl)); background: var(--t-cover); }
+.spread-inner { background: #fbf7ef; }
+.spread-in { position: absolute; left: var(--bl); top: var(--bl); width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; transform: scale(var(--k)); transform-origin: 0 0; }
+.crop { position: absolute; display: block; background: #555; }
+.c-tl, .c-tr, .c-bl, .c-br { width: 7mm; height: .25mm; }
+.c-tl::after, .c-tr::after, .c-bl::after, .c-br::after { content: ""; position: absolute; width: .25mm; height: 7mm; background: #555; }
+.c-tl { left: -8mm; top: var(--bl); } .c-tl::after { left: calc(8mm + var(--bl)); top: calc(-8mm - var(--bl)); }
+.c-tr { right: -8mm; top: var(--bl); } .c-tr::after { right: calc(8mm + var(--bl)); top: calc(-8mm - var(--bl)); }
+.c-bl { left: -8mm; bottom: var(--bl); } .c-bl::after { left: calc(8mm + var(--bl)); bottom: calc(-8mm - var(--bl)); }
+.c-br { right: -8mm; bottom: var(--bl); } .c-br::after { right: calc(8mm + var(--bl)); bottom: calc(-8mm - var(--bl)); }
+.f-t, .f-b { left: 50%; width: .25mm; height: 5mm; margin-left: -.125mm; }
+.f-t { top: -6mm; } .f-b { bottom: -6mm; }
+.ticket-fit { --k: .75; flex: none; width: calc(262mm * var(--k)); height: calc(104mm * var(--k)); }
+.ticket-fit .bpp { transform: scale(var(--k)); transform-origin: 0 0; }
+/* Ved print bruges zoom i stedet for transform: Chrome deler ellers de uskalerede, absolut placerede
+   felter (MRZ, segl) ud over siden. */
+@media print {
+  .spread-in { transform: none; zoom: var(--k); left: calc(var(--bl) / var(--k)); top: calc(var(--bl) / var(--k)); }
+  .ticket-fit .bpp { transform: none; zoom: var(--k); }
 }
 
 /* Pas: fælles */
@@ -47,19 +72,19 @@
 .pp-inner .content.stamp-page { padding-bottom: 12mm; }
 .pp-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #c9a96a; padding-bottom: 3mm; margin-bottom: 7mm; }
 .pp-head b { font-size: 14pt; letter-spacing: .25em; color: var(--t-cover); }
-.pp-head span { font: 7.5pt "Space Mono", monospace; letter-spacing: .12em; color: #7a6a5a; }
+.pp-head span { font: 8.5pt "Space Mono", monospace; letter-spacing: .12em; color: #7a6a5a; }
 .person { display: grid; grid-template-columns: 48mm 1fr; gap: 8mm; margin-top: 4mm; }
 .person .photo { width: 48mm; height: 62mm; background: #e9e1d2; border: 1px solid #c9a96a; overflow: hidden; }
 .person .photo .photo-img { width: 100%; height: 100%; background-size: cover; background-position: center; }
 .pf { margin-bottom: 5mm; }
-.pf label { display: block; font: 7pt "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a7a68; }
+.pf label { display: block; font: 8.5pt "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a7a68; }
 .pf b { font: 600 14pt var(--t-serif); color: var(--t-main); letter-spacing: .04em; }
 .pf b.mono { font: 700 11.5pt "Space Mono", monospace; }
 .ghost { position: absolute; left: 22mm; bottom: 42mm; width: 26mm; height: 33mm; opacity: .16; overflow: hidden; border-radius: 50% / 45%; }
 .ghost .photo-img { width: 100%; height: 100%; background-size: cover; background-position: center; filter: grayscale(1); }
 .seal { position: absolute; right: 16mm; bottom: 42mm; width: 20mm; height: 20mm; border-radius: 50%; border: 1px solid #c9a96a; display: grid; place-items: center; color: #b08d45; font-size: 14pt; background: radial-gradient(circle, rgba(214,178,94,.25), transparent 70%); }
 .signature { margin-top: auto; margin-left: 40mm; font-style: italic; font-size: 20pt; color: var(--t-main); border-bottom: 1px solid #c9a96a; width: 62mm; padding-bottom: 1mm; }
-.signature-label { margin-left: 40mm; margin-top: 1.5mm; font: 6.5pt "Space Mono", monospace; letter-spacing: .14em; color: #8a92a3; text-transform: uppercase; }
+.signature-label { margin-left: 40mm; margin-top: 1.5mm; font: 8pt "Space Mono", monospace; letter-spacing: .14em; color: #8a92a3; text-transform: uppercase; }
 .mrz { position: absolute; left: 0; right: 0; bottom: 10mm; background: #fff; padding: 3mm 9mm; font: 700 9.4pt "Space Mono", monospace; letter-spacing: .14em; color: var(--t-main); white-space: pre; line-height: 1.5; overflow: hidden; }
 
 .stamps { position: relative; flex: 1; }

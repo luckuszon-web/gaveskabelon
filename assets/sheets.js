@@ -64,7 +64,8 @@ export function sheets(g, photo, qrSvg, t) {
   const pf = (l, v, mono) => `<div class="pf"><label>${l}</label><b${mono ? ' class="mono"' : ""}>${esc(v)}</b></div>`;
   const bf = (l, v) => `<div><label>${l}</label><b>${esc(v)}</b></div>`;
   return `
-  <div class="sheet" data-label="Ark 1 · forside (yderside af passet)">
+  <div class="sheet" data-label="Ark 1 · forside (yderside af passet)" data-note="✂ Klip passet ud ved hjørnemærkerne, og fold det ved de midterste mærker">
+    <div class="spread spread-out"><i class="crop c-tl"></i><i class="crop c-tr"></i><i class="crop c-bl"></i><i class="crop c-br"></i><i class="crop f-t"></i><i class="crop f-b"></i><div class="spread-in">
     <div class="pp pp-cover"><div class="frame"></div><div class="frame2"></div>
       <p class="back-text">${esc(g.pb || t.passText)}</p>
       <div class="back-small">UDSTEDT ${esc(issued.toUpperCase())}</div>
@@ -74,8 +75,10 @@ export function sheets(g, photo, qrSvg, t) {
       <div class="airline">${esc(g.airline)}</div>${emblem(g)}
       <div class="title">${esc(t.coverTitle)}</div><div class="sub">${esc(t.coverSub)}</div><div class="name">${esc(g.recipient)}</div>
     </div>
+    </div></div>
   </div>
   <div class="sheet" data-label="Ark 1 · bagside (inderside af passet)">
+    <div class="spread spread-inner"><div class="spread-in">
     <div class="pp pp-inner">${guilloche(t.pattern, t.colors.foil)}
       <div class="content">
         <div class="pp-head"><b>${esc(t.coverTitle)}</b><span>${esc(g.airline.toUpperCase())}</span></div>
@@ -108,9 +111,10 @@ export function sheets(g, photo, qrSvg, t) {
         }).join("")}</div>
       </div>
     </div>
+    </div></div>
   </div>
   <div class="sheet single" data-label="Ark 2 · billet" data-note="✂ Klip billetten ud langs den stiplede linje">
-    <div class="bpp">
+    <div class="ticket-fit"><div class="bpp">
       <div class="bpp-main">
         <div class="bpp-head"><span class="a">${esc(g.airline)}</span><span class="t">${g.tc && t.classes ? `${esc(t.classes[g.tc - 1].toUpperCase())} · ` : ""}${esc(t.ticketEn)}</span></div>
         <div class="bpp-route">
@@ -131,7 +135,7 @@ export function sheets(g, photo, qrSvg, t) {
         <div class="qr">${qrSvg}</div>
         ${t.codes ? `<div><label>Booking</label><b>${esc(g.bookingNumber)}</b></div>` : `<div><label>${esc(t.holder)}</label><b>${esc(g.recipient.toUpperCase())}</b></div>`}
       </div>
-    </div>
+    </div></div>
   </div>`;
 }
 

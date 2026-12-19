@@ -104,7 +104,7 @@ async function main() {
     <p class="muted">${esc(t.out)} ${longDate(g.outDate)} kl. ${esc(g.outTime)}. Gaven er gemt i denne browser. Download den som PDF, eller print den direkte.</p>
     <div class="panel" style="margin-top:24px">
       <h3>1. Download og print ${esc(t.g.ticketDef)} og ${esc(t.g.passDef)}</h3>
-      <p class="muted">Tre A4-sider i liggende format. Print 100 % (faktisk størrelse), dobbeltsidet med “vend på kort kant”. Tag en prøveudskrift på almindeligt papir, og brug derefter tykt papir (160–200 g).</p>
+      <p class="muted">Tre A4-sider i liggende format, i ægte størrelse: passet bliver 12,5 × 8,8 cm og ${esc(t.g.ticketDef)} cirka 20 × 8 cm. Print 100 % (faktisk størrelse), dobbeltsidet med “vend på kort kant”. Tag en prøveudskrift på almindeligt papir, og brug derefter tykt papir (160–200 g).</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-primary" id="pdf">Download PDF</button>
         <button class="btn btn-ghost" id="print">Print direkte</button>
@@ -124,7 +124,7 @@ async function main() {
       <h3>3. Giv gaven</h3>
       <ul class="checklist" style="margin:8px 0 0">
         <li>Klip ${esc(t.g.ticketDef)} ud langs den stiplede linje.</li>
-        <li>Fold ${esc(t.g.passDef)} på midten, så siden med ${t.portraitDef} er første side.</li>
+        <li>Klip ${esc(t.g.passDef)} ud ved hjørnemærkerne, og fold det ved mærkerne på midten, så siden med ${t.portraitDef} er første side.</li>
         <li>${t.codes ? "Giv begge dele samtidig: bookingnummeret og pasnummeret skal bruges ved check-in." : "Giv begge dele samtidig."}</li>
       </ul>
     </div>

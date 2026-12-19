@@ -529,7 +529,9 @@ async function sheetHtml(t, g, bw, bh) {
   const tmp = document.createElement("div");
   tmp.innerHTML = sheets(g, photo || SILHOUETTE, await placeholderQr(), t);
   if (pvTab === "billet") { const w = 262 * MM, h = 104 * MM; return scaled(tmp.querySelector(".bpp").outerHTML, w, h, fit(w, h, bw, bh)); }
-  const sh = tmp.querySelectorAll(".sheet")[pvSide === "inde" ? 1 : 0];
+  // Editoren viser passets opslag i designstørrelse; på arket skaleres det til ægte pasformat
+  const sh = tmp.querySelectorAll(".spread-in")[pvSide === "inde" ? 1 : 0];
+  sh.style.cssText = "position:static;transform:none";
   const w = 1123, h = 794;
   return scaled(sh.outerHTML, w, h, fit(w, h, bw, bh));
 }
@@ -563,8 +565,8 @@ const postPreview = (win) => { if (pvMsg && win) win.postMessage(pvMsg, location
 
 function noteText(t) {
   if (pvTab === "checkin") return "Sådan ser check-in-siden ud til sidst, når hemmeligheden er afsløret.";
-  if (pvTab === "billet") return `${t.ticket} printes på A4 og klippes ud. QR-koden fører til check-in.`;
-  return `${t.pass} printes dobbeltsidet på A4 og foldes på midten.${photoWarn() ? " " + photoWarn() : ""}`;
+  if (pvTab === "billet") return `${t.ticket} printes i ægte størrelse (ca. 20 × 8 cm) og klippes ud. QR-koden fører til check-in.`;
+  return `${t.pass} printes dobbeltsidet i ægte pasformat (12,5 × 8,8 cm), klippes ud og foldes på midten.${photoWarn() ? " " + photoWarn() : ""}`;
 }
 
 async function renderPreview() {
