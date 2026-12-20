@@ -102,3 +102,59 @@ ffmpeg -i assets/video/produktvideo-720.mp4 -i speak.mp3 -i musik.mp3 -filter_co
 ```
 
 Forsidens video afspilles uden lyd (browsere tillader ikke automatisk lyd). Lyden er til sociale medier og annoncer.
+
+## TikTok (9:16, 21,7 s)
+
+Klip `tiktok-22s.mp4` fra den rå 9:16-optagelse. Krogen kommer i første sekund, check-in og gæt er sat op i
+tempo, og afsløringen ligger midt i, så folk bliver hængende:
+
+```bash
+cd tools/video/www && ffmpeg -i raa.mp4 -filter_complex "[0:v]trim=0:1.8,setpts=PTS-STARTPTS[a];[0:v]trim=3.6:5.6,setpts=PTS-STARTPTS[b];[0:v]trim=7.0:8.8,setpts=PTS-STARTPTS[c];[0:v]trim=10.0:13.6,setpts=(PTS-STARTPTS)/1.5[d];[0:v]trim=19.5:21.0,setpts=PTS-STARTPTS[e];[0:v]trim=27.0:31.8,setpts=(PTS-STARTPTS)/1.5[f];[0:v]trim=34.0:37.0,setpts=PTS-STARTPTS[g];[0:v]trim=38.0:41.5,setpts=PTS-STARTPTS[h];[0:v]trim=45.0:46.0,setpts=PTS-STARTPTS[i];[a][b][c][d][e][f][g][h][i]concat=n=9:v=1,tpad=stop_mode=clone:stop_duration=1.5,fps=60,format=yuv420p[v]" -map "[v]" -c:v libx264 -crf 19 -movflags +faststart tiktok-22s.mp4
+```
+
+Tonen er hurtigere og mere personlig end forsidevideoen: "du" og "din kæreste", korte sætninger,
+og en stemme, der lyder, som om den fortæller en ven om et fund. Manuskriptet er skrevet i anden person
+("Sådan giver du…"), ikke som en kundehistorie ("Jeg gav min kæreste…"), fordi en opdigtet kundeoplevelse
+ville være vildledende markedsføring.
+
+| Tid | Billede | Speak |
+|---|---|---|
+| 0,1 til 3,6 | Kvinden med billetten, så boardingkort og pas | Sådan giver du en rejse uden at sige hvorhen. |
+| 3,8 til 7,9 | QR-koden scannes, online check-in | Din kæreste scanner og checker ind som til en rigtig rejse. |
+| 8,0 til 9,4 | Pasfoto | Pasfoto og alt. |
+| 9,6 til 12,6 | Gæt: "Paris" er forkert, hint | Men destinationen skal gættes. Paris? Forkert. |
+| 12,8 til 15,5 | Afsløringen med konfetti | Lissabon! Først nu afsløres gaven. |
+| 15,8 til 19,0 | Hotel og by | Med billeder af hotellet og byen. |
+| 19,4 til 21,5 | Slutkort | Hemmelig Afgang. Link i bio. |
+
+Klar til AI-stemmen (stil: energisk, smilende, lidt hemmelighedsfuld, tempo lidt over normalt):
+
+```text
+Sådan giver du en rejse uden at sige hvorhen. <break time="0.3s" />
+Din kæreste scanner og checker ind som til en rigtig rejse. <break time="0.2s" />
+Pasfoto og alt. <break time="0.3s" />
+Men destinationen skal gættes. <break time="0.4s" /> Paris? <break time="0.3s" /> Forkert. <break time="0.4s" />
+Lissabon! <break time="0.5s" /> Først nu afsløres gaven. <break time="0.4s" />
+Med billeder af hotellet og byen. <break time="0.5s" />
+Hemmelig Afgang. <break time="0.2s" /> Link i bio.
+```
+
+**Tekst på skærmen** (TikToks tekstværktøj, øverst de første 2 sekunder):
+`POV: gaven er en rejse, men destinationen er hemmelig ✈️`
+
+**Tre kroge at A/B-teste** (erstat første replik, samme længde):
+1. Sådan giver du en rejse uden at sige hvorhen.
+2. Giver du en rejse i år? Så se det her.
+3. Den sjoveste måde at pakke en rejse ind på.
+
+**Lyd:** speak øverst. Brug en populær TikTok-lyd lavt under (10 til 15 %), eller musikprompten ovenfor med
+et tydeligt løft præcis ved 12,8 s, hvor Lissabon afsløres. Effekter: scannerbip ved 4,0 s, "forkert"-lyd
+ved 10,8 s, klokke og konfetti ved 12,8 s.
+
+**Billedtekst til opslaget:**
+```text
+Gaven er en rejse, men destinationen er hemmelig til sidst ✈️🤫 Print boardingkort og pas, og lad dem checke ind og gætte. Klar på 10 minutter.
+#gaveidé #julegave #oplevelsesgave #rejsegave #overraskelse #kærestegave #fyp
+```
+
+Husk at sætte linket til https://nexter.dk/hemmelig-afgang/ i profilens bio, før videoen lægges op.
