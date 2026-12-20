@@ -458,7 +458,9 @@ function pay() {
   if (CONFIG.testMode) fillExamples();
   save();
   localStorage.removeItem(RESULT_KEY);
-  if (CONFIG.skipPayment) location.href = "gave.html?test=1";
+  // ?betaltest i adressen: brug den rigtige betaling, selv om skipPayment er slået til (til ejerens prøvekøb).
+  const payTest = new URLSearchParams(location.search).has("betaltest") && CONFIG.stripePublishableKey;
+  if (CONFIG.skipPayment && !payTest) location.href = "gave.html?test=1";
   else if (CONFIG.stripePublishableKey) payInForm();
   else if (CONFIG.paymentLink) location.href = CONFIG.paymentLink;
   else location.href = "gave.html?test=1";
