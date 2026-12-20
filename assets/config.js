@@ -4,9 +4,9 @@ export const CONFIG = {
   // Sælgeren. Vises i handelsbetingelser, privatlivspolitik og sidefoden. Skal udfyldes, før der sælges.
   company: {
     name: "",      // fx "Nexter ApS"
-    cvr: "",       // fx "12345678"
+    cvr: "",       // tom = linjen skjules. Bliver du momsregistreret, så ret også "ikke momsregistreret" i handelsbetingelser.html
     address: "",   // fx "Eksempelvej 1, 8000 Aarhus C"
-    email: "",     // fx "hej@nexter.dk"
+    email: "kontakt@nexter.dk",
     phone: "",     // valgfri
   },
   priceKr: 149,

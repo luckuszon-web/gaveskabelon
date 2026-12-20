@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fonts/base.css">
-<link rel="stylesheet" href="assets/style.css?v=92fda3b1">
+<link rel="stylesheet" href="assets/style.css?v=fd318d96">
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -26,7 +26,7 @@
 <div class="co-box" id="kontakt">
   <dl>
     <dt>Sælger</dt><dd><span data-co="name"></span></dd>
-    <dt>CVR</dt><dd><span data-co="cvr"></span></dd>
+    <div data-co-row style="display:contents"><dt>CVR</dt><dd><span data-co="cvr" data-optional></span></dd></div>
     <dt>Adresse</dt><dd><span data-co="address"></span></dd>
     <dt>E-mail</dt><dd><span data-co="email"></span></dd>
     <div data-co-row style="display:contents"><dt>Telefon</dt><dd><span data-co="phone" data-optional></span></dd></div>
@@ -45,7 +45,7 @@
 <p>Selve oplevelsen, fx rejsen, koncerten eller spaopholdet, køber du selv hos en anden udbyder. Vi er ikke part i den aftale og har intet ansvar for den.</p>
 
 <h2>3. Pris og betaling</h2>
-<p>Prisen er <span data-price>149 kr.</span> pr. gave inkl. moms. Der er ingen gebyrer, abonnement eller andre skjulte omkostninger.</p>
+<p>Prisen er <span data-price>149 kr.</span> pr. gave. Sælger er ikke momsregistreret, så der er ingen moms i prisen. Der er ingen gebyrer, abonnement eller andre skjulte omkostninger.</p>
 <p>Du betaler med kort via vores betalingsudbyder Stripe. Beløbet trækkes, når du gennemfører betalingen. Vi ser og gemmer aldrig dine kortoplysninger. Du får en kvittering på e-mail fra Stripe.</p>
 
 <h2>4. Levering</h2>
@@ -74,7 +74,7 @@
 </main>
 <footer class="footer">
   <div class="wrap">
-    <span>© <span data-year>2026</span> <span data-co="name"></span> · CVR <span data-co="cvr"></span></span>
+    <span>© <span data-year>2026</span> <span data-co="name"></span><span data-co-row> · CVR <span data-co="cvr" data-optional></span></span></span>
     <nav class="footer-links" aria-label="Juridisk">
       <a href="handelsbetingelser.html">Handelsbetingelser</a>
       <a href="privatliv.html">Privatlivspolitik</a>
@@ -86,22 +86,22 @@
 <script type="importmap">
 {
  "imports": {
-  "./assets/checkin.js": "./assets/checkin.js?v=92fda3b1",
-  "./assets/config.js": "./assets/config.js?v=92fda3b1",
-  "./assets/core.js": "./assets/core.js?v=92fda3b1",
-  "./assets/demo.js": "./assets/demo.js?v=92fda3b1",
-  "./assets/examples.js": "./assets/examples.js?v=92fda3b1",
-  "./assets/gave.js": "./assets/gave.js?v=92fda3b1",
-  "./assets/home.js": "./assets/home.js?v=92fda3b1",
-  "./assets/lav.js": "./assets/lav.js?v=92fda3b1",
-  "./assets/legal.js": "./assets/legal.js?v=92fda3b1",
-  "./assets/motifs.js": "./assets/motifs.js?v=92fda3b1",
-  "./assets/sheets.js": "./assets/sheets.js?v=92fda3b1",
-  "./assets/themes.js": "./assets/themes.js?v=92fda3b1"
+  "./assets/checkin.js": "./assets/checkin.js?v=fd318d96",
+  "./assets/config.js": "./assets/config.js?v=fd318d96",
+  "./assets/core.js": "./assets/core.js?v=fd318d96",
+  "./assets/demo.js": "./assets/demo.js?v=fd318d96",
+  "./assets/examples.js": "./assets/examples.js?v=fd318d96",
+  "./assets/gave.js": "./assets/gave.js?v=fd318d96",
+  "./assets/home.js": "./assets/home.js?v=fd318d96",
+  "./assets/lav.js": "./assets/lav.js?v=fd318d96",
+  "./assets/legal.js": "./assets/legal.js?v=fd318d96",
+  "./assets/motifs.js": "./assets/motifs.js?v=fd318d96",
+  "./assets/sheets.js": "./assets/sheets.js?v=fd318d96",
+  "./assets/themes.js": "./assets/themes.js?v=fd318d96"
  }
 }
 </script>
 <!-- version:end -->
-<script type="module" src="assets/legal.js?v=92fda3b1"></script>
+<script type="module" src="assets/legal.js?v=fd318d96"></script>
 </body>
 </html>
