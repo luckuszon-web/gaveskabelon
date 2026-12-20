@@ -98,7 +98,7 @@ async function main() {
   const qr = await qrFor(result.url);
 
   $("#app").innerHTML = `
-    ${CONFIG.paymentLink && !CONFIG.skipPayment ? "" : `<div class="notice warn">Testtilstand: betaling er slået fra, så gaven er genereret uden betaling.</div>`}
+    ${CONFIG.testMode ? `<div class="notice warn">Testtilstand: betaling er slået fra, så gaven er genereret uden betaling.</div>` : ""}
     <div class="eyebrow">Tak for din bestilling</div>
     <h1 style="font-size:2.6rem">Gaven til ${esc(g.recipient)} er klar</h1>
     <p class="muted">${esc(t.out)} ${longDate(g.outDate)} kl. ${esc(g.outTime)}. Gaven er gemt i denne browser. Download den som PDF, eller print den direkte.</p>

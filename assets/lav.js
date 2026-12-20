@@ -350,7 +350,7 @@ function render() {
     <div class="err" id="err">${esc(error || (step === 4 ? uploadErr : ""))}</div>
     <div class="wiz-nav">
       ${step > 0 ? `<button type="button" class="btn btn-ghost" id="back">Tilbage</button>` : "<span></span>"}
-      ${last ? `<button type="button" class="btn btn-primary" id="pay">${CONFIG.paymentLink && !CONFIG.skipPayment ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven (testtilstand)`}</button>`
+      ${last ? `<button type="button" class="btn btn-primary" id="pay">${CONFIG.paymentLink && !CONFIG.skipPayment ? `Betal ${CONFIG.priceKr} kr.` : `Generér gaven`}</button>`
         : `<button type="button" class="btn btn-primary" id="next">Næste</button>`}
     </div>`;
   bind();
