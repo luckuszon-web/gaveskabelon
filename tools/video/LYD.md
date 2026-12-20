@@ -103,60 +103,67 @@ ffmpeg -i assets/video/produktvideo-720.mp4 -i speak.mp3 -i musik.mp3 -filter_co
 
 Forsidens video afspilles uden lyd (browsere tillader ikke automatisk lyd). Lyden er til sociale medier og annoncer.
 
-## TikTok (9:16, 23,2 s)
+## TikTok (9:16, 26,4 s)
 
-Klip `tiktok-23s.mp4` fra den rå 9:16-optagelse. Krogen kommer i første sekund, check-in og gæt er sat op i
-tempo, og afsløringen ligger midt i, så folk bliver hængende:
+Klip `tiktok-26s.mp4` fra den rå 9:16-optagelse. Krogen kommer i første sekund, print-scenen og slutkortet har
+fået tid til at forklare produktet, og afsløringen ligger midt i, så folk bliver hængende:
 
 ```bash
-cd tools/video/www && ffmpeg -i raa.mp4 -filter_complex "[0:v]trim=0:1.8,setpts=PTS-STARTPTS[a];[0:v]trim=3.6:5.6,setpts=PTS-STARTPTS[b];[0:v]trim=7.0:8.8,setpts=PTS-STARTPTS[c];[0:v]trim=10.0:13.6,setpts=(PTS-STARTPTS)/1.5[d];[0:v]trim=19.5:21.0,setpts=PTS-STARTPTS[e];[0:v]trim=27.0:31.8,setpts=(PTS-STARTPTS)/1.5[f];[0:v]trim=34.0:37.0,setpts=PTS-STARTPTS[g];[0:v]trim=38.0:42.0,setpts=PTS-STARTPTS[h];[0:v]trim=45.0:46.0,setpts=PTS-STARTPTS[i];[a][b][c][d][e][f][g][h][i]concat=n=9:v=1,tpad=stop_mode=clone:stop_duration=2.5,fps=60,format=yuv420p[v]" -map "[v]" -c:v libx264 -crf 19 -movflags +faststart tiktok-23s.mp4
+cd tools/video/www && ffmpeg -i raa.mp4 -filter_complex "[0:v]trim=0:1.8,setpts=PTS-STARTPTS[a];[0:v]trim=3.4:6.6,setpts=PTS-STARTPTS[b];[0:v]trim=7.0:8.8,setpts=PTS-STARTPTS[c];[0:v]trim=10.0:13.6,setpts=(PTS-STARTPTS)/1.5[d];[0:v]trim=19.5:21.0,setpts=PTS-STARTPTS[e];[0:v]trim=27.0:31.8,setpts=(PTS-STARTPTS)/1.5[f];[0:v]trim=34.0:37.0,setpts=PTS-STARTPTS[g];[0:v]trim=38.0:42.0,setpts=PTS-STARTPTS[h];[0:v]trim=45.0:46.0,setpts=PTS-STARTPTS[i];[a][b][c][d][e][f][g][h][i]concat=n=9:v=1,tpad=stop_mode=clone:stop_duration=4.5,fps=60,format=yuv420p[v]" -map "[v]" -c:v libx264 -crf 19 -movflags +faststart tiktok-26s.mp4
 ```
 
-**Fortællingen:** problem, så løsning. Du har brugt tid på at finde den helt rigtige oplevelse, men den ender
-som et gavekort i en kuvert, der er åbnet på tre sekunder. Hemmelig Afgang gør udpakningen til en del af
-oplevelsen. Slutningen siger budskabet direkte: en oplevelsesgave skal også være en oplevelse at pakke op.
+**Fortællingen:** problem, så løsning, så præcis hvad man køber. Kuverten er problemet. Løsningen er en
+indpakning: du printer et boardingkort og et pas med en QR-kode, modtageren checker ind online, løser gåder og
+gætter, og først til sidst afsløres gaven med dine billeder. Slutkortet siger det vigtigste klart: man køber
+indpakningen, ikke rejsen, og den koster 149 kr.
 
 Manuskriptet er skrevet til "du" og ikke som en kundehistorie ("Jeg gav min kæreste…"), fordi en opdigtet
 kundeoplevelse ville være vildledende markedsføring.
 
 | Tid | Billede | Speak |
 |---|---|---|
-| 0,1 til 3,6 | Kvinden med billetten, så boardingkort og pas | Gavekort i en kuvert? Åbnet på tre sekunder. |
-| 3,8 til 7,9 | QR-koden scannes, online check-in | Så gør udpakningen til en del af oplevelsen. |
-| 8,0 til 9,4 | Pasfoto | Check-in og pasfoto. |
-| 9,6 til 12,6 | Gæt: "Paris" er forkert, hint | Og destinationen skal gættes. Paris? Forkert. |
-| 12,8 til 15,5 | Afsløringen med konfetti | Lissabon! Spændingen holder helt til sidst. |
-| 15,8 til 19,6 | Hotel og by | En oplevelsesgave skal også være en oplevelse at pakke op. |
-| 19,9 til 22,9 | Slutkort | Hemmelig Afgang. Link i bio. |
+| 0,1 til 1,7 | Kvinden med billetten | Gavekort i en kuvert? |
+| 1,9 til 4,9 | Boardingkort og pas | Print i stedet boardingkort og pas med QR-kode. |
+| 5,0 til 9,1 | QR-koden scannes, online check-in | Modtageren scanner koden og checker ind som til en rigtig rejse. |
+| 9,2 til 10,6 | Pasfoto | Pasfoto og gåder. |
+| 10,8 til 13,8 | Gæt: "Paris" er forkert, hint | Så skal destinationen gættes. Paris? Forkert. |
+| 14,0 til 16,8 | Afsløringen med konfetti | Først til sidst afsløres gaven: Lissabon! |
+| 17,0 til 20,8 | Hotel og by | Med dine egne billeder, et brev og en pakkeliste. |
+| 21,0 til 26,2 | Slutkort med pris | Du køber indpakningen, ikke rejsen. Kun 149 kroner. Link i bio. |
 
-Klar til AI-stemmen (stil: varm og smilende, lidt hemmelighedsfuld, en anelse hurtigere end normalt; første
-replik med et lille skævt smil i stemmen):
+Klar til AI-stemmen (stil: varm og smilende, tydelig og forklarende, en anelse hurtigere end normalt):
 
 ```text
-Gavekort i en kuvert? <break time="0.3s" /> Åbnet på tre sekunder. <break time="0.4s" />
-Så gør udpakningen til en del af oplevelsen. <break time="0.2s" />
-Check-in og pasfoto. <break time="0.3s" />
-Og destinationen skal gættes. <break time="0.4s" /> Paris? <break time="0.3s" /> Forkert. <break time="0.4s" />
-Lissabon! <break time="0.5s" /> Spændingen holder helt til sidst. <break time="0.4s" />
-En oplevelsesgave skal også være en oplevelse at pakke op. <break time="0.5s" />
-Hemmelig Afgang. <break time="0.3s" /> Link i bio.
+Gavekort i en kuvert? <break time="0.2s" />
+Print i stedet boardingkort og pas med QR-kode. <break time="0.2s" />
+Modtageren scanner koden og checker ind som til en rigtig rejse. <break time="0.2s" />
+Pasfoto og gåder. <break time="0.3s" />
+Så skal destinationen gættes. <break time="0.3s" /> Paris? <break time="0.3s" /> Forkert. <break time="0.3s" />
+Først til sidst afsløres gaven: <break time="0.3s" /> Lissabon! <break time="0.4s" />
+Med dine egne billeder, et brev og en pakkeliste. <break time="0.4s" />
+Du køber indpakningen, ikke rejsen. <break time="0.3s" /> Kun 149 kroner. <break time="0.3s" /> Link i bio.
 ```
 
-**Tekst på skærmen** (TikToks tekstværktøj, øverst de første 2 sekunder):
-`Oplevelsesgaven fortjener mere end en kuvert ✉️`
+Udtaler stemmen prisen forkert, så skriv "hundrede og niogfyrre kroner".
 
-**Tre kroge at A/B-teste** (erstat første replik, samme længde):
-1. Gavekort i en kuvert? Åbnet på tre sekunder.
-2. Du fandt den perfekte oplevelse. Og så en kuvert?
-3. Spændingen er væk, før den er begyndt. Medmindre…
+**Tekst på skærmen** (TikToks tekstværktøj):
+- 0 til 2 s, øverst: `Oplevelsesgaven fortjener mere end en kuvert ✉️`
+- 21 til 26 s, over slutkortet: `Du køber indpakningen, ikke rejsen · 149 kr.`
+
+**Tre kroge at A/B-teste** (erstat første replik, højst 4 ord):
+1. Gavekort i en kuvert?
+2. Stadig en kuvert?
+3. Åbnet på tre sekunder?
 
 **Lyd:** speak øverst. Brug en populær TikTok-lyd lavt under (10 til 15 %), eller musikprompten ovenfor med
-et tydeligt løft præcis ved 12,8 s, hvor Lissabon afsløres. Effekter: en kuvert, der rives op, ved 0,3 s,
-scannerbip ved 4,0 s, "forkert"-lyd ved 10,8 s, klokke og konfetti ved 12,8 s.
+et tydeligt løft ved 14,0 s, hvor gaven afsløres. Effekter: en kuvert, der rives op, ved 0,2 s, printer ved
+2,0 s, scannerbip ved 5,2 s, "forkert"-lyd ved 12,0 s, klokke og konfetti ved 15,6 s.
 
 **Billedtekst til opslaget:**
 ```text
-Du har brugt tid på at finde den helt rigtige oplevelse. Så skal den ikke ende som et gavekort i en kuvert, der er åbnet på tre sekunder ✉️ Print boardingkort og pas, og lad dem checke ind og gætte, før gaven afsløres ✈️ Klar på 10 minutter.
+En oplevelsesgave skal også være en oplevelse at pakke op ✈️ Du har brugt tid på at finde den helt rigtige oplevelse, så den skal ikke ende som et gavekort i en kuvert, der er åbnet på tre sekunder.
+
+Sådan virker det: du udfylder gaven og printer et boardingkort og et pas med QR-kode. Modtageren scanner, checker ind og gætter, og først til sidst afsløres gaven med dine billeder. Du køber indpakningen, ikke selve oplevelsen. 149 kr., klar på 10 minutter. Findes også til koncerter, middage og spa.
 #gaveidé #julegave #oplevelsesgave #rejsegave #overraskelse #kærestegave #fyp
 ```
 
