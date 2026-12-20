@@ -6,7 +6,15 @@ Denne fil er det eneste sted, hvor de resterende trin står.
 > indlejrede formular, se afsnittet "Statisk side (nexter.dk)" nedenfor. Next.js-udgaven i `server-version/`
 > er beskrevet i resten af filen.
 
-## Statisk side (nexter.dk): det skal du gøre
+## Statisk side (nexter.dk): status
+
+Live-kontoen er valgt (`acct_1Um8VQAVSejpVzB5`). `stripePublishableKey` er sat til dens pk_live-nøgle. Mangler:
+1. Live-produkt "Hemmelig Afgang", 149 DKK, engangsbetaling. Pris-ID sættes i Supabase-hemmeligheden `STRIPE_PRICE_ID`.
+2. Begrænset live-nøgle (Checkout Sessions: Write) i Supabase-hemmeligheden `STRIPE_SECRET_KEY` (sættes af ejeren i Supabase).
+3. Live-betalingslink med "After payment" til nexter-adressen. Link-ID (`plink_…`) i `STRIPE_PAYMENT_LINKS`, URL i `paymentLink`.
+4. `company` udfyldt, `skipPayment` og `testMode` sat til false.
+
+## Statisk side (nexter.dk): det skal du gøre (testkontoen, historik)
 
 Formularen er bygget og deployet, men slukket, indtil disse 3 ting er gjort. Indtil da bruges betalingslinket.
 
