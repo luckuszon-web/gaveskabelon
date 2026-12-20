@@ -3,9 +3,9 @@ export const CONFIG = {
   brand: "Hemmelig Afgang",
   // Sælgeren. Vises i handelsbetingelser, privatlivspolitik og sidefoden. Skal udfyldes, før der sælges.
   company: {
-    name: "",      // fx "Nexter ApS"
-    cvr: "",       // tom = linjen skjules. Bliver du momsregistreret, så ret også "ikke momsregistreret" i handelsbetingelser.html
-    address: "",   // fx "Eksempelvej 1, 8000 Aarhus C"
+    name: "LEBK HOLDING ApS",
+    cvr: "46876784",       // tom = linjen skjules. Bliver du momsregistreret, så ret også "ikke momsregistreret" i handelsbetingelser.html
+    address: "Strandlodsvej 29, 5. tv., 2300 København S",
     email: "kontakt@nexter.dk",
     phone: "",     // valgfri
   },
