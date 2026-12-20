@@ -412,10 +412,10 @@ section.block .eyebrow { margin-bottom: 8px; font-size: .72rem; }
 /* Forsidens banner: foto og skabeloneksempler i én karrusel */
 .hero2 { padding: 18px 0 8px; }
 .hb-wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
-.hb { position: relative; display: grid; height: 540px; border-radius: 28px; overflow: hidden; background: #16203a; color: #fff; box-shadow: 0 30px 60px -34px rgba(20, 30, 50, .55); isolation: isolate; }
+.hb { position: relative; display: grid; min-height: 540px; border-radius: 28px; overflow: hidden; background: #16203a; color: #fff; box-shadow: 0 30px 60px -34px rgba(20, 30, 50, .55); isolation: isolate; }
 .hb-slide { grid-area: 1 / 1; position: relative; display: grid; align-items: center; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
 .hb-slide.on { opacity: 1; visibility: visible; transition: opacity .6s ease; }
-.hb-text { position: relative; z-index: 2; padding: 0 0 40px 64px; max-width: 520px; }
+.hb-text { position: relative; z-index: 2; padding: 36px 0 84px 64px; max-width: 600px; }
 .hb .eyebrow { color: rgba(255, 255, 255, .78); }
 .hb h1, .hb h2 { color: #fff; margin-bottom: .35em; }
 .hb h1 { font-size: clamp(2.2rem, 4.2vw, 3.5rem); }
