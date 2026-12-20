@@ -58,10 +58,17 @@ const STAMPS = [
 export function sheets(g, photo, qrSvg, t) {
   const route = (code, city) => t.codes ? `<div class="bpp-code">${esc(code)}</div><div class="bpp-city">${esc(city)}</div>` : `<div class="bpp-code txt">${esc(city)}</div><div class="bpp-city">${esc(t.from)}</div>`;
   const issued = longDate(g.issued);
-  const mrz1 = pad(`P<${mrzClean(g.flightNo.replace(/\s/g, "").slice(0, 2))}A${mrzClean(g.recipient)}<<${mrzClean(g.giver)}`, 44);
-  const mrz2 = pad(`${mrzClean(g.passportNumber)}<${g.outDate.replace(/-/g, "").slice(2)}<${mrzClean(g.fromCode || g.fromCity).slice(0, 3)}<<<${g.homeDate.replace(/-/g, "").slice(2)}`, 44);
+  const mrzCode = mrzClean(t.codes ? g.flightNo.replace(/\s/g, "").slice(0, 2) : g.airline).replace(/</g, "").slice(0, 3) || "XX";
+  const mrz1 = pad(`${t.codes ? "P" : "V"}<${mrzCode}${mrzClean(g.recipient)}<<${mrzClean(g.giver)}`, 44);
+  const mrz2 = pad(`${mrzClean(t.codes ? g.passportNumber : serialOf(g))}<${g.outDate.replace(/-/g, "").slice(2)}<${mrzClean(g.fromCode || g.fromCity).slice(0, 3)}<<<${g.homeDate.replace(/-/g, "").slice(2)}`, 44);
   const img = photo ? `<div class="photo-img" style="background-image:url(&quot;${photo.replace(/"/g, "%22")}&quot;)"></div>` : "";
-  const pf = (l, v, mono) => `<div class="pf"><label>${l}</label><b${mono ? ' class="mono"' : ""}>${esc(v)}</b></div>`;
+  const pf = (l, v, mono) => `<div class="pf"><label>${esc(l)}</label><b${mono ? ' class="mono"' : ""}>${esc(v)}</b></div>`;
+  const fly = t.codes;
+  const docNo = fly ? g.passportNumber : serialOf(g);
+  const code = mrzClean(fly ? g.flightNo.replace(/\s/g, "").slice(0, 2) : g.airline).replace(/</g, "").slice(0, 3) || "XX";
+  const docEn = { PAS: "PASSPORT" }[t.coverTitle] || `${t.coverTitle} PASS`;
+  const pdate = (iso) => `${shortDate(iso)} ${String(iso).slice(0, 4)}`;
+  const micro = `${g.airline.toUpperCase()} · ${docNo} · `.repeat(14);
   const bf = (l, v) => `<div><label>${l}</label><b>${esc(v)}</b></div>`;
   return `
   <div class="sheet" data-label="Ark 1 · forside (yderside af passet)" data-note="✂ Klip passet ud ved hjørnemærkerne, og fold det ved de midterste mærker">
@@ -74,27 +81,33 @@ export function sheets(g, photo, qrSvg, t) {
       <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
       <div class="airline">${esc(g.airline)}</div>${emblem(g)}
       <div class="title">${esc(t.coverTitle)}</div><div class="sub">${esc(t.coverSub)}</div><div class="name">${esc(g.recipient)}</div>
+      <svg class="pp-chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="18.8" rx="1.6"/><path d="M.6 6.2h28.8M.6 13.8h28.8"/><circle cx="15" cy="10" r="4.2"/></svg>
     </div>
     </div></div>
   </div>
   <div class="sheet" data-label="Ark 1 · bagside (inderside af passet)">
     <div class="spread spread-inner"><div class="spread-in">
-    <div class="pp pp-inner">${guilloche(t.pattern, t.colors.foil)}
+    <div class="pp pp-inner">${guilloche(t.pattern, t.colors.foil)}<span class="pno">2</span>
       <div class="content">
-        <div class="pp-head"><b>${esc(t.coverTitle)}</b><span>${esc(g.airline.toUpperCase())}</span></div>
+        <div class="pp-head"><b>${esc(t.coverTitle)}<small>${esc(docEn)}</small></b><span>${esc(g.airline.toUpperCase())}</span></div>
+        <div class="micro">${esc(micro)}</div>
+        <div class="pp-top">${pf("Type / Type", fly ? "P" : "V")}${pf("Kode / Code", code)}${pf(fly ? "Pasnr. / Passport No." : "Nr. / No.", docNo, "mono")}</div>
         <div class="person"><div class="photo">${img}</div><div>
-          ${pf("Navn", g.recipient)}${pf(t.companion, g.giver)}
-          ${g.recipientAge ? pf("Alder", `${g.recipientAge} år`) : ""}
-          ${t.codes ? pf("Pasnr.", g.passportNumber, true) : ""}${pf("Udstedt", issued)}${pf("Gyldig til", longDate(g.homeDate))}
+          ${pf("Navn / Name", g.recipient.toUpperCase())}${pf(`${t.companion} / Companion`, g.giver.toUpperCase())}
+          ${g.recipientAge ? pf("Alder / Age", `${g.recipientAge}`) : ""}
+          ${pf("Udstedt / Date of issue", pdate(g.issued))}${pf("Gyldig til / Date of expiry", pdate(g.homeDate))}
+          ${pf("Myndighed / Authority", g.airline.toUpperCase())}
         </div></div>
-        <div class="signature">${esc(g.recipient)}</div><div class="signature-label">Underskrift</div>
+        <div class="signature">${esc(g.recipient)}</div><div class="signature-label">Underskrift / Signature</div>
       </div>
       <div class="ghost">${img}</div><div class="seal">✦</div>
-      ${t.codes ? `<div class="mrz">${esc(mrz1)}\n${esc(mrz2)}</div>` : ""}
+      <div class="mrz">${esc(mrz1)}\n${esc(mrz2)}</div>
     </div>
     <div class="pp pp-inner">${guilloche(t.pattern, t.colors.foil)}
+<span class="pno r">3</span>
       <div class="content stamp-page">
-        <div class="pp-head"><b>${esc(t.stampTitle)}</b><span>${esc(t.stampSub)}</span></div>
+        <div class="pp-head"><b>${esc(t.stampTitle)}<small>${esc({ fly: "VISAS", oplevelse: "ADMISSION", spa: "TREATMENTS" }[t.id] || t.stampSub)}</small></b><span>${esc(g.airline.toUpperCase())}</span></div>
+        <div class="micro">${esc(micro)}</div>
         <div class="stamps">${STAMPS.map((s, i) => {
           const color = i === 0 ? t.colors.main : i === 1 ? t.colors.accent : i === 2 ? t.colors.cover : s.color;
           const art = cleanStamp(g.stampArt?.[i]);
@@ -124,6 +137,7 @@ function seeded(str) {
   for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
+const serialOf = (g) => `${Math.floor(seeded(`${g.recipient}|${g.giver}|${g.outDate}`)() * 900000) + 100000}`;
 const addMin = (t, d) => {
   const [h, m] = String(t).split(":").map(Number);
   if (isNaN(h)) return t;
@@ -159,7 +173,7 @@ function ticket(g, qrSvg, t) {
   const f = (l, v, cls = "") => `<div class="${cls}"><label>${l}</label><b>${esc(v)}</b></div>`;
   const fly = t.codes;
   const cls = g.tc && t.classes ? t.classes[g.tc - 1] : "";
-  const serial = `${Math.floor(seeded(`${g.recipient}|${g.giver}|${g.outDate}`)() * 900000) + 100000}`;
+  const serial = serialOf(g);
   const from = fly
     ? `<div class="bpp-code">${esc(g.fromCode)}</div><div class="bpp-city">${esc(g.fromCity)}</div>`
     : `<div class="bpp-code txt">${esc(g.fromCity)}</div><div class="bpp-city">${esc(t.from)}</div>`;

@@ -61,6 +61,7 @@
 .pp-cover .airline { font-size: 15pt; letter-spacing: .35em; text-transform: uppercase; font-weight: 600; margin-bottom: 14mm; }
 .pp-cover .title { font-size: 34pt; letter-spacing: .5em; font-weight: 700; margin: 10mm 0 2mm 0.5em; }
 .pp-cover .sub { font-size: 11pt; letter-spacing: .45em; }
+.pp-cover .pp-chip { position: absolute; bottom: 24mm; left: 50%; width: 13mm; height: 8.7mm; margin-left: -6.5mm; fill: none; stroke: var(--t-foil); stroke-width: 1.1; }
 .pp-cover .name { margin-top: 16mm; font-size: 16pt; letter-spacing: .25em; text-transform: uppercase; font-weight: 600; }
 .pp-cover .back-text { max-width: 95mm; font-size: 11.5pt; line-height: 1.5; font-style: italic; }
 .pp-cover .back-small { position: absolute; bottom: 22mm; left: 18mm; right: 18mm; text-align: center; font: 8pt "Space Mono", monospace; letter-spacing: .12em; white-space: normal; overflow-wrap: anywhere; }
@@ -72,22 +73,31 @@
 .pp-inner .content.stamp-page { padding-bottom: 12mm; }
 .pp-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #c9a96a; padding-bottom: 3mm; margin-bottom: 7mm; }
 .pp-head b { font-size: 14pt; letter-spacing: .25em; color: var(--t-cover); }
-.pp-head span { font: 8.5pt "Space Mono", monospace; letter-spacing: .12em; color: #7a6a5a; }
-.person { display: grid; grid-template-columns: 48mm 1fr; gap: 8mm; margin-top: 4mm; }
-.person .photo { width: 48mm; height: 62mm; background: #e9e1d2; border: 1px solid #c9a96a; overflow: hidden; }
+.pp-head b small { display: block; font: 600 6.5pt Inter, sans-serif; letter-spacing: .24em; color: #8a7a68; margin-top: 1mm; }
+.pp-head span { font: 600 7.5pt Inter, sans-serif; letter-spacing: .16em; color: #7a6a5a; }
+.pp-inner .pp-head { margin-bottom: 1.5mm; }
+.micro { font: 500 3.6pt Inter, sans-serif; letter-spacing: .08em; color: color-mix(in srgb, var(--t-foil) 75%, #7a6a5a); white-space: nowrap; overflow: hidden; margin-bottom: 5mm; opacity: .9; }
+.pp-top { display: grid; grid-template-columns: 20mm 24mm 1fr; gap: 4mm; border-bottom: 1px solid rgba(201,169,106,.45); margin-bottom: 4mm; }
+.pp-top .pf { margin-bottom: 3mm; }
+.pno { position: absolute; top: 7mm; left: 9mm; font: 600 8pt Inter, sans-serif; color: #a08f78; z-index: 1; }
+.pno.r { left: auto; right: 9mm; }
+.person { display: grid; grid-template-columns: 44mm 1fr; gap: 7mm; }
+.person .photo { width: 44mm; height: 57mm; background: #e9e1d2; border: 1px solid #c9a96a; overflow: hidden; position: relative; }
+.person .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255,120,200,.12), rgba(120,220,255,.12) 35%, rgba(255,230,120,.12) 65%, rgba(180,140,255,.12)), repeating-radial-gradient(circle at 80% 85%, transparent 0 2.2mm, rgba(255,255,255,.18) 2.2mm 2.4mm); mix-blend-mode: screen; pointer-events: none; }
 .person .photo .photo-img { width: 100%; height: 100%; background-size: cover; background-position: center; }
-.pf { margin-bottom: 5mm; }
-.pf label { display: block; font: 8.5pt "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a7a68; }
-.pf b { font: 600 14pt var(--t-serif); color: var(--t-main); letter-spacing: .04em; }
-.pf b.mono { font: 700 11.5pt "Space Mono", monospace; }
-.ghost { position: absolute; left: 22mm; bottom: 42mm; width: 26mm; height: 33mm; opacity: .16; overflow: hidden; border-radius: 50% / 45%; }
+.pf { margin-bottom: 3.6mm; }
+.pf label { display: block; font: 500 6.2pt Inter, sans-serif; letter-spacing: .06em; color: #8a7a68; margin-bottom: .6mm; white-space: nowrap; }
+.pf b { display: block; font: 600 11.5pt Inter, sans-serif; color: #26222a; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf b.mono { font: 700 11.5pt "Space Mono", monospace; color: #b0322a; letter-spacing: .1em; }
+.ghost { position: absolute; left: 20mm; bottom: 40mm; width: 26mm; height: 33mm; opacity: .16; overflow: hidden; border-radius: 50% / 45%; }
 .ghost .photo-img { width: 100%; height: 100%; background-size: cover; background-position: center; filter: grayscale(1); }
 .seal { position: absolute; right: 16mm; bottom: 42mm; width: 20mm; height: 20mm; border-radius: 50%; border: 1px solid #c9a96a; display: grid; place-items: center; color: #b08d45; font-size: 14pt; background: radial-gradient(circle, rgba(214,178,94,.25), transparent 70%); }
 .signature { margin-top: auto; margin-left: 40mm; font-style: italic; font-size: 20pt; color: var(--t-main); border-bottom: 1px solid #c9a96a; width: 62mm; padding-bottom: 1mm; }
-.signature-label { margin-left: 40mm; margin-top: 1.5mm; font: 8pt "Space Mono", monospace; letter-spacing: .14em; color: #8a92a3; text-transform: uppercase; }
-.mrz { position: absolute; left: 0; right: 0; bottom: 10mm; background: #fff; padding: 3mm 9mm; font: 700 9.4pt "Space Mono", monospace; letter-spacing: .14em; color: var(--t-main); white-space: pre; line-height: 1.5; overflow: hidden; }
+.signature-label { margin-left: 40mm; margin-top: 1.5mm; font: 500 6.2pt Inter, sans-serif; letter-spacing: .06em; color: #8a7a68; }
+.mrz { position: absolute; left: 0; right: 0; bottom: 10mm; background: rgba(255,255,255,.88); border-top: 1px solid rgba(201,169,106,.35); padding: 3mm 9mm; font: 700 9.4pt "Space Mono", monospace; letter-spacing: .14em; color: #1d1d24; white-space: pre; line-height: 1.5; overflow: hidden; }
 
 .stamps { position: relative; flex: 1; }
+.stamp { -webkit-mask: linear-gradient(115deg, #000 35%, #000a 62%, #000 88%); mask: linear-gradient(115deg, #000 35%, #000a 62%, #000 88%); }
 .stamp { position: absolute; width: 50mm; height: 50mm; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1.2mm solid currentColor; outline: 1px solid currentColor; outline-offset: -3.2mm; font-family: "Space Mono", monospace; opacity: .85; }
 .stamp.rect { border-radius: 4mm; width: 56mm; height: 40mm; }
 .stamp .num { font: 700 24pt var(--t-serif); line-height: 1; }
@@ -148,3 +158,4 @@
 .stamp.photo img { position: absolute; inset: 2.4mm; width: calc(100% - 4.8mm); height: calc(100% - 4.8mm); border-radius: 50%; object-fit: cover; filter: saturate(.85) contrast(1.05); }
 .stamp.photo .pnum { position: absolute; left: 50%; bottom: -3mm; transform: translateX(-50%); background: currentColor; border-radius: 3mm; padding: .6mm 3mm; font: 700 11pt var(--t-serif); line-height: 1.1; }
 .stamp.photo .pnum span { color: #fff; }
+.print-root.capturing .person .photo::after { display: none; }
