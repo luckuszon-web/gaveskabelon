@@ -14,7 +14,7 @@ export const CONFIG = {
   // Sæt "After payment" i Stripe til at sende kunden videre til:
   //   https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}
   // Tom = testtilstand, hvor betaling springes over.
-  paymentLink: "https://buy.stripe.com/test_5kQeVcae4eSq6Vjf4j7bW04", // TESTlink (Nexter sandbox). Skift til live-link, når der sælges.
+  paymentLink: "https://buy.stripe.com/dRm5kCfxCan34NBgpy7ok00", // LIVE, plink_1UognHAVSejpVzB5JlC556tK (reserve, hvis formularen fejler)
   // Offentlig Stripe-nøgle (pk_test_... eller pk_live_...). Udfyldt = betalingen sker i en formular på siden
   // (Supabase-funktionen create-checkout-session). Tom = kunden sendes til paymentLink ovenfor.
   stripePublishableKey: "pk_live_51Um8VQAVSejpVzB57uES1oFQ0AB35xvv12NDQQNm5oeExsUXO2xssb2XzQw03oTyEsvC9KZ9vtZ8M4zLvclg0t1L00yl4txJio", // LIVE, konto Um8VQ…
