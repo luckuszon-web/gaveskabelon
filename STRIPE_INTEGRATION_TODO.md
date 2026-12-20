@@ -12,7 +12,7 @@ Live-kontoen er valgt (`acct_1Um8VQAVSejpVzB5`). `stripePublishableKey` er sat t
 1. ✅ Live-produkt `prod_VqN5dGmdwYGP4V` i Supabase-hemmeligheden `STRIPE_PRODUCT_ID` (beløb 14900 øre i funktionen).
 2. ✅ Begrænset live-nøgle (Checkout Sessions: Write) i `STRIPE_SECRET_KEY`. Prøvekøb via `lav.html?betaltest` gennemført.
 3. ✅ Live-betalingslink (`plink_1UognHAVSejpVzB5JlC556tK`, sat i config og `STRIPE_PAYMENT_LINKS`) med "After payment" til nexter-adressen. Link-ID (`plink_…`) i `STRIPE_PAYMENT_LINKS`, URL i `paymentLink`.
-4. `company` udfyldt, `skipPayment` og `testMode` sat til false.
+4. ✅ `company` udfyldt, `skipPayment` og `testMode` sat til false.
 
 ## Statisk side (nexter.dk): det skal du gøre (testkontoen, historik)
 

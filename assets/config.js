@@ -19,7 +19,7 @@ export const CONFIG = {
   // (Supabase-funktionen create-checkout-session). Tom = kunden sendes til paymentLink ovenfor.
   stripePublishableKey: "pk_live_51Um8VQAVSejpVzB57uES1oFQ0AB35xvv12NDQQNm5oeExsUXO2xssb2XzQw03oTyEsvC9KZ9vtZ8M4zLvclg0t1L00yl4txJio", // LIVE, konto Um8VQ…
   // true = betaling springes over, mens siden bygges færdig. Sæt til false, når du sælger.
-  skipPayment: true,
+  skipPayment: false,
   // true = testtilstand: alle felter i formularen kan springes over (tomme felter fyldes med eksempler),
   // og check-in får en "Spring over"-knap ved login og sikkerhedsspørgsmål. Sæt til false, når du sælger.
   testMode: false,
