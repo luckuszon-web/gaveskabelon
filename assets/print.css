@@ -95,31 +95,54 @@
 .stamp .t { font-size: 6.5pt; letter-spacing: .22em; }
 .stamp .d { font-size: 7.5pt; font-weight: 700; letter-spacing: .1em; }
 
-/* Boardingpas */
-.bpp { width: 262mm; height: 104mm; display: grid; grid-template-columns: 1fr 82mm; border: 1px dashed #9aa3b5; border-radius: 4mm; overflow: hidden; font-family: Inter, sans-serif; color: var(--t-main); position: relative; }
-.bpp-main { display: flex; flex-direction: column; }
-.bpp-head { background: var(--t-main); color: #fff; padding: 4mm 7mm; display: flex; justify-content: space-between; align-items: center; }
-.bpp-head .a { font: 18pt var(--t-display); }
-.bpp-head .t { font: 700 8pt "Space Mono", monospace; letter-spacing: .25em; color: var(--t-gold); }
-.bpp-route { display: flex; align-items: center; padding: 5mm 7mm 2mm; gap: 6mm; }
-.bpp-code { font: 700 32pt "Space Mono", monospace; line-height: 1; }
+/* Boardingpas og billetter (262 × 104 mm i designet, printes i 75 %) */
+.bpp { --stub: 82mm; width: 262mm; height: 104mm; display: grid; grid-template-columns: 1fr var(--stub); border: 1px dashed #9aa3b5; border-radius: 4mm; overflow: hidden; font-family: Inter, sans-serif; color: var(--t-main); position: relative; background: #fff; font-variant-numeric: tabular-nums;
+  -webkit-mask: radial-gradient(circle 3.4mm at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 3.4mm at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 3.4mm at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 3.4mm at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat; }
+.bpp label { display: block; font: 600 6pt Inter, sans-serif; letter-spacing: .14em; color: #6b7282; text-transform: uppercase; margin-bottom: .6mm; white-space: nowrap; }
+.bpp b { display: block; font: 700 11.5pt Inter, sans-serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpp-main { display: flex; flex-direction: column; position: relative; min-width: 0; }
+.bpp-wm { position: absolute; inset: 13mm 0 13mm; width: 100%; height: calc(100% - 26mm); fill: none; stroke: color-mix(in srgb, var(--t-main) 9%, #fff); stroke-width: .35; pointer-events: none; }
+.bpp-main > :not(.bpp-wm) { position: relative; }
+.bpp-head { background: var(--t-main); color: #fff; height: 13mm; padding: 0 7mm; display: flex; align-items: center; gap: 3mm; }
+.bpp-head .logo { width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--t-gold); color: var(--t-main); display: grid; place-items: center; font-size: 11pt; line-height: 1; flex: none; }
+.bpp-head .a { font: 17pt var(--t-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpp-head .t { margin-left: auto; text-align: right; font: 700 9pt Inter, sans-serif; letter-spacing: .22em; color: var(--t-gold); white-space: nowrap; }
+.bpp-head .t small { display: block; font: 500 6pt Inter, sans-serif; letter-spacing: .2em; color: rgba(255, 255, 255, .7); margin-top: .5mm; }
+.bpp-route { display: flex; align-items: center; padding: 6.5mm 7mm 4mm; gap: 5mm; }
+.bpp-route .to { text-align: right; }
+.bpp-code { font: 800 34pt Inter, sans-serif; letter-spacing: -.01em; line-height: .95; }
 .bpp-code.q { color: var(--t-accent); }
-.bpp-city { font-size: 8.5pt; color: #5d6678; }
-.bpp-line { flex: 1; position: relative; text-align: center; color: var(--t-gold); font-size: 16pt; }
-.bpp-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.2px dashed #c8cdd8; }
-.bpp-line span { position: relative; background: #fff; padding: 0 3mm; }
-.bpp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 5mm; padding: 2mm 7mm 4mm; }
-.bpp-grid label, .bpp-stub label { display: block; font: 6.5pt "Space Mono", monospace; letter-spacing: .15em; color: #5d6678; text-transform: uppercase; }
-.bpp-grid b, .bpp-stub b { font: 700 11pt "Space Mono", monospace; }
-.bpp-foot { margin-top: auto; background: #f2eee7; padding: 2.5mm 7mm; font: 7pt "Space Mono", monospace; letter-spacing: .12em; color: #5d6678; display: flex; justify-content: space-between; }
-.bpp-stub { border-left: 1.5px dashed #9aa3b5; background: #fbf7ef; padding: 4mm 6mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
-.bpp-stub .qr { width: 62mm; height: 62mm; background: #fff; padding: 3mm; }
+.bpp-code.txt { font: 800 19pt Inter, sans-serif; letter-spacing: -.01em; max-width: 72mm; line-height: 1.1; white-space: normal; }
+.bpp-city { font-size: 8.5pt; color: #5d6678; margin-top: .8mm; }
+.bpp-line { flex: 1; display: flex; align-items: center; gap: 3mm; color: var(--t-gold); }
+.bpp-line i { flex: 1; border-top: 1.2px dashed #c8cdd8; }
+.bpp-line span { font-size: 15pt; line-height: 1; text-align: center; }
+.bpp-line small { display: block; font: 600 6.5pt Inter, sans-serif; letter-spacing: .14em; color: #6b7282; margin-top: 1mm; text-transform: uppercase; }
+.bpp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4.2mm 5mm; padding: 1.5mm 7mm 5.5mm; }
+.bpp .w2 { grid-column: span 2; }
+.bpp-band { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 7mm; border-top: 1.6px solid var(--t-main); border-bottom: 1px solid #d9dde5; background: color-mix(in srgb, var(--t-main) 5%, #fff); }
+.bpp-band > div { padding: 2.2mm 3mm; border-left: 1px solid #e2e5ec; }
+.bpp-band > div:first-child { border-left: 0; }
+.bpp-band b { font-size: 13pt; }
+.bpp-band .hi { background: var(--t-main); color: #fff; }
+.bpp-band .hi label { color: rgba(255, 255, 255, .75); }
+.bpp-foot { margin-top: auto; height: 13mm; padding: 0 7mm; font: 600 6.5pt Inter, sans-serif; letter-spacing: .14em; color: #6b7282; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+.bpp-foot > span { min-width: 0; }
+.bpp-bar { width: 66mm; height: 8.5mm; flex: none; color: #1c2230; }
+.bpp-stub { border-left: 1.6px dotted #9aa3b5; background: #fbf8f2; display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.bpp-shead { height: 13mm; background: var(--t-main); color: #fff; padding: 0 5mm; display: flex; align-items: center; justify-content: space-between; gap: 2mm; }
+.bpp-shead span:first-child { font: 11pt var(--t-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpp-shead span:last-child { font: 700 6pt Inter, sans-serif; letter-spacing: .2em; color: var(--t-gold); white-space: nowrap; }
+.bpp-sgrid { display: grid; grid-template-columns: 1.5fr 1fr .9fr; gap: 3mm; padding: 2.6mm 5mm 0; }
+.bpp-sgrid b { font-size: 9.5pt; }
+.bpp-stub .qr { width: 64mm; height: 64mm; margin: auto auto 0; background: #fff; padding: 2.5mm; border: 1px solid #e6e1d6; border-radius: 1.5mm; }
 .bpp-stub .qr svg { width: 100%; height: 100%; display: block; }
-.bpp-code.txt { font: 700 17pt "Space Mono", monospace; max-width: 70mm; line-height: 1.15; padding-top: 3mm; }
+.bpp-scan { text-align: center; font: 600 6.5pt Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6b7282; padding: 1.6mm 0 2.4mm; }
 
 .print-root.capturing .sheet-box { height: auto !important; overflow: visible; }
 .print-root.capturing .sheet-box .sheet { position: relative; transform: none !important; }
-.bpp-note { font-family: var(--t-display); font-weight: 400; font-size: 10pt; letter-spacing: 0; text-transform: none; color: var(--t-main); }
+.bpp-note { display: inline !important; font-family: var(--t-display) !important; font-weight: 400 !important; font-size: 10pt !important; letter-spacing: 0 !important; text-transform: none; color: var(--t-main); white-space: normal !important; }
 .stamp .sym .motif { width: 10mm; height: 10mm; display: block; margin: 0.6mm auto; }
 .stamp.photo { width: 46mm; height: 46mm; border-radius: 50%; opacity: 1; padding: 0; }
 .stamp.photo img { position: absolute; inset: 2.4mm; width: calc(100% - 4.8mm); height: calc(100% - 4.8mm); border-radius: 50%; object-fit: cover; filter: saturate(.85) contrast(1.05); }

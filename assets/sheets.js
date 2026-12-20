@@ -114,28 +114,88 @@ export function sheets(g, photo, qrSvg, t) {
     </div></div>
   </div>
   <div class="sheet single" data-label="Ark 2 · billet" data-note="✂ Klip billetten ud langs den stiplede linje">
-    <div class="ticket-fit"><div class="bpp">
-      <div class="bpp-main">
-        <div class="bpp-head"><span class="a">${esc(g.airline)}</span><span class="t">${g.tc && t.classes ? `${esc(t.classes[g.tc - 1].toUpperCase())} · ` : ""}${esc(t.ticketEn)}</span></div>
+    <div class="ticket-fit">${ticket(g, qrSvg, t)}</div>
+  </div>`;
+}
+
+// Lille deterministisk tilfældighed ud fra gavens data, så stregkode og billetnummer altid er ens for samme gave.
+function seeded(str) {
+  let h = 2166136261;
+  for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+}
+const addMin = (t, d) => {
+  const [h, m] = String(t).split(":").map(Number);
+  if (isNaN(h)) return t;
+  const x = (h * 60 + m + d + 1440) % 1440;
+  return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+};
+
+// Pynt: ligner en PDF417-kode på et rigtigt boardingkort, men indeholder intet. QR-koden er den, der virker.
+function barcode(seed) {
+  const r = seeded(seed), rows = 5, cols = 46;
+  let d = "";
+  const bar = (x, y, w) => { d += `M${x} ${y}h${w}v1h-${w}z`; };
+  for (let y = 0; y < rows; y++) {
+    for (const [x, w] of [[0, 1.6], [2.4, .5], [3.4, .5], [4.4, 1]]) bar(x, y, w);
+    for (let x = 6.4; x < cols - 6; x += .5) if (r() > .5) bar(x.toFixed(1), y, .5);
+    for (const [x, w] of [[cols - 5.2, 1], [cols - 3.6, .5], [cols - 2.6, .5], [cols - 1.6, 1.6]]) bar(x, y, w);
+  }
+  return `<svg class="bpp-bar" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+}
+
+// Sikkerhedsmønster i baggrunden, som på rigtige billetter.
+function waves() {
+  let out = "";
+  for (let i = 0; i < 14; i++) {
+    let d = `M0 ${6 + i * 7}`;
+    for (let x = 0; x <= 180; x += 4) d += ` L${x} ${(6 + i * 7 + Math.sin(x / 11 + i * .7) * 2.4).toFixed(2)}`;
+    out += `<path d="${d}"/>`;
+  }
+  return `<svg class="bpp-wm" viewBox="0 0 180 104" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+}
+
+function ticket(g, qrSvg, t) {
+  const f = (l, v, cls = "") => `<div class="${cls}"><label>${l}</label><b>${esc(v)}</b></div>`;
+  const fly = t.codes;
+  const cls = g.tc && t.classes ? t.classes[g.tc - 1] : "";
+  const serial = `${Math.floor(seeded(`${g.recipient}|${g.giver}|${g.outDate}`)() * 900000) + 100000}`;
+  const from = fly
+    ? `<div class="bpp-code">${esc(g.fromCode)}</div><div class="bpp-city">${esc(g.fromCity)}</div>`
+    : `<div class="bpp-code txt">${esc(g.fromCity)}</div><div class="bpp-city">${esc(t.from)}</div>`;
+  const grid = fly
+    ? `${f(t.holder, g.recipient.toUpperCase(), "w2")}${f(t.number, g.flightNo)}${f("Dato", shortDate(g.outDate))}
+       ${f(t.outTime, g.outTime)}${f(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`, "w2")}${cls ? f("Klasse", cls) : f(t.companion, g.giver.toUpperCase())}`
+    : `${f(t.holder, g.recipient.toUpperCase(), "w2")}${f("Sammen med", g.giver.toUpperCase(), "w2")}
+       ${f(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`, "w2")}${f("Udstedt", shortDate(g.issued))}${f("Billet nr.", serial)}`;
+  const band = fly
+    ? `${f(t.early, boardingTime(g.outTime))}${f("Gate lukker", addMin(g.outTime, -20))}${f(t.seat, g.seat, "hi")}${f("Booking", g.bookingNumber)}`
+    : `${f(t.early, boardingTime(g.outTime))}${f(t.outTime, g.outTime, "hi")}${f("Dato", shortDate(g.outDate))}${f("Adgang", "2 personer")}`;
+  const stub = fly
+    ? `${f(t.holder, g.recipient.toUpperCase())}${f(t.number, g.flightNo)}${f(t.seat, g.seat)}`
+    : `${f(t.holder, g.recipient.toUpperCase())}${f("Dato", shortDate(g.outDate))}${f("Nr.", serial)}`;
+  return `<div class="bpp">
+      <div class="bpp-main">${waves()}
+        <div class="bpp-head"><span class="logo">${t.icon}</span><span class="a">${esc(g.airline)}</span>
+          <span class="t">${cls ? `${esc(cls.toUpperCase())} · ` : ""}${esc(t.ticketEn)}<small>${esc(t.ticket.toUpperCase())}</small></span></div>
         <div class="bpp-route">
-          <div>${route(g.fromCode, g.fromCity)}</div>
-          <div class="bpp-line"><span>${t.icon}</span></div>
-          <div style="text-align:right"><div class="bpp-code q">???</div><div class="bpp-city">${esc(t.secret)}</div></div>
+          <div>${from}</div>
+          <div class="bpp-line"><i></i><span>${t.icon}<small>${esc(fly ? g.flightNo : t.ticket)}</small></span><i></i></div>
+          <div class="to"><div class="bpp-code q">???</div><div class="bpp-city">${esc(t.secret)}</div></div>
         </div>
-        <div class="bpp-grid">
-          ${t.codes ? `${bf(t.holder, g.recipient.toUpperCase())}${bf(t.number, g.flightNo)}${bf("Dato", shortDate(g.outDate))}${bf(t.outTime, g.outTime)}
-          ${bf(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf(t.seat, g.seat)}${bf(t.early, boardingTime(g.outTime))}${bf("Booking", g.bookingNumber)}`
-          : `${bf(t.holder, g.recipient.toUpperCase())}${bf("Sammen med", g.giver.toUpperCase())}${bf("Dato", shortDate(g.outDate))}${bf(t.outTime, g.outTime)}
-          ${bf(t.home, `${shortDate(g.homeDate)} ${g.homeTime}`)}${bf(t.early, boardingTime(g.outTime))}`}
+        <div class="bpp-grid">${grid}</div>
+        <div class="bpp-band">${band}</div>
+        <div class="bpp-foot">
+          <span>${g.tn ? `<b class="bpp-note">${esc(g.tn)}</b>` : `${esc(t.checkin.toUpperCase())} PÅKRÆVET · SCAN QR-KODEN`}</span>
+          ${barcode(`${g.bookingNumber}|${g.recipient}|${g.outDate}`)}
         </div>
-        <div class="bpp-foot"><span>${g.tn ? `<b class="bpp-note">${esc(g.tn)}</b>` : `${esc(t.checkin.toUpperCase())} PÅKRÆVET · SCAN QR-KODEN`}</span><span>${esc(t.codes ? g.bookingNumber : shortDate(g.outDate))}</span></div>
       </div>
       <div class="bpp-stub">
-        <div><label>${esc(t.checkin)}</label><b>Scan mig</b></div>
+        <div class="bpp-shead"><span>${esc(g.airline)}</span><span>${esc(t.ticketEn)}</span></div>
+        <div class="bpp-sgrid">${stub}</div>
         <div class="qr">${qrSvg}</div>
-        ${t.codes ? `<div><label>Booking</label><b>${esc(g.bookingNumber)}</b></div>` : `<div><label>${esc(t.holder)}</label><b>${esc(g.recipient.toUpperCase())}</b></div>`}
+        <div class="bpp-scan">Scan for ${esc(t.checkin.toLowerCase())}</div>
       </div>
-    </div></div>
-  </div>`;
+    </div>`;
 }
 
