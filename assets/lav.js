@@ -462,7 +462,7 @@ function pay() {
   const payTest = new URLSearchParams(location.search).has("betaltest") && CONFIG.stripePublishableKey;
   if (CONFIG.skipPayment && !payTest) location.href = "gave.html?test=1";
   else if (CONFIG.stripePublishableKey) payInForm();
-  else if (CONFIG.paymentLink) location.href = CONFIG.paymentLink;
+  else if (CONFIG.paymentLink && linkOk()) location.href = CONFIG.paymentLink;
   else location.href = "gave.html?test=1";
 }
 
@@ -482,6 +482,8 @@ function loadStripeJs() {
     document.head.appendChild(el);
   });
 }
+// Betalingslinket har sin egen pris i Stripe. Passer den ikke med priceKr, bruges det ikke, så ingen betaler forkert beløb.
+const linkOk = () => !CONFIG.paymentLinkKr || CONFIG.paymentLinkKr === CONFIG.priceKr;
 async function payInForm() {
   document.querySelector(".pay-modal")?.remove();
   document.body.insertAdjacentHTML("beforeend", `
@@ -523,7 +525,7 @@ async function payInForm() {
   } catch (e) {
     console.error(e);
     // Reserve: Stripes egen betalingsside via betalingslinket
-    if (CONFIG.paymentLink) location.href = CONFIG.paymentLink;
+    if (CONFIG.paymentLink && linkOk()) location.href = CONFIG.paymentLink;
     else modal.querySelector("#checkout-form").innerHTML = `<p class="err">Betalingen kunne ikke indlæses. Prøv igen om lidt.</p>`;
   }
 }

@@ -5,14 +5,14 @@
 // Hemmeligheder (Supabase > Edge Functions > Secrets):
 //   STRIPE_SECRET_KEY  nøgle med skriveadgang til Checkout Sessions (sk_ eller rk_ med Checkout Sessions: write)
 //   STRIPE_PRODUCT_ID  produktet, fx prod_123. Beløbet sættes her (PRICE_ORE). Går forud for STRIPE_PRICE_ID.
-//   STRIPE_PRICE_ID    alternativ: en fast pris, fx price_123 (149 kr.)
+//   STRIPE_PRICE_ID    alternativ: en fast pris, fx price_123
 //   RETURN_URL         valgfri, standard https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}
 import { cors, json } from "../_shared/http.ts";
 
 const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const PRICE = Deno.env.get("STRIPE_PRICE_ID") ?? "";
 const PRODUCT_ID = Deno.env.get("STRIPE_PRODUCT_ID") ?? "";
-const PRICE_ORE = "14900"; // 149 kr. Skal passe med priceKr i assets/config.js.
+const PRICE_ORE = "3900"; // 39 kr. Skal passe med priceKr i assets/config.js.
 const RETURN_URL = Deno.env.get("RETURN_URL") ?? "https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}";
 // verify-payment godkender sessioner med denne markering (ud over de gamle betalingslinks).
 const PRODUCT = "hemmelig-afgang";

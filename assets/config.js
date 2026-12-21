@@ -9,7 +9,9 @@ export const CONFIG = {
     email: "kontakt@nexter.dk",
     phone: "",     // valgfri
   },
-  priceKr: 149,
+  priceKr: 39,
+  // Prisen på betalingslinket i Stripe. Reserven (betalingslinket) bruges kun, når den passer med priceKr.
+  paymentLinkKr: 149,
   // Stripe Payment Link, fx "https://buy.stripe.com/xxxx".
   // Sæt "After payment" i Stripe til at sende kunden videre til:
   //   https://nexter.dk/hemmelig-afgang/gave.html?betalt={CHECKOUT_SESSION_ID}
